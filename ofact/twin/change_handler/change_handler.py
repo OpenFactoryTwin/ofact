@@ -33,20 +33,38 @@ except ModuleNotFoundError:
     tqdm = None
 
 # Imports Part 3: Project Imports
-from ofact.twin.state_model.entities import Part, PassiveMovingResource, Storage, ActiveMovingResource, EntityType
-from ofact.twin.state_model.processes import (ProcessTimeController, TransitionController, TransformationController,
-                                              QualityController, ResourceController, ProcessController)
+from ofact.twin.state_model.entities import (
+    Part,
+    PassiveMovingResource,
+    Storage,
+    ActiveMovingResource,
+    EntityType,
+)
+from ofact.twin.state_model.processes import (
+    ProcessTimeController,
+    TransitionController,
+    TransformationController,
+    QualityController,
+    ResourceController,
+    StaticModelController,
+)
 from ofact.twin.state_model.sales import Customer, Order
 from ofact.env.simulation.event_discrete import EventDiscreteSimulation
+
 # from ofact.twin.change_handler.state_model_consistency.partially_filled_objects_cache import PartiallyFilledObjects
-from ofact.twin.change_handler.state_model_consistency.consistency_handler import (BatchConsistencyHandler,
-                                                                                   SingleObjectConsistencyHandler)
+from ofact.twin.change_handler.state_model_consistency.consistency_handler import (
+    BatchConsistencyHandler,
+    SingleObjectConsistencyHandler,
+)
 from ofact.twin.change_handler.reactions import Action, ProcessExecutionAction
 from ofact.twin.change_handler.Observer import Observer
+
 if TYPE_CHECKING:
     from datetime import timedelta
 
-    from ofact.twin.agent_control.behaviours.env_release.interface import EnvInterfaceBehaviour
+    from ofact.twin.agent_control.behaviours.env_release.interface import (
+        EnvInterfaceBehaviour,
+    )
     from ofact.twin.state_model.process_models import DTModel
     from ofact.twin.state_model.entities import Entity
     from ofact.twin.state_model.processes import ProcessExecution
@@ -54,23 +72,31 @@ if TYPE_CHECKING:
     from ofact.twin.agent_control.organization import Agents
     from ofact.env.environment import Environment
 
-    from ofact.twin.change_handler.state_model_consistency.consistency_handler import InconsistencyTypes
+    from ofact.twin.change_handler.state_model_consistency.consistency_handler import (
+        InconsistencyTypes,
+    )
 logger = logging.getLogger("change_handler")
 
 
 def _get_re_trainable_process_controllers(digital_twin: StateModel) -> list:
     all_process_controllers = digital_twin.get_all_process_controllers()
-    re_trainable_process_controllers = [process_controller
-                                        for process_controller in all_process_controllers
-                                        if process_controller.model_is_re_trainable()]
+    re_trainable_process_controllers = [
+        process_controller
+        for process_controller in all_process_controllers
+        if process_controller.model_is_re_trainable()
+    ]
 
     return re_trainable_process_controllers
 
 
 class ChangeHandler:
-
-    def __init__(self, digital_twin: StateModel, environment: Union[Environment, EventDiscreteSimulation],
-                 agents: Agents):
+    def __init__(
+        self,
+        digital_twin: StateModel,
+        environment: Union[Environment, EventDiscreteSimulation],
+        agents: Agents,
+        central_observer: bool = False,
+    ):
         """
         Responsible for handling of changes, coming from the environment. The changes are checked and
         integrated in the digital twin.
@@ -86,41 +112,56 @@ class ChangeHandler:
         self._state_model: StateModel = digital_twin
         self._agents: Agents = agents
 
-        self.observer = Observer()
-        self.observer.set_digital_twin(self._state_model)
+        if central_observer:
+            self.observer = Observer()
+            self.observer.set_digital_twin(self._state_model)
+        else:
+            self.observer = None
 
-        self._subscriptions_entities: dict[Entity: List[Literal]] = {}
-        self._subscriptions_order: dict[Order: List[Literal]] = {}
-        self._subscriptions_ape: dict[ProcessExecution: List[Literal]] = {}
-        self._agent_name_interface_behaviours: dict[Literal: EnvInterfaceBehaviour] = {}
+        self._subscriptions_entities: dict[Entity : List[Literal]] = {}
+        self._subscriptions_order: dict[Order : List[Literal]] = {}
+        self._subscriptions_ape: dict[ProcessExecution : List[Literal]] = {}
+        self._agent_name_interface_behaviours: dict[Literal:EnvInterfaceBehaviour] = {}
 
         # self._partially_filled_objects = PartiallyFilledObjects()
         self._batch_consistency_handler = BatchConsistencyHandler(self._state_model)
         self._single_object_consistency_handler = SingleObjectConsistencyHandler()
 
-        self._digital_twin_adding_methods_single = \
-            {EntityType: self._state_model.add_entity_type,
-             Customer: self._state_model.add_customer,
-             Order: self._state_model.add_order,
-             Part: self._state_model.add_part,
-             PassiveMovingResource: self._state_model.add_passive_moving_resource,
-             ActiveMovingResource: self._state_model.add_active_moving_resource,
-             Storage: self._state_model.add_stationary_resource}
-        self._digital_twin_adding_methods_batch = \
-            {Customer: self._state_model.add_customers,
-             Order: self._state_model.add_orders,
-             Part: self._state_model.add_parts,
-             PassiveMovingResource: self._state_model.add_passive_moving_resources,
-             ActiveMovingResource: self._state_model.add_active_moving_resources,
-             Storage: self._state_model.add_stationary_resources}
-        self._re_trainable_process_controllers: List = _get_re_trainable_process_controllers(digital_twin)
+        self._digital_twin_adding_methods_single = {
+            EntityType: self._state_model.add_entity_type,
+            Customer: self._state_model.add_customer,
+            Order: self._state_model.add_order,
+            Part: self._state_model.add_part,
+            PassiveMovingResource: self._state_model.add_passive_moving_resource,
+            ActiveMovingResource: self._state_model.add_active_moving_resource,
+            Storage: self._state_model.add_stationary_resource,
+        }
+        self._digital_twin_adding_methods_batch = {
+            Customer: self._state_model.add_customers,
+            Order: self._state_model.add_orders,
+            Part: self._state_model.add_parts,
+            PassiveMovingResource: self._state_model.add_passive_moving_resources,
+            ActiveMovingResource: self._state_model.add_active_moving_resources,
+            Storage: self._state_model.add_stationary_resources,
+        }
+        self._re_trainable_process_controllers: List = (
+            _get_re_trainable_process_controllers(digital_twin)
+        )
 
+    def get_state_model(self):
+        return self._state_model
 
     # # # # process models methods # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
-    def get_process_controllers_with_re_trainable_models(self) -> (
-            List[ProcessTimeController], List[TransitionController], List[TransformationController],
-            List[QualityController], List[ResourceController]):
+    def get_process_controllers_with_re_trainable_models(
+        self,
+    ) -> (
+        List[ProcessTimeController],
+        List[TransitionController],
+        List[TransformationController],
+        List[QualityController],
+        List[ResourceController],
+    ):
         """
         Retrieves the re-trainable process models of various types.
 
@@ -133,23 +174,45 @@ class ChangeHandler:
             - A list of QualityController instances
             - A list of ResourceController instances
         """
-        lead_time_controllers = self.get_re_trainable_process_controllers_of_class(ProcessTimeController)
-        transition_controllers = self.get_re_trainable_process_controllers_of_class(TransitionController)
-        transformation_controllers = self.get_re_trainable_process_controllers_of_class(TransformationController)
-        quality_controllers = self.get_re_trainable_process_controllers_of_class(QualityController)
-        resource_controllers = self.get_re_trainable_process_controllers_of_class(ResourceController)
+        lead_time_controllers = self.get_re_trainable_process_controllers_of_class(
+            ProcessTimeController
+        )
+        transition_controllers = self.get_re_trainable_process_controllers_of_class(
+            TransitionController
+        )
+        transformation_controllers = self.get_re_trainable_process_controllers_of_class(
+            TransformationController
+        )
+        quality_controllers = self.get_re_trainable_process_controllers_of_class(
+            QualityController
+        )
+        resource_controllers = self.get_re_trainable_process_controllers_of_class(
+            ResourceController
+        )
 
-        return (lead_time_controllers, transition_controllers, transformation_controllers,
-                quality_controllers, resource_controllers)
+        return (
+            lead_time_controllers,
+            transition_controllers,
+            transformation_controllers,
+            quality_controllers,
+            resource_controllers,
+        )
 
-    def get_re_trainable_process_controllers_of_class(self, process_controller_class: type):
-        re_trainable_process_controllers_of_class = [process_controller
-                                                     for process_controller in self._re_trainable_process_controllers
-                                                     if isinstance(process_controller, process_controller_class)]
+    def get_re_trainable_process_controllers_of_class(
+        self, process_controller_class: type
+    ):
+        re_trainable_process_controllers_of_class = [
+            process_controller
+            for process_controller in self._re_trainable_process_controllers
+            if isinstance(process_controller, process_controller_class)
+        ]
         return re_trainable_process_controllers_of_class
 
-    def update_process_models(self, process_controllers: Optional[List[DTModel]] = None,
-                              batch_size: Optional[int] = None):
+    def update_process_models(
+        self,
+        process_controllers: Optional[List[DTModel]] = None,
+        batch_size: Optional[int] = None,
+    ):
         """
         Update the process models of the digital twin (that can be updated)
         if required (is checked in the retraining_needed request).
@@ -167,16 +230,24 @@ class ChangeHandler:
 
         process_controllers_to_retrain = []
         for process_controller in process_controllers:
-            process_controller: ProcessController
-            retraining_needed, retraining_reason = process_controller.model_retraining_needed()  # needed
-            print(f"retraining_needed: {retraining_needed}  retraining_reason: {retraining_reason}")
+            process_controller: StaticModelController
+            retraining_needed, retraining_reason = (
+                process_controller.model_retraining_needed()
+            )  # needed
+            print(
+                f"retraining_needed: {retraining_needed}  retraining_reason: {retraining_reason}"
+            )
 
             if retraining_needed:
-                process_controllers_to_retrain.append((process_controller, retraining_reason))
+                process_controllers_to_retrain.append(
+                    (process_controller, retraining_reason)
+                )
 
         # ToDo: sorting needed?
-        process_controllers_sorted = [process_model
-                                      for process_model, retraining_reason in process_controllers_to_retrain]
+        process_controllers_sorted = [
+            process_model
+            for process_model, retraining_reason in process_controllers_to_retrain
+        ]
 
         if tqdm is not None:
             progress_bar = tqdm(process_controllers_sorted)
@@ -184,7 +255,9 @@ class ChangeHandler:
             progress_bar = process_controllers_sorted
         for process_controller in progress_bar:
             process_controller.retrain(batch_size=batch_size)
-            progress_bar.set_postfix({"DT Process Model Training": "Process Controller {ToDo name}"})
+            progress_bar.set_postfix(
+                {"DT Process Model Training": "Process Controller {ToDo name}"}
+            )
 
         return True  # return a report ...
 
@@ -196,11 +269,14 @@ class ChangeHandler:
     def get_frequency_without_execution(self):
         return self._environment.get_frequency_without_execution()
 
-    def subscribe_on_entity(self, entity: Entity, agent_name: str,
-                            env_interface_behaviour: EnvInterfaceBehaviour):
+    def subscribe_on_entity(
+        self,
+        entity: Entity,
+        agent_name: str,
+        env_interface_behaviour: EnvInterfaceBehaviour,
+    ):
         """Subscribe on the changes of the object"""
-        self._subscriptions_entities.setdefault(entity,
-                                                []).append(agent_name)
+        self._subscriptions_entities.setdefault(entity, []).append(agent_name)
         self._agent_name_interface_behaviours[agent_name] = env_interface_behaviour
 
     def act(self, action: Action):
@@ -213,7 +289,7 @@ class ChangeHandler:
                 env_interface_behaviour=action.env_interface_behaviour,
                 ape_subscription=action.ape_subscription,
                 deviation_tolerance_time_delta=action.deviation_tolerance_time_delta,
-                notification_time_delta=action.notification_time_delta
+                notification_time_delta=action.notification_time_delta,
             )
         else:
             raise NotImplementedError
@@ -222,30 +298,48 @@ class ChangeHandler:
         """if the agent did not want to plan after getting actual_process_execution"""
         pass
 
-    def validate_process_chain_consistency(self, process_executions_batch: list[ProcessExecution]):
-        return self._batch_consistency_handler.validate_process_chain(process_executions_batch)
+    def validate_process_chain_consistency(
+        self, process_executions_batch: list[ProcessExecution]
+    ):
+        return self._batch_consistency_handler.validate_process_chain(
+            process_executions_batch
+        )
 
-    def ensure_open_features_consistency(self, process_executions_batch: list[ProcessExecution]):
-        order_not_possible_features = self._batch_consistency_handler.validate_open_features(process_executions_batch)
+    def ensure_open_features_consistency(
+        self, process_executions_batch: list[ProcessExecution]
+    ):
+        order_not_possible_features = (
+            self._batch_consistency_handler.validate_open_features(
+                process_executions_batch
+            )
+        )
         for order, not_possible_features in order_not_possible_features.items():
             order: Order
             for feature in not_possible_features:
                 order.remove_feature(feature)
 
-    def plan_order_release(self, order, agent_name: Optional[Literal] = None,
-                           env_interface_behaviour: Optional[EnvInterfaceBehaviour] = None,
-                           order_subscription: bool = False):
+    def plan_order_release(
+        self,
+        order,
+        agent_name: Optional[Literal] = None,
+        env_interface_behaviour: Optional[EnvInterfaceBehaviour] = None,
+        order_subscription: bool = False,
+    ):
         if order_subscription:
             self.subscribe_on_order(order, agent_name, env_interface_behaviour)
 
         self._environment.plan_order_release(order=order)
 
-    def add_planned_process_execution(self, planned_process_execution: ProcessExecution,
-                                      agent_name: Optional[Literal] = None,
-                                      env_interface_behaviour: Optional[EnvInterfaceBehaviour] = None,
-                                      ape_subscription: bool = False, completely_filled_enforced: bool = True,
-                                      deviation_tolerance_time_delta: Optional[timedelta] = None,
-                                      notification_time_delta: Optional[timedelta] = None):
+    def add_planned_process_execution(
+        self,
+        planned_process_execution: ProcessExecution,
+        agent_name: Optional[Literal] = None,
+        env_interface_behaviour: Optional[EnvInterfaceBehaviour] = None,
+        ape_subscription: bool = False,
+        completely_filled_enforced: bool = True,
+        deviation_tolerance_time_delta: Optional[timedelta] = None,
+        notification_time_delta: Optional[timedelta] = None,
+    ):
         """
         Add a planned_process_execution to the digital_twin and add subscriptions for the agents
 
@@ -262,32 +356,49 @@ class ChangeHandler:
         notification_time_delta: if set, a notification is sent,
         "notification_duration_before_completion" (or less) before the process_execution will be completed.
         """
-        logging.debug(f"{datetime.now().time()} | [{'ChangeHandler':35}] Add PLANProcessExecution with ID: "
-                      f"'{planned_process_execution.identification}' to digital twin")
+        logging.debug(
+            f"{datetime.now().time()} | [{'ChangeHandler':35}] Add PLANProcessExecution with ID: "
+            f"'{planned_process_execution.identification}' to digital twin"
+        )
 
         self._single_object_consistency_handler.ensure_process_execution_consistency(
-            planned_process_execution, completely_filled_enforced)
+            planned_process_execution, completely_filled_enforced
+        )
 
-        self._state_model.add_process_execution(process_execution=planned_process_execution)
+        self._state_model.add_process_execution(
+            process_execution=planned_process_execution
+        )
 
         if ape_subscription:
-            self.subscribe_on_ape(planned_process_execution, agent_name, env_interface_behaviour)
+            self.subscribe_on_ape(
+                planned_process_execution, agent_name, env_interface_behaviour
+            )
 
         self._environment.execute_process_execution(
-            process_execution=planned_process_execution, deviation_tolerance_time_delta=deviation_tolerance_time_delta,
-            notification_time_delta=notification_time_delta)
+            process_execution=planned_process_execution,
+            deviation_tolerance_time_delta=deviation_tolerance_time_delta,
+            notification_time_delta=notification_time_delta,
+        )
 
-    def subscribe_on_order(self, order: Order, agent_name: str,
-                           env_interface_behaviour: Optional[EnvInterfaceBehaviour]):
-        self._subscriptions_order.setdefault(order,
-                                             []).append(agent_name)
+    def subscribe_on_order(
+        self,
+        order: Order,
+        agent_name: str,
+        env_interface_behaviour: Optional[EnvInterfaceBehaviour],
+    ):
+        self._subscriptions_order.setdefault(order, []).append(agent_name)
         self._agent_name_interface_behaviours[agent_name] = env_interface_behaviour
 
-    def subscribe_on_ape(self, planned_process_execution: ProcessExecution, agent_name: str,
-                         env_interface_behaviour: Optional[EnvInterfaceBehaviour]):
+    def subscribe_on_ape(
+        self,
+        planned_process_execution: ProcessExecution,
+        agent_name: str,
+        env_interface_behaviour: Optional[EnvInterfaceBehaviour],
+    ):
         """Subscribe on the actual process_execution of the planned one"""
-        self._subscriptions_ape.setdefault(planned_process_execution,
-                                           []).append(agent_name)
+        self._subscriptions_ape.setdefault(planned_process_execution, []).append(
+            agent_name
+        )
         self._agent_name_interface_behaviours[agent_name] = env_interface_behaviour
 
     def get_current_time(self):
@@ -303,8 +414,10 @@ class ChangeHandler:
     # methods called from the change_handler
     def reminder_for_order_release(self, order: Order):
 
-        logging.debug(f"{datetime.now().time()} | [{'ChangeHandler':35}] Remind for Order Release with ID: "
-                      f"'{order.external_identifications if order else None}'")
+        logging.debug(
+            f"{datetime.now().time()} | [{'ChangeHandler':35}] Remind for Order Release with ID: "
+            f"'{order.external_identifications if order else None}'"
+        )
 
         all_subscriber = self.get_subscribers_order(order)
         # forward the actual process_execution to the agents subscribed to
@@ -313,8 +426,11 @@ class ChangeHandler:
             env_interface_behaviour = self._agent_name_interface_behaviours[agent_name]
             env_interface_behaviour.reminder_for_order_release(order=order)
 
-    def add_actual_process_execution(self, actual_process_execution: ProcessExecution,
-                                     completely_filled_enforced: bool = True):
+    def add_actual_process_execution(
+        self,
+        actual_process_execution: ProcessExecution,
+        completely_filled_enforced: bool = True,
+    ):
         """
         Add an actual_process_execution to the digital_twin
 
@@ -328,22 +444,30 @@ class ChangeHandler:
         # print("Add Actual Process Execution", actual_process_execution.get_name())
 
         order = actual_process_execution.order
-        logging.debug(f"{datetime.now().time()} | [{'ChangeHandler':35}] Add Actual Process Execution with ID: "
-                      f"'{actual_process_execution.identification}'"
-                      f"with process name '{actual_process_execution.get_name()}' "
-                      f"from order '{order.external_identifications if order else None}' to digital twin")
+        logging.debug(
+            f"{datetime.now().time()} | [{'ChangeHandler':35}] Add Actual Process Execution with ID: "
+            f"'{actual_process_execution.identification}'"
+            f"with process name '{actual_process_execution.get_name()}' "
+            f"from order '{order.external_identifications if order else None}' to digital twin"
+        )
 
         self._single_object_consistency_handler.ensure_process_execution_consistency(
-            actual_process_execution, completely_filled_enforced)
+            actual_process_execution, completely_filled_enforced
+        )
 
-        self._state_model.add_process_execution(process_execution=actual_process_execution)
+        self._state_model.add_process_execution(
+            process_execution=actual_process_execution
+        )
 
-        self.observer.update_kpi()
+        if self.observer is not None:
+            self.observer.update_kpi()
         # determine process_execution_subscriber
         planned_process_execution = actual_process_execution.connected_process_execution
 
-        all_subscriber = self.get_subscribers_process_execution(planned_process_execution=planned_process_execution,
-                                                                actual_process_execution=actual_process_execution)
+        all_subscriber = self.get_subscribers_process_execution(
+            planned_process_execution=planned_process_execution,
+            actual_process_execution=actual_process_execution,
+        )
         # forward the actual process_execution to the agents subscribed to
         # if "main part transport" in actual_process_execution.get_process_name():
         #     print(all_subscriber, actual_process_execution.order.identification)
@@ -353,7 +477,8 @@ class ChangeHandler:
             # if "order_agent" in agent_name:
             #     print(actual_process_execution.process.name, agent_name, actual_process_execution.order.identification)
             env_interface_behaviour.inform_actual_process_execution(
-                actual_process_execution=actual_process_execution)
+                actual_process_execution=actual_process_execution
+            )
 
     def get_subscribers_order(self, order: Order):
         if order in self._subscriptions_order:
@@ -364,8 +489,11 @@ class ChangeHandler:
 
         return order_subscribers
 
-    def get_subscribers_process_execution(self, planned_process_execution: ProcessExecution,
-                                          actual_process_execution: ProcessExecution):
+    def get_subscribers_process_execution(
+        self,
+        planned_process_execution: ProcessExecution,
+        actual_process_execution: ProcessExecution,
+    ):
         """:return subscribers"""
 
         if planned_process_execution in self._subscriptions_ape:
@@ -376,7 +504,9 @@ class ChangeHandler:
 
         all_subscriber: List[Literal] = ape_subscribers  # for better reading
         # object_subscriber
-        resources = actual_process_execution.get_resources()  # ToDo: maybe other entities relevant
+        resources = (
+            actual_process_execution.get_resources()
+        )  # ToDo: maybe other entities relevant
         for resource in resources:
             if resource in self._subscriptions_entities:
                 all_subscriber += self._subscriptions_entities[resource]
@@ -385,12 +515,18 @@ class ChangeHandler:
 
         return all_subscriber
 
-    def add_objects(self, objects: List[Union[Entity, Customer, Order]], object_checking: bool = False):
+    def add_objects(
+        self,
+        objects: List[Union[Entity, Customer, Order]],
+        object_checking: bool = False,
+    ):
         """add objects to the digital_twin and inform the subscribed agents if necessary"""
         object_class = objects[0].__class__
         if object_checking:
             for state_model_object in objects:
-                self._single_object_consistency_handler.ensure_consistency(state_model_object)
+                self._single_object_consistency_handler.ensure_consistency(
+                    state_model_object
+                )
 
         digital_twin_add_method = self._digital_twin_adding_methods_batch[object_class]
         digital_twin_add_method(objects)
@@ -398,15 +534,19 @@ class ChangeHandler:
     def add_object(self, object_: Union[Entity, Customer, Order]):
         """add an object to the digital_twin and inform the subscribed agents if necessary"""
         object_class = object_.__class__
-        logging.debug(f"{datetime.now().time()} | [{type(self).__class__.__name__:35}] "
-                      f"Add {object_class.__name__} with ID: '{object_.identification}' to digital twin")
+        logging.debug(
+            f"{datetime.now().time()} | [{type(self).__class__.__name__:35}] "
+            f"Add {object_class.__name__} with ID: '{object_.identification}' to digital twin"
+        )
 
         self._single_object_consistency_handler.ensure_consistency(object_)
         digital_twin_add_method = self._digital_twin_adding_methods_single[object_class]
 
         digital_twin_add_method(object_)
 
-    def set_notification_for_executions_ending_soon(self, objects_for_notification: List[ProcessExecution]):
+    def set_notification_for_executions_ending_soon(
+        self, objects_for_notification: List[ProcessExecution]
+    ):
         pass
 
     def update_object(self, object_: Union[Entity, Customer, Order, ProcessExecution]):
@@ -418,19 +558,37 @@ class ChangeHandler:
 class ChangeHandlerPhysicalWorld(ChangeHandler):
     """asynchronous object"""
 
-    def __init__(self, digital_twin: StateModel, environment: Environment, agents: Agents):
-        super(ChangeHandlerPhysicalWorld, self).__init__(digital_twin, environment, agents)
+    def __init__(
+        self,
+        digital_twin: StateModel,
+        environment: Environment,
+        agents: Agents,
+        central_observer: bool = False,
+    ):
+        super(ChangeHandlerPhysicalWorld, self).__init__(
+            digital_twin, environment, agents, central_observer
+        )
 
 
 class ChangeHandlerSimulation(ChangeHandler):
     """synchronous object"""
 
-    def __init__(self, digital_twin: StateModel, environment: Environment, agents: Agents):
-        super(ChangeHandlerSimulation, self).__init__(digital_twin, environment, agents)
+    def __init__(
+        self,
+        digital_twin: StateModel,
+        environment: Environment,
+        agents: Agents,
+        central_observer: bool = False,
+    ):
+        super(ChangeHandlerSimulation, self).__init__(
+            digital_twin, environment, agents, central_observer
+        )
 
-        self._agent_responses: dict[str: bool] = {}  # all values must be true to start the simulation again
-        self._agent_provider_responses: dict[str: bool] = {}
-        self._agent_env_interface_behaviours: dict[str: EnvInterfaceBehaviour] = {}
+        self._agent_responses: dict[
+            str, bool
+        ] = {}  # all values must be true to start the simulation again
+        self._agent_provider_responses: dict[str, bool] = {}
+        self._agent_env_interface_behaviours: dict[str, EnvInterfaceBehaviour] = {}
 
         self._simulation_results_available = None
         # self.change_occurred_round: int = 0
@@ -454,15 +612,20 @@ class ChangeHandlerSimulation(ChangeHandler):
 
     def start_simulation(self):
         """Initial start of the simulation"""
-        print(f"{datetime.now().time()} | [{'ChangeHandler':35}] Initialize the simulation start the first time")
-
+        print(
+            f"{datetime.now().time()} | [{'ChangeHandler':35}] Initialize the simulation start the first time"
+        )
+        self._agents.start_simulation()
         self._request_go_on()
 
-    def add_actual_process_executions(self, actual_process_executions: list[ProcessExecution]):
+    def add_actual_process_executions(
+        self, actual_process_executions: list[ProcessExecution]
+    ):
         """add an actual_process_execution batch to the digital_twin and inform the subscribed agents"""
         for actual_process_execution in actual_process_executions:
             super(ChangeHandlerSimulation, self).add_actual_process_execution(
-                actual_process_execution=actual_process_execution)
+                actual_process_execution=actual_process_execution
+            )
 
         self._set_change_occurred()
 
@@ -509,14 +672,14 @@ class ChangeHandlerSimulation(ChangeHandler):
 
     def _get_change_occurred(self, round_):
         if self.change_occurred[0] is None and round_ is not None:
-            self.change_occurred = (asyncio.get_running_loop().create_future(), round_)
+            self.change_occurred = (asyncio.Event(), round_)
 
     def _set_change_occurred(self):
         if self.change_occurred[0] is None:
             return
         if self.change_occurred[0] is not None:
-            if not self.change_occurred[0].done():
-                self.change_occurred[0].set_result(True)
+            if not self.change_occurred[0].is_set():
+                self.change_occurred[0].set()
         self.change_occurred = (None, self.change_occurred[1])
 
     # def _get_change_occurred(self, round_):
@@ -547,35 +710,50 @@ class ChangeHandlerSimulation(ChangeHandler):
         """start the simulation (again)"""
         # request action from agents
 
-        responder_requester_agent_names, responder_provider_agent_names = self._agents.get_responder_agent_names()
+        responder_requester_agent_names, responder_provider_agent_names = (
+            self._agents.get_responder_agent_names()
+        )
 
         # first the requester agents are asked if they are ready (all requests taken)
         # after it the providers are asked if they are ready (all process_executions submitted)
 
-        agents_env_interface_behaviour, self._agent_responses, self._agent_provider_responses = \
-            self._get_request_go_on_information(responder_requester_agent_names, responder_provider_agent_names)
+        (
+            agents_env_interface_behaviour,
+            self._agent_responses,
+            self._agent_provider_responses,
+        ) = self._get_request_go_on_information(
+            responder_requester_agent_names, responder_provider_agent_names
+        )
 
         # trigger response from agents
         for agent_env_interface_behaviour in agents_env_interface_behaviour:
-            agent_env_interface_behaviour.request_go_on() # ToDo: prepare - resource digital_twin
+            agent_env_interface_behaviour.request_go_on()  # ToDo: prepare - resource digital_twin
 
-    def _get_request_go_on_information(self, responder_requester_agent_names, responder_provider_agent_names):
-        agents_env_interface_behaviour = \
-            [self._agent_env_interface_behaviours[agent_name] if agent_name in self._agent_env_interface_behaviours
-             else self._agents.get_agent_by_name(agent_name).get_env_interface_behaviour()
-             # ToDo: prepare - resource digital_twin
-             for agent_name in responder_requester_agent_names]  # ToDo: performance
+    def _get_request_go_on_information(
+        self, responder_requester_agent_names, responder_provider_agent_names
+    ):
+        agents_env_interface_behaviour = [
+            self._agent_env_interface_behaviours[agent_name]
+            if agent_name in self._agent_env_interface_behaviours
+            else self._agents.get_agent_by_name(
+                agent_name
+            ).get_env_interface_behaviour()
+            # ToDo: prepare - resource digital_twin
+            for agent_name in responder_requester_agent_names
+        ]  # ToDo: performance
 
         if len(responder_requester_agent_names) != len(self._agent_responses_template):
-            agent_responses = {agent_name: False
-                               for agent_name in responder_requester_agent_names}
+            agent_responses = {
+                agent_name: False for agent_name in responder_requester_agent_names
+            }
             self._agent_responses = deepcopy(agent_responses)
         else:
             agent_responses = deepcopy(self._agent_responses)
 
         if len(responder_requester_agent_names) != len(self._agent_responses_template):
-            agent_provider_responses = {agent_name: False
-                                        for agent_name in responder_provider_agent_names}
+            agent_provider_responses = {
+                agent_name: False for agent_name in responder_provider_agent_names
+            }
             self._agent_provider_responses = deepcopy(agent_provider_responses)
         else:
             agent_provider_responses = deepcopy(self._agent_provider_responses)
@@ -598,11 +776,20 @@ class ChangeHandlerSimulation(ChangeHandler):
             self._checking_responses_active = False
             return True
 
-        agents_env_interface_behaviour = \
-            [self._agent_env_interface_behaviours[agent_name]
-             if agent_name in self._agent_env_interface_behaviours
-             else self._agents.get_agent_by_name(agent_name).get_env_interface_behaviour()
-             for agent_name in list(self._agent_provider_responses.keys())]  # ToDo: prepare - resource digital_twin
+        agents_env_interface_behaviour = [
+            self._agent_env_interface_behaviours[agent_name]
+            if agent_name in self._agent_env_interface_behaviours
+            else self._agents.get_agent_by_name(
+                agent_name
+            ).get_env_interface_behaviour()
+            for agent_name in list(self._agent_provider_responses.keys())
+        ]  # ToDo: prepare - resource digital_twin
+
+        for agent_name, agent_response in self._agent_provider_responses.items():
+            if agent_name not in self._agent_responses:
+                self._agent_responses[agent_name] = agent_response
+
+        # print("All responses", self._agent_responses)
 
         # trigger response from agents
         for agent_env_interface_behaviour in agents_env_interface_behaviour:
@@ -614,10 +801,6 @@ class ChangeHandlerSimulation(ChangeHandler):
         #         self._agent_provider_responses = {}
         #         return True
 
-        for agent_name, agent_response in self._agent_provider_responses.items():
-            if agent_name not in self._agent_responses:
-                self._agent_responses[agent_name] = agent_response
-
         self._agent_provider_responses = {}
 
         return self.check_all_responses_available()
@@ -626,18 +809,27 @@ class ChangeHandlerSimulation(ChangeHandler):
         """Order agent has finished his orders"""
 
         if agent_name in self._agent_responses:
-            responder_requester_agent_names, _ = self._agents.get_responder_agent_names()
-            while agent_name in self._agent_responses and len(responder_requester_agent_names) > 0:
+            responder_requester_agent_names, _ = (
+                self._agents.get_responder_agent_names()
+            )
+            while (
+                agent_name in self._agent_responses
+                and len(responder_requester_agent_names) > 0
+            ):
                 # the last agent should not wait
                 await self.go_on(agent_name, round_=round_)
-                responder_requester_agent_names, _ = self._agents.get_responder_agent_names()
+                responder_requester_agent_names, _ = (
+                    self._agents.get_responder_agent_names()
+                )
                 if agent_name in self._agent_responses:
                     del self._agent_responses[agent_name]
 
         if agent_name in self._agent_responses:
             del self._agent_responses[agent_name]
 
-        print(f"{datetime.now().time()} | [{'ChangeHandler':35}] {agent_name} checked out")
+        print(
+            f"{datetime.now().time()} | [{'ChangeHandler':35}] {agent_name} checked out"
+        )
 
     async def end_simulation(self, end_simulation_agents=False):
         if not end_simulation_agents:

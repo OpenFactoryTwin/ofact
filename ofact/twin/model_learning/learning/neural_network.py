@@ -35,14 +35,18 @@ class EarlyStopping:
 
 
 class NeuralNetwork(nn.Module):
-
-    def __init__(self, input_size, output_size,
-                 neurons_per_layer=[40, 20, 10],
-                 activation_func=nn.LeakyReLU,
-                 use_batch_norm=False,
-                 dropout_func: Optional[Union[nn.Dropout, nn.AlphaDropout]] = None, dropout_prob=[0.5, 0.5, 0.5],
-                 model_path=None,
-                 device: str = "cpu"):
+    def __init__(
+        self,
+        input_size,
+        output_size,
+        neurons_per_layer=[40, 20, 10],
+        activation_func=nn.LeakyReLU,
+        use_batch_norm=False,
+        dropout_func: Optional[Union[nn.Dropout, nn.AlphaDropout]] = None,
+        dropout_prob=[0.5, 0.5, 0.5],
+        model_path=None,
+        device: str = "cpu",
+    ):
         """
 
         :param input_size:
@@ -75,8 +79,13 @@ class NeuralNetwork(nn.Module):
         self.dropout_func = dropout_func
         self.dropout_prob = dropout_prob
 
-        self.model = self._get_neural_network(neurons_per_layer, use_batch_norm, dropout_func, dropout_prob,
-                                              activation_func)
+        self.model = self._get_neural_network(
+            neurons_per_layer,
+            use_batch_norm,
+            dropout_func,
+            dropout_prob,
+            activation_func,
+        )
 
         self.model_path = model_path
         if model_path is not None:
@@ -87,7 +96,14 @@ class NeuralNetwork(nn.Module):
 
         self.model.to(self.device)
 
-    def _get_neural_network(self, neurons_per_layer, use_batch_norm, dropout_func, dropout_prob, activation_func):
+    def _get_neural_network(
+        self,
+        neurons_per_layer,
+        use_batch_norm,
+        dropout_func,
+        dropout_prob,
+        activation_func,
+    ):
         in_features = self.input_size
         layers = []
         for idx, neurons in enumerate(neurons_per_layer):
@@ -114,11 +130,15 @@ class NeuralNetwork(nn.Module):
 
     def describe_model(self):
         """Deliver a static description of the model."""
-        input_output_size = f"Input size: {self.input_size} Output size: {self.output_size}"
+        input_output_size = (
+            f"Input size: {self.input_size} Output size: {self.output_size}"
+        )
         layers = f"Layers: {self.neurons_per_layer} Activation function: {self.activation_func}"
         batch_norm = f"Use batch_norm: {self.use_batch_norm}"
         dropout = f"Dropout: {self.dropout_func} with probability: {self.dropout_prob}"
-        static_description = input_output_size + "\n" + layers + "\n" + batch_norm + "\n" + dropout
+        static_description = (
+            input_output_size + "\n" + layers + "\n" + batch_norm + "\n" + dropout
+        )
         return static_description
 
     def get_init_parameters(self):
@@ -142,9 +162,20 @@ class NeuralNetwork(nn.Module):
         complete_model_path = Path(root_path_without_lib_name(ROOT_PATH) + model_path)
         torch.save(self.model.state_dict(), complete_model_path)
 
-    def perform_training(self, dataloader, loss_fn, optimizer_choice, lr, epochs=100,
-                         use_regularization=False, regularization_norm=2, regularization_lambda=0.01,
-                         use_early_stopping=False, early_stopping_tolerance_epochs=5, early_stopping_threshold=0):
+    def perform_training(
+        self,
+        dataloader,
+        loss_fn,
+        optimizer_choice,
+        lr,
+        epochs=100,
+        use_regularization=False,
+        regularization_norm=2,
+        regularization_lambda=0.01,
+        use_early_stopping=False,
+        early_stopping_tolerance_epochs=5,
+        early_stopping_threshold=0,
+    ):
         """
         Train the neural network model on the given dataset.
         :param dataloader: The dataloader to use for training
@@ -163,12 +194,21 @@ class NeuralNetwork(nn.Module):
         optimizer = optimizer_choice(self.parameters(), lr=lr)
 
         if use_early_stopping:
-            early_stopping = EarlyStopping(tolerance_epochs=early_stopping_tolerance_epochs,
-                                           threshold=early_stopping_threshold)
+            early_stopping = EarlyStopping(
+                tolerance_epochs=early_stopping_tolerance_epochs,
+                threshold=early_stopping_threshold,
+            )
 
         loss_history = []
-        progress_bar = tqdm(range(epochs), colour="green", desc='Training Phase', leave=False, dynamic_ncols=True,
-                            smoothing=0, disable=False)
+        progress_bar = tqdm(
+            range(epochs),
+            colour="green",
+            desc="Training Phase",
+            leave=False,
+            dynamic_ncols=True,
+            smoothing=0,
+            disable=False,
+        )
         for t in progress_bar:
             for batch, (X, y) in enumerate(dataloader):
                 # Compute prediction and loss
@@ -177,9 +217,13 @@ class NeuralNetwork(nn.Module):
 
                 # Regularization
                 if use_regularization:
-                    all_params = torch.cat([param.view(-1)
-                                            for name, param in self.model.named_parameters()
-                                            if 'bias' not in name])
+                    all_params = torch.cat(
+                        [
+                            param.view(-1)
+                            for name, param in self.model.named_parameters()
+                            if "bias" not in name
+                        ]
+                    )
                     l_regularization = torch.norm(all_params, p=regularization_norm)
                     epoch_train_loss += regularization_lambda * l_regularization
 
@@ -233,21 +277,29 @@ class NeuralNetwork(nn.Module):
 
 
 class RegressionNeuralNetwork(NeuralNetwork):
-
-    def __init__(self, input_size, output_size=1,
-                 neurons_per_layer=[40, 20, 10],
-                 activation_func=nn.LeakyReLU,
-                 use_batch_norm=False,
-                 dropout_func: Optional[Union[nn.Dropout, nn.AlphaDropout]] = None, dropout_prob=[0.5, 0.5, 0.5],
-                 model_path=None,
-                 device: str = "cpu"):
-        super().__init__(input_size=input_size, output_size=output_size,
-                         neurons_per_layer=neurons_per_layer,
-                         activation_func=activation_func,
-                         use_batch_norm=use_batch_norm,
-                         dropout_func=dropout_func, dropout_prob=dropout_prob,
-                         model_path=model_path,
-                         device=device)
+    def __init__(
+        self,
+        input_size,
+        output_size=1,
+        neurons_per_layer=[40, 20, 10],
+        activation_func=nn.LeakyReLU,
+        use_batch_norm=False,
+        dropout_func: Optional[Union[nn.Dropout, nn.AlphaDropout]] = None,
+        dropout_prob=[0.5, 0.5, 0.5],
+        model_path=None,
+        device: str = "cpu",
+    ):
+        super().__init__(
+            input_size=input_size,
+            output_size=output_size,
+            neurons_per_layer=neurons_per_layer,
+            activation_func=activation_func,
+            use_batch_norm=use_batch_norm,
+            dropout_func=dropout_func,
+            dropout_prob=dropout_prob,
+            model_path=model_path,
+            device=device,
+        )
 
     def forward(self, x):
         logits = self.model(x).squeeze(axis=1)
@@ -274,7 +326,11 @@ class RegressionNeuralNetwork(NeuralNetwork):
                 mse_loss = nn.MSELoss()
                 rmse_loss = torch.sqrt(mse_loss(predictions, y)).detach().cpu().numpy()
 
-                evaluator = RegressionMetric(predictions.detach().cpu().numpy(), y.detach().cpu().numpy(), decimal=5)
+                evaluator = RegressionMetric(
+                    predictions.detach().cpu().numpy(),
+                    y.detach().cpu().numpy(),
+                    decimal=5,
+                )
                 nrmse = evaluator.normalized_root_mean_square_error()
 
                 weight = y.shape[0]
@@ -300,22 +356,38 @@ class RegressionNeuralNetwork(NeuralNetwork):
 
 
 class NormalDistributionNeuralNetwork(RegressionNeuralNetwork):
+    def __init__(
+        self,
+        input_size,
+        output_size=2,
+        neurons_per_layer=[40, 20, 10],
+        activation_func=nn.LeakyReLU,
+        use_batch_norm=False,
+        dropout_func: Optional[Union[nn.Dropout, nn.AlphaDropout]] = None,
+        dropout_prob=[0.5, 0.5, 0.5],
+        model_path=None,
+        device: str = "cpu",
+    ):
+        super().__init__(
+            input_size=input_size,
+            output_size=output_size,
+            neurons_per_layer=neurons_per_layer,
+            activation_func=activation_func,
+            use_batch_norm=use_batch_norm,
+            dropout_func=dropout_func,
+            dropout_prob=dropout_prob,
+            model_path=model_path,
+            device=device,
+        )
 
-    def __init__(self, input_size, output_size=2,
-                 neurons_per_layer=[40, 20, 10],
-                 activation_func=nn.LeakyReLU,
-                 use_batch_norm=False,
-                 dropout_func: Optional[Union[nn.Dropout, nn.AlphaDropout]] = None, dropout_prob=[0.5, 0.5, 0.5],
-                 model_path=None,
-                 device: str = "cpu"):
-        super().__init__(input_size=input_size, output_size=output_size,
-                         neurons_per_layer=neurons_per_layer,
-                         activation_func=activation_func,
-                         use_batch_norm=use_batch_norm,
-                         dropout_func=dropout_func, dropout_prob=dropout_prob,
-                         model_path=model_path, device=device)
-
-    def _get_neural_network(self, neurons_per_layer, use_batch_norm, dropout_func, dropout_prob, activation_func):
+    def _get_neural_network(
+        self,
+        neurons_per_layer,
+        use_batch_norm,
+        dropout_func,
+        dropout_prob,
+        activation_func,
+    ):
         in_features = self.input_size
         layers = []
         for idx, neurons in enumerate(neurons_per_layer):
@@ -344,8 +416,12 @@ class NormalDistributionNeuralNetwork(RegressionNeuralNetwork):
 
     def forward(self, x):
         outputs = self.model(x)
-        mue_array = torch.max(outputs[:, 0], torch.full(outputs[:, 0].shape, 1e-12).to(device=self.device))
-        sigma_array = torch.max(outputs[:, 1], torch.full(outputs[:, 1].shape, 1).to(device=self.device))  # one is minimum for ELU activation
+        mue_array = torch.max(
+            outputs[:, 0], torch.full(outputs[:, 0].shape, 1e-12).to(device=self.device)
+        )
+        sigma_array = torch.max(
+            outputs[:, 1], torch.full(outputs[:, 1].shape, 1).to(device=self.device)
+        )  # one is minimum for ELU activation
         outputs = torch.distributions.normal.Normal(loc=mue_array, scale=sigma_array)
         return outputs
 
@@ -374,7 +450,7 @@ class NormalDistributionNeuralNetwork(RegressionNeuralNetwork):
 
         self.model.train()
 
-        combined_residuals = (sum(residuals) / number_of_samples)
+        combined_residuals = sum(residuals) / number_of_samples
 
         deviations_from_mean = torch.cat(deviations_from_mean, dim=0).mean()
 

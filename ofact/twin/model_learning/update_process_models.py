@@ -13,25 +13,47 @@ if TYPE_CHECKING:
 
 
 class ProcessModelUpdater(metaclass=ABCMeta):
+    def update_process_models(
+        self,
+        digital_twin_model: StateModel,
+        data_source_model_path: str,
+        start_datetime: Optional[datetime] = None,
+        end_datetime: Optional[datetime] = None,
+        digital_twin_model_updated: bool = False,
+    ):
 
-    def update_process_models(self, digital_twin_model: StateModel, data_source_model_path: str,
-                              start_datetime: Optional[datetime] = None, end_datetime: Optional[datetime] = None,
-                              digital_twin_model_updated: bool = False):
+        (
+            change_handler,
+            re_trainable_process_time_controllers,
+            re_trainable_transition_controllers,
+            re_trainable_transformation_controllers,
+            re_trainable_quality_controllers,
+            re_trainable_resource_controllers,
+        ) = self.get_process_controllers_to_update(
+            digital_twin_model,
+            data_source_model_path,
+            start_datetime,
+            end_datetime,
+            digital_twin_model_updated,
+        )
 
-        (change_handler, re_trainable_process_time_controllers, re_trainable_transition_controllers,
-         re_trainable_transformation_controllers, re_trainable_quality_controllers,
-         re_trainable_resource_controllers) = (
-            self.get_process_controllers_to_update(digital_twin_model, data_source_model_path,
-                                                   start_datetime, end_datetime, digital_twin_model_updated))
+        self._update_process_models(
+            change_handler,
+            re_trainable_process_time_controllers,
+            re_trainable_transition_controllers,
+            re_trainable_transformation_controllers,
+            re_trainable_quality_controllers,
+            re_trainable_resource_controllers,
+        )
 
-        self._update_process_models(change_handler, re_trainable_process_time_controllers,
-                                    re_trainable_transition_controllers, re_trainable_transformation_controllers,
-                                    re_trainable_quality_controllers, re_trainable_resource_controllers)
-
-    def get_process_controllers_to_update(self, digital_twin_model: StateModel, data_source_model_path: str,
-                                          start_datetime: Optional[datetime] = None,
-                                          end_datetime: Optional[datetime] = None,
-                                          digital_twin_model_updated: bool = False):
+    def get_process_controllers_to_update(
+        self,
+        digital_twin_model: StateModel,
+        data_source_model_path: str,
+        start_datetime: Optional[datetime] = None,
+        end_datetime: Optional[datetime] = None,
+        digital_twin_model_updated: bool = False,
+    ):
         """
 
         :param digital_twin_model: Model of the digital twin
@@ -42,29 +64,53 @@ class ProcessModelUpdater(metaclass=ABCMeta):
         """
         digital_twin_model.update_initial()
         # initialise the change handler
-        change_handler = ChangeHandlerPhysicalWorld(digital_twin=digital_twin_model, environment=None, agents=None)
+        change_handler = ChangeHandlerPhysicalWorld(
+            digital_twin=digital_twin_model, environment=None, agents=None
+        )
 
         if not digital_twin_model_updated:
             # trigger data_integration
             # maybe set them in the change handler
-            self._update_digital_twin(digital_twin_model, start_datetime, end_datetime, data_source_model_path)
+            self._update_digital_twin(
+                digital_twin_model, start_datetime, end_datetime, data_source_model_path
+            )
 
-        (re_trainable_process_time_controllers, re_trainable_transition_controllers,
-         re_trainable_transformation_controllers, re_trainable_quality_controllers,
-         re_trainable_resource_controllers) = change_handler.get_process_controllers_with_re_trainable_models()
+        (
+            re_trainable_process_time_controllers,
+            re_trainable_transition_controllers,
+            re_trainable_transformation_controllers,
+            re_trainable_quality_controllers,
+            re_trainable_resource_controllers,
+        ) = change_handler.get_process_controllers_with_re_trainable_models()
 
-        return (change_handler, re_trainable_process_time_controllers, re_trainable_transition_controllers,
-                re_trainable_transformation_controllers, re_trainable_quality_controllers,
-                re_trainable_resource_controllers)
+        return (
+            change_handler,
+            re_trainable_process_time_controllers,
+            re_trainable_transition_controllers,
+            re_trainable_transformation_controllers,
+            re_trainable_quality_controllers,
+            re_trainable_resource_controllers,
+        )
 
     @abstractmethod
-    def _update_digital_twin(self, digital_twin_model: StateModel, start_datetime: Optional[datetime],
-                             end_datetime: Optional[datetime], data_source_model_path: str):
+    def _update_digital_twin(
+        self,
+        digital_twin_model: StateModel,
+        start_datetime: Optional[datetime],
+        end_datetime: Optional[datetime],
+        data_source_model_path: str,
+    ):
         pass
 
-    def _update_process_models(self, change_handler, re_trainable_process_time_controllers,
-                               re_trainable_transition_controllers, re_trainable_transformation_controllers,
-                               re_trainable_quality_controllers, re_trainable_resource_controllers):
+    def _update_process_models(
+        self,
+        change_handler,
+        re_trainable_process_time_controllers,
+        re_trainable_transition_controllers,
+        re_trainable_transformation_controllers,
+        re_trainable_quality_controllers,
+        re_trainable_resource_controllers,
+    ):
         # ToDo: update through the change handler?
         # maybe do it asynchronously
         if len(re_trainable_process_time_controllers) > 0:
@@ -75,7 +121,9 @@ class ProcessModelUpdater(metaclass=ABCMeta):
             change_handler.update_process_models(re_trainable_transition_controllers)
         if len(re_trainable_transformation_controllers) > 0:
             print("Update process transformation models")
-            change_handler.update_process_models(re_trainable_transformation_controllers)
+            change_handler.update_process_models(
+                re_trainable_transformation_controllers
+            )
         if len(re_trainable_quality_controllers) > 0:
             print("Update process quality models")
             change_handler.update_process_models(re_trainable_quality_controllers)

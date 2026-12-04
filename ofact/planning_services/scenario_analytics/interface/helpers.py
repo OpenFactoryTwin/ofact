@@ -65,8 +65,9 @@ def argument_preparation(func):
     @wraps(func)
     def numbers_to_int(*args, **kwargs):
         """query input arguments for several number formats and replace values with an integer representative"""
-        new_kwargs_dict = {key: prepare_dict_entry(value)
-                           for key, value in kwargs.items()}
+        new_kwargs_dict = {
+            key: prepare_dict_entry(value) for key, value in kwargs.items()
+        }
 
         return func(*args, **new_kwargs_dict)
 

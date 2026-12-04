@@ -25,11 +25,19 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Union
 
 # Imports Part 3: Project Imports
-from ofact.twin.repository_services.serialization.dynamic_state_model import DynamicStateModelSerialization
+from ofact.twin.repository_services.serialization.dynamic_state_model import (
+    DynamicStateModelSerialization,
+)
 from ofact.twin.repository_services.db.mongodb import StateModelMongoDB
-from ofact.twin.repository_services.serialization.static_state_model import StaticModelStateModelSerialization
-from ofact.twin.repository_services.deserialization.static_state_model import StaticStateModelDeserialization
-from ofact.twin.repository_services.deserialization.dynamic_state_model import DynamicStateModelDeserialization
+from ofact.twin.repository_services.serialization.static_state_model import (
+    StaticModelStateModelSerialization,
+)
+from ofact.twin.repository_services.deserialization.static_state_model import (
+    StaticStateModelDeserialization,
+)
+from ofact.twin.repository_services.deserialization.dynamic_state_model import (
+    DynamicStateModelDeserialization,
+)
 from ofact.twin.state_model.seralized_model import SerializedStateModel
 from ofact.twin.state_model.model import StateModel
 
@@ -37,9 +45,14 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-def deserialize_state_model(source_file_path: Union[str, Path], persistence_format: str = "pkl", use_db: bool = False,
-                            dynamics: bool = False, deserialization_required: bool = True) \
-        -> StateModel:
+def deserialize_state_model(
+    source_file_path: Union[str, Path],
+    persistence_format: str = "pkl",
+    use_db: bool = False,
+    dynamics: bool = False,
+    deserialization_required: bool = True,
+    start_datetime=None,
+) -> StateModel:
     """
     Deserialize the state model from the source file.
 
@@ -55,6 +68,7 @@ def deserialize_state_model(source_file_path: Union[str, Path], persistence_form
         Whether to use dynamics or not
     deserialization_required : bool
         Whether to deserialize the state model or not
+    start_datetime: used for the order generation
     """
 
     if dynamics:
@@ -66,13 +80,21 @@ def deserialize_state_model(source_file_path: Union[str, Path], persistence_form
         else:
             match persistence_format:
                 case "json":
-                    state_model_dict = SerializedStateModel.load_from_json(source_file_path)
+                    state_model_dict = SerializedStateModel.load_from_json(
+                        source_file_path
+                    )
                 case "parquet":
-                    state_model_dict = SerializedStateModel.load_from_parquet_folder(source_file_path)
+                    state_model_dict = SerializedStateModel.load_from_parquet_folder(
+                        source_file_path
+                    )
                 case "pkl":
-                    state_model_dict = SerializedStateModel.load_from_pickle(source_file_path)
+                    state_model_dict = SerializedStateModel.load_from_pickle(
+                        source_file_path
+                    )
                 case _:
-                    raise ValueError(f"Unknown persistence format: {persistence_format}")
+                    raise ValueError(
+                        f"Unknown persistence format: {persistence_format}"
+                    )
 
             deserializer = DynamicStateModelDeserialization()
 
@@ -80,16 +102,24 @@ def deserialize_state_model(source_file_path: Union[str, Path], persistence_form
 
     else:
         if deserialization_required:
-            deserializer = StaticStateModelDeserialization(source_file_path)
+            deserializer = StaticStateModelDeserialization(
+                source_file_path, start_datetime
+            )
             state_model = deserializer.get_state_model()
         else:
             state_model = StateModel.from_pickle(source_file_path)
 
     return state_model
 
-def serialize_state_model(state_model: StateModel, target_file_path: Union[str, Path],
-                          mapping_file_path: Union[str, Path] = None,
-                          use_db: bool = False, dynamics: bool = False, serialization_required: bool = True):
+
+def serialize_state_model(
+    state_model: StateModel,
+    target_file_path: Union[str, Path],
+    mapping_file_path: Union[str, Path] = None,
+    use_db: bool = False,
+    dynamics: bool = False,
+    serialization_required: bool = True,
+):
     """
     Serialize the state model to the target_file.
 
@@ -116,7 +146,9 @@ def serialize_state_model(state_model: StateModel, target_file_path: Union[str, 
             db = None
 
         if mapping_file_path is not None:
-            exporter = DynamicStateModelSerialization(state_model=state_model, mapping_file=mapping_file_path, db=db)
+            exporter = DynamicStateModelSerialization(
+                state_model=state_model, mapping_file=mapping_file_path, db=db
+            )
         else:
             exporter = DynamicStateModelSerialization(state_model=state_model, db=db)
     else:

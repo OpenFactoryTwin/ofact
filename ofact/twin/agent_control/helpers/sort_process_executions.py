@@ -16,44 +16,58 @@ def _get_sorted_process_executions(process_executions, tuple_=False):
 
     # sort according a process_set processes = set(processes)
     if not tuple_:
-        sorted_process_executions = \
-            sorted(process_executions,
-                   key=lambda process_execution: (process_execution.executed_end_time,
-                                                  - (process_execution.executed_end_time -
-                                                     process_execution.executed_start_time)),
-                   reverse=False)
+        sorted_process_executions = sorted(
+            process_executions,
+            key=lambda process_execution: (
+                process_execution.executed_end_time,
+                -(
+                    process_execution.executed_end_time
+                    - process_execution.executed_start_time
+                ),
+            ),
+            reverse=False,
+        )
 
         has_same = has_same_attribute(sorted_process_executions)
         if has_same:
-            if not sorted_process_executions[has_same].origin == sorted_process_executions[has_same - 1].destination:
+            if (
+                not sorted_process_executions[has_same].origin
+                == sorted_process_executions[has_same - 1].destination
+            ):
                 # switching needed
                 first = sorted_process_executions[has_same]
                 second = sorted_process_executions[has_same - 1]
                 lst = [first, second]
-                sorted_process_executions[has_same - 1: has_same + 1] = lst
+                sorted_process_executions[has_same - 1 : has_same + 1] = lst
 
                 # print("Process Sequence: ",
                 #       [(process_execution.resourced_used, process_execution.process.name)
                 #        for process_execution in sorted_process_executions])
 
     else:
-        sorted_process_executions = \
-            sorted(process_executions,
-                   key=lambda process_execution_with_provider:
-                   (process_execution_with_provider[0].executed_end_time,
-                    - (process_execution_with_provider[0].executed_end_time -
-                       process_execution_with_provider[0].executed_start_time)),
-                   reverse=False)
+        sorted_process_executions = sorted(
+            process_executions,
+            key=lambda process_execution_with_provider: (
+                process_execution_with_provider[0].executed_end_time,
+                -(
+                    process_execution_with_provider[0].executed_end_time
+                    - process_execution_with_provider[0].executed_start_time
+                ),
+            ),
+            reverse=False,
+        )
 
         has_same = has_same_attribute(sorted_process_executions, tuple_=True)
         if has_same:
-            if not sorted_process_executions[has_same][0].origin == \
-                   sorted_process_executions[has_same - 1][0].destination:
+            if (
+                not sorted_process_executions[has_same][0].origin
+                == sorted_process_executions[has_same - 1][0].destination
+            ):
                 # switching needed
                 first = sorted_process_executions[has_same]
                 second = sorted_process_executions[has_same - 1]
                 lst = [first, second]
-                sorted_process_executions[has_same - 1: has_same + 1] = lst
+                sorted_process_executions[has_same - 1 : has_same + 1] = lst
 
                 # print("Process Sequence: ",
                 #       [(process_execution[0].resourced_used, process_execution[0].process.name)
@@ -68,12 +82,24 @@ def has_same_attribute(lst, tuple_=False):
 
     for i in range(1, len(lst)):
         if not tuple_:
-            predecessor = lst[i - 1].__dict__["_executed_end_time"] - lst[i - 1].__dict__["_executed_start_time"]
-            successor = lst[i].__dict__["_executed_end_time"] - lst[i].__dict__["_executed_start_time"]
+            predecessor = (
+                lst[i - 1].__dict__["_executed_end_time"]
+                - lst[i - 1].__dict__["_executed_start_time"]
+            )
+            successor = (
+                lst[i].__dict__["_executed_end_time"]
+                - lst[i].__dict__["_executed_start_time"]
+            )
 
         else:
-            predecessor = lst[i - 1][0].__dict__["_executed_end_time"] - lst[i - 1][0].__dict__["_executed_start_time"]
-            successor = lst[i][0].__dict__["_executed_end_time"] - lst[i][0].__dict__["_executed_start_time"]
+            predecessor = (
+                lst[i - 1][0].__dict__["_executed_end_time"]
+                - lst[i - 1][0].__dict__["_executed_start_time"]
+            )
+            successor = (
+                lst[i][0].__dict__["_executed_end_time"]
+                - lst[i][0].__dict__["_executed_start_time"]
+            )
 
         if predecessor == successor and predecessor.seconds == 0:
             return i

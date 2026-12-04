@@ -17,7 +17,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("ProcessExecutionsQueue")
 from ofact.twin.utils import setup_dual_logger
-logging= setup_dual_logger()
+
+logging = setup_dual_logger()
+
 
 class ProcessExecutionsOnHoldHandling:
     """
@@ -35,66 +37,95 @@ class ProcessExecutionsOnHoldHandling:
     def __init__(self, agent):
         self.agent = agent
 
-    async def request_process_executions_available(self, round_ended=False,order_id=0):
-        logging.debug(f'start request_process_executions_available', extra={"obj_id": self.agent.name})
+    async def request_process_executions_available(self, round_ended=False, order_id=0):
+        logging.debug(
+            f"start request_process_executions_available",
+            extra={"obj_id": self.agent.name},
+        )
         # get the new process_executions_components from the negotiation
-        accepted_proposals, rejected_proposals = self.agent.NegotiationBehaviour.get_results()
-        logging.debug(f'Order ID: {order_id} if 0.1 request_process_executions_available',
-                      extra={"obj_id": self.agent.name})
+        accepted_proposals, rejected_proposals = (
+            self.agent.NegotiationBehaviour.get_results()
+        )
+        logging.debug(
+            f"Order ID: {order_id} if 0.1 request_process_executions_available",
+            extra={"obj_id": self.agent.name},
+        )
         # print(self.agent.name, "Request ...", len(accepted_proposals), len(rejected_proposals))
 
         self._save_agreed_process_executions(accepted_proposals)
-        logging.debug(f'Order ID: {order_id} if 0.2 request_process_executions_available',
-                      extra={"obj_id": self.agent.name})
+        logging.debug(
+            f"Order ID: {order_id} if 0.2 request_process_executions_available",
+            extra={"obj_id": self.agent.name},
+        )
         self._handle_rejected_process_executions(rejected_proposals)
-        logging.debug(f'Order ID: {order_id} if 0.3 request_process_executions_available',
-                      extra={"obj_id": self.agent.name})
+        logging.debug(
+            f"Order ID: {order_id} if 0.3 request_process_executions_available",
+            extra={"obj_id": self.agent.name},
+        )
 
         if self.agent.new_process_executions_available is not None:
-            logging.debug(f'Order ID: {order_id} if 1 request_process_executions_available', extra={"obj_id": self.agent.name})
+            logging.debug(
+                f"Order ID: {order_id} if 1 request_process_executions_available",
+                extra={"obj_id": self.agent.name},
+            )
             if not self.agent.new_process_executions_available.is_set():
-                logging.debug(f'Order ID: {order_id}if 1.1 request_process_executions_available',
-                             extra={"obj_id": self.agent.name})
+                logging.debug(
+                    f"Order ID: {order_id}if 1.1 request_process_executions_available",
+                    extra={"obj_id": self.agent.name},
+                )
                 self.agent.new_process_executions_available.set()
 
         if self.agent.process_executions_on_hold or not round_ended:
-            logging.debug(f'Order ID: {order_id} if 2 request_process_executions_available', extra={"obj_id": self.agent.name})
+            logging.debug(
+                f"Order ID: {order_id} if 2 request_process_executions_available",
+                extra={"obj_id": self.agent.name},
+            )
             return
 
         if self.agent.reaction_expected:
-            logging.debug(f'Order ID: {order_id} if 3 request_process_executions_available', extra={"obj_id": self.agent.name})
+            logging.debug(
+                f"Order ID: {order_id} if 3 request_process_executions_available",
+                extra={"obj_id": self.agent.name},
+            )
             self.agent.reaction_expected = False
             await self.agent.change_handler.go_on(agent_name=self.agent.name)
 
         else:
-            logging.debug(f'Order ID: {order_id} else request_process_executions_available', extra={"obj_id": self.agent.name})
+            logging.debug(
+                f"Order ID: {order_id} else request_process_executions_available",
+                extra={"obj_id": self.agent.name},
+            )
             self.agent.EnvInterface.pre_reaction = True
 
     def _handle_rejected_process_executions(self, rejected_proposals):
         """reset the actions taken for the planning of the rejected process_executions_components before"""
         for requester_agent_name, process_executions in rejected_proposals.items():
-            self.agent.reset_planned_process_executions(unused_process_executions=process_executions,
-                                                        blocking_agent_name=requester_agent_name)
+            self.agent.reset_planned_process_executions(
+                unused_process_executions=process_executions,
+                blocking_agent_name=requester_agent_name,
+            )
 
     def _save_agreed_process_executions(self, accepted_proposals):
         """save the agreed_process_executions in the process_executions_queue from the agent"""
         if not accepted_proposals:
             return
 
-        all_process_executions = self._set_process_executions_on_hold(accepted_proposals)
+        all_process_executions = self._set_process_executions_on_hold(
+            accepted_proposals
+        )
         self._update_projection(all_process_executions)
 
     def _set_process_executions_on_hold(self, accepted_proposals):
         all_process_executions = []
         for requester_agent_name, process_executions in accepted_proposals.items():
-
             # completely_filled_process_executions = [process_execution for process_execution in process_executions
             #                                         if process_execution.completely_filled()[0]]
             all_process_executions += process_executions
-            new_process_executions_on_hold = \
-                {process_execution: requester_agent_name
-                 for process_execution in process_executions
-                 if process_execution.main_resource in self.agent._resources}
+            new_process_executions_on_hold = {
+                process_execution: requester_agent_name
+                for process_execution in process_executions
+                if process_execution.main_resource in self.agent._resources
+            }
 
             self.agent.process_executions_on_hold.update(new_process_executions_on_hold)
             for process_execution in process_executions:
@@ -121,5 +152,8 @@ class ProcessExecutionsOnHoldHandling:
                 if resource not in self.agent.agents.process_executions_projections:
                     continue
 
-                self.agent.agents.process_executions_projections[resource].add_planned_process_execution(
-                        planned_process_execution=process_execution)
+                self.agent.agents.process_executions_projections[
+                    resource
+                ].add_planned_process_execution(
+                    planned_process_execution=process_execution
+                )

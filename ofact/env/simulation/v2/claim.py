@@ -1,0 +1,382 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026
+# This file was developed with AI assistance.
+"""This file is the gate model and the all-or-nothing claim of the v2 simulation execution.
+
+Each gate stands for one thing a planned process execution needs at its start;
+a busy gate names the blocking reason reported to the agents (ADR 0020 section 3).
+
+Example:
+    gates = [ResourceGate(agv, ledgers.resources), PartGate(shirt, warehouse, ledgers.material)]
+    result = ClaimEngine.try_claim(process_execution, gates, now=12)
+    if not result.ok:
+        print(result.blocker.reason)
+"""
+
+# Imports Part 1: Standard Imports
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import TYPE_CHECKING, Hashable, Optional
+
+# Imports Part 2: PIP Imports
+
+# Imports Part 3: Project Imports
+
+if TYPE_CHECKING:
+    from ofact.env.simulation.v2.sequences import EntitySequences
+    from ofact.env.simulation.v2.ledgers import (
+        MaterialLedger,
+        ResourceLedger,
+        StorageLedger,
+    )
+    from ofact.twin.state_model.entities import Entity, EntityType, Resource
+    from ofact.twin.state_model.processes import ProcessExecution
+
+
+class BlockingReason(str, Enum):
+    """Why a planned process execution cannot start (reported to the agents)."""
+
+    PREDECESSOR_NOT_FINISHED = "predecessor_not_finished"  # planned order (3a)
+    RESOURCE_NOT_AVAILABLE = "resource_not_available"  # working time / down
+    RESOURCE_OCCUPIED = "resource_occupied"
+    PART_NOT_AT_ORIGIN = "part_not_at_origin"
+    PART_NOT_AVAILABLE = "part_not_available"  # no free dispatched part
+    STORAGE_FULL = "storage_full"
+
+
+def _sort_key(entity) -> int:
+    identification = getattr(entity, "identification", None)
+    return identification if identification is not None else id(entity)
+
+
+class Gate:
+    """Something a process execution needs at its start.
+
+    Subclasses define ``kind`` (claim order), ``reason`` and the claim logic.
+    ``watch_key`` is the key a blocked process execution waits on; None means
+    the gate is time-based and blocked process executions retry at
+    ``retry_at``.
+    """
+
+    kind: int = 0
+    reason: BlockingReason
+
+    @property
+    def watch_key(self) -> Optional[Hashable]:
+        """Key in the WatcherIndex, or None for time-based gates."""
+        return None
+
+    @property
+    def order_key(self) -> tuple:
+        """Deterministic claim order: gate kind, then entity identification."""
+        return (self.kind, 0)
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        """Claim the gate for the process execution; return False if busy."""
+        raise NotImplementedError
+
+    def undo(self, process_execution: ProcessExecution) -> None:
+        """Roll back a successful claim (another gate of the same claim was busy)."""
+
+    def release(self, process_execution: ProcessExecution) -> None:
+        """Release the gate when the process execution finished."""
+
+
+class SequenceGate(Gate):
+    """The plan-PE is the head of the planned order of an entity (ADR 0020 section 3a)."""
+
+    kind = -1
+    reason = BlockingReason.PREDECESSOR_NOT_FINISHED
+
+    def __init__(self, entity, sequences: EntitySequences) -> None:
+        self.entity = entity
+        self._sequences = sequences
+
+    @property
+    def watch_key(self) -> Hashable:
+        return ("sequence", self.entity)
+
+    @property
+    def order_key(self) -> tuple:
+        return (self.kind, _sort_key(self.entity))
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        return self._sequences.is_head(self.entity, process_execution)
+
+
+class ResourceTimeGate(Gate):
+    """The resource is inside its working time and not down."""
+
+    kind = 0
+    reason = BlockingReason.RESOURCE_NOT_AVAILABLE
+
+    def __init__(self, resource: Resource, resources: ResourceLedger) -> None:
+        self.resource = resource
+        self._resources = resources
+        self.retry_at: Optional[int] = None
+
+    @property
+    def order_key(self) -> tuple:
+        return (self.kind, _sort_key(self.resource))
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        until = self._resources.unavailable_until(self.resource)
+        if until is not None and until > now:
+            self.retry_at = until
+            return False
+        self.retry_at = None
+        return True
+
+
+class ResourceGate(Gate):
+    """The resource is not held by another running process execution."""
+
+    kind = 1
+    reason = BlockingReason.RESOURCE_OCCUPIED
+
+    def __init__(self, resource: Resource, resources: ResourceLedger) -> None:
+        self.resource = resource
+        self._resources = resources
+
+    @property
+    def watch_key(self) -> Hashable:
+        return ("resource", self.resource)
+
+    @property
+    def order_key(self) -> tuple:
+        return (self.kind, _sort_key(self.resource))
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        if not self._resources.is_free(self.resource):
+            return False
+        self._resources.occupy(self.resource, process_execution)
+        return True
+
+    def undo(self, process_execution: ProcessExecution) -> None:
+        self._resources.release(self.resource, process_execution)
+
+    release = undo
+
+
+class ResourcePoolGate(Gate):
+    """Any free resource of an entity type (further resource, allocation mode ``dispatched``)."""
+
+    kind = 1
+    reason = BlockingReason.RESOURCE_OCCUPIED
+
+    def __init__(self, entity_type, resources: ResourceLedger) -> None:
+        self.entity_type = entity_type
+        self._resources = resources
+        self.bound_resource: Optional[Resource] = None
+
+    @property
+    def watch_key(self) -> Hashable:
+        return ("resource_pool", self.entity_type)
+
+    @property
+    def order_key(self) -> tuple:
+        return (self.kind, _sort_key(self.entity_type))
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        resource = self._resources.pick(self.entity_type, now)
+        if resource is None:
+            return False
+        self._resources.occupy(resource, process_execution)
+        self.bound_resource = resource
+        return True
+
+    def undo(self, process_execution: ProcessExecution) -> None:
+        self._resources.release(self.bound_resource, process_execution)
+        self.bound_resource = None
+
+    def release(self, process_execution: ProcessExecution) -> None:
+        self._resources.release(self.bound_resource, process_execution)
+
+
+class CarrierGate(Gate):
+    """The carrier that holds the main part is at the origin station (E-027 F29).
+
+    The station of a carrier is the destination of the last transport that moved it;
+    while it is unknown, the gate is free.
+    """
+
+    kind = 2
+    reason = BlockingReason.PART_NOT_AT_ORIGIN
+
+    def __init__(
+        self, carrier: Resource, origin: Resource, stations: dict[Resource, Resource]
+    ) -> None:
+        self.carrier = carrier
+        self.origin = origin
+        self._stations = stations
+
+    @property
+    def watch_key(self) -> Hashable:
+        return ("carrier", self.carrier)
+
+    @property
+    def order_key(self) -> tuple:
+        return (self.kind, _sort_key(self.carrier))
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        station = self._stations.get(self.carrier)
+        return station is None or station is self.origin
+
+
+class PartGate(Gate):
+    """A pre-planned part is at the origin and not taken (no origin: only not taken)."""
+
+    kind = 2
+    reason = BlockingReason.PART_NOT_AT_ORIGIN
+
+    def __init__(
+        self, part: Entity, origin: Optional[Resource], material: MaterialLedger
+    ) -> None:
+        self.part = part
+        self.origin = origin
+        self._material = material
+
+    @property
+    def watch_key(self) -> Hashable:
+        return ("part", self.part)
+
+    @property
+    def order_key(self) -> tuple:
+        return (self.kind, _sort_key(self.part))
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        if self.origin is None:
+            available = self._material.taken_by(self.part) is None
+        else:
+            available = self._material.is_available_at(self.part, self.origin)
+        if not available:
+            return False
+        self._material.take(self.part, process_execution)
+        return True
+
+    def undo(self, process_execution: ProcessExecution) -> None:
+        self._material.release(self.part, process_execution)
+
+    release = undo
+
+
+class PoolGate(Gate):
+    """Any free part of an entity type at a location (allocation mode ``dispatched``)."""
+
+    kind = 3
+    reason = BlockingReason.PART_NOT_AVAILABLE
+
+    def __init__(
+        self,
+        entity_type: EntityType,
+        location: Resource,
+        material: MaterialLedger,
+        node=None,
+    ) -> None:
+        self.entity_type = entity_type
+        self.location = location
+        self._material = material
+        self.node = node  # entity transformation node the bound part fills
+        self.bound_part: Optional[Entity] = None
+
+    @property
+    def watch_key(self) -> Hashable:
+        return ("pool", self.entity_type, self.location)
+
+    @property
+    def order_key(self) -> tuple:
+        return (self.kind, _sort_key(self.entity_type), _sort_key(self.location))
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        part = self._material.pick(self.entity_type, self.location)
+        if part is None:
+            return False
+        self._material.take(part, process_execution)
+        self.bound_part = part
+        return True
+
+    def undo(self, process_execution: ProcessExecution) -> None:
+        self._material.release(self.bound_part, process_execution)
+        self.bound_part = None
+
+    def release(self, process_execution: ProcessExecution) -> None:
+        self._material.release(self.bound_part, process_execution)
+
+
+class StorageGate(Gate):
+    """The destination has a free slot for the moved entity's type."""
+
+    kind = 4
+    reason = BlockingReason.STORAGE_FULL
+
+    def __init__(
+        self, resource: Resource, entity_type: EntityType, storage: StorageLedger
+    ) -> None:
+        self.resource = resource
+        self.entity_type = entity_type
+        self._storage = storage
+
+    @property
+    def watch_key(self) -> Hashable:
+        return ("storage", self.resource, self.entity_type)
+
+    @property
+    def order_key(self) -> tuple:
+        return (self.kind, _sort_key(self.resource), _sort_key(self.entity_type))
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        if not self._storage.has_room(self.resource, self.entity_type):
+            return False
+        self._storage.reserve(self.resource, self.entity_type)
+        return True
+
+    def undo(self, process_execution: ProcessExecution) -> None:
+        self._storage.cancel_reservation(self.resource, self.entity_type)
+
+    def release(self, process_execution: ProcessExecution) -> None:
+        self._storage.occupy_reserved(self.resource, self.entity_type)
+
+
+@dataclass(slots=True)
+class ClaimResult:
+    """Outcome of a claim: all gates taken, or the first busy gate."""
+
+    ok: bool
+    blocker: Optional[Gate] = None
+    claimed: list[Gate] = field(default_factory=list)
+
+
+class ClaimEngine:
+    """All-or-nothing claim of the gates of one process execution (ADR 0020 section 3)."""
+
+    @staticmethod
+    def order(gates: list[Gate]) -> list[Gate]:
+        """Return the gates in deterministic claim order."""
+        return sorted(gates, key=lambda gate: gate.order_key)
+
+    @staticmethod
+    def try_claim(
+        process_execution: ProcessExecution, gates: list[Gate], now: int
+    ) -> ClaimResult:
+        """Claim every gate or none.
+
+        Args:
+            process_execution: the planned process execution that wants to start.
+            gates: its gates, already in claim order (see ``order``).
+            now: current tick.
+
+        Returns:
+            ``ClaimResult(ok=True, claimed=gates)`` or ``ClaimResult(ok=False,
+            blocker=<first busy gate>)`` with all earlier claims rolled back.
+        """
+        claimed: list[Gate] = []
+        for gate in gates:
+            if gate.try_claim(process_execution, now):
+                claimed.append(gate)
+                continue
+            for taken in reversed(claimed):
+                taken.undo(process_execution)
+            return ClaimResult(ok=False, blocker=gate)
+        return ClaimResult(ok=True, claimed=claimed)

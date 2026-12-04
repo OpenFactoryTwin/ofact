@@ -1,0 +1,47 @@
+# This file was developed with AI assistance.
+# Scenario Analytics project config, version 2 (ADR 0038)
+version: 2
+use_cases:
+- id: t_shirt_production
+  label: T-Shirt Production
+  lifecycle_phases: [design, optimization, planning, control]
+  scenario_types: [replay, simulation, plan_validation]
+  scenario_creation:
+    sales: [order-source, order-notification-file]
+    resource: [resource-duplication, availability-plan, resource-failures]
+    process: [process-model]
+    agents_model: [agent-control]
+    simulation_parameters:
+    - start-datetime
+    - stop-criterion
+    - time-limit
+    - time-limit-unit
+    - order-amount
+  results:
+    kpis:
+    - delivery_reliability
+    - orders_completed
+    - actual_hours_display
+    - planned_hours_display
+    charts: [utilization-resource-chart, schedule-timeline]
+    process_visualization: true
+# Project specifics of schedule and KPIs (ADR 0039)
+analytics:
+  reference_resource_types: [WorkStation]
+  # Without buffers, loading stations, storages and individual resources
+  shown_resources:
+  - Black T Shirt
+  - White T Shirt
+  - White Color
+  - Bright Color
+  - Screen Printer
+  - Direct to Garment Printer
+  - Label Attacher
+  - Main Warehouse
+  - Main Part AGV 0
+  - Main Part AGV 1
+  - Main Part AGV 2
+  - Main Part AGV 3
+  - Main Part AGV 4
+  - Main Part AGV 5
+  relevant_processes: []

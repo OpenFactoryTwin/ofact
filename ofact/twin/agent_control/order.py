@@ -5,6 +5,7 @@ of the product through the production. To achieve this aim the agent communicate
 resource agents). Another relevant task is the creation of process execution for the monitoring.
 @last update: 21.08.2023
 """
+
 # Imports Part 1: Standard Imports
 from __future__ import annotations
 
@@ -18,9 +19,13 @@ from typing import TYPE_CHECKING, Optional
 # Imports Part 3: Project Imports
 from ofact.twin.agent_control.basic import DigitalTwinAgent
 from ofact.twin.agent_control.behaviours.basic import get_templates_tuple
-from ofact.twin.agent_control.behaviours.env_release.interface import (OrderEnvInterfaceBehaviour,
-                                                                       OrderPoolEnvInterfaceBehaviour)
-from ofact.twin.agent_control.behaviours.negotiation.CNET import CNETNegotiationBehaviour
+from ofact.twin.agent_control.behaviours.env_release.interface import (
+    OrderEnvInterfaceBehaviour,
+    OrderPoolEnvInterfaceBehaviour,
+)
+from ofact.twin.agent_control.behaviours.negotiation.CNET import (
+    CNETNegotiationBehaviour,
+)
 from ofact.twin.agent_control.behaviours.order.management import OrderManagement
 from ofact.twin.agent_control.behaviours.order.release import OrderPool
 from ofact.twin.agent_control.planning_services.routing import RoutingService
@@ -31,7 +36,11 @@ if TYPE_CHECKING:
     from ofact.twin.change_handler.change_handler import ChangeHandlerSimulation
     from ofact.twin.state_model.model import StateModel
     from ofact.twin.state_model.entities import EntityType, Resource
-    from ofact.twin.state_model.processes import ValueAddedProcess, ProcessExecution, Process
+    from ofact.twin.state_model.processes import (
+        ValueAddedProcess,
+        ProcessExecution,
+        Process,
+    )
     from ofact.twin.state_model.sales import Order
     from ofact.twin.agent_control.organization import Agents
 
@@ -44,10 +53,23 @@ class OrderPoolDigitalTwinAgent(DigitalTwinAgent):
     This is done through the order release management behaviour, which releases orders after request.
     """
 
-    def __init__(self, name: str, organization: Agents, change_handler, password_xmpp_server: str,
-                 ip_address_xmpp_server: str, order_pool: list[Order], state_model: StateModel):
-        super().__init__(name=name, organization=organization, change_handler=change_handler,
-                         password_xmpp_server=password_xmpp_server, ip_address_xmpp_server=ip_address_xmpp_server)
+    def __init__(
+        self,
+        name: str,
+        organization: Agents,
+        change_handler,
+        password_xmpp_server: str,
+        ip_address_xmpp_server: str,
+        order_pool: list[Order],
+        state_model: StateModel,
+    ):
+        super().__init__(
+            name=name,
+            organization=organization,
+            change_handler=change_handler,
+            password_xmpp_server=password_xmpp_server,
+            ip_address_xmpp_server=ip_address_xmpp_server,
+        )
         self.digital_twin = state_model
         self.order_pool = order_pool
 
@@ -66,7 +88,6 @@ class OrderPoolDigitalTwinAgent(DigitalTwinAgent):
     def get_env_interface_behaviour(self):
         """Called from the change_handler to get his communication counter_part behaviour"""
         return self.EnvInterface
-
 
     def plan_order_release(self, order: Order):
         self.EnvInterface.plan_order_release(order)
@@ -88,8 +109,9 @@ class OrderPoolDigitalTwinAgent(DigitalTwinAgent):
         await super().setup()
         # sequence influence not clear
 
-        order_pool_templates = [self.create_template(template)
-                                for template in self.OrderPool.templates]
+        order_pool_templates = [
+            self.create_template(template) for template in self.OrderPool.templates
+        ]
 
         templates = get_templates_tuple(order_pool_templates)
         self.add_behaviour(self.OrderPool, templates)
@@ -112,13 +134,29 @@ class OrderDigitalTwinAgent(DigitalTwinAgent):
         NO_ACTION = "NO_ACTION"
         IN_PLANNING = "IN_PLANNING"
 
-    def __init__(self, name: str, organization: Agents, change_handler, password_xmpp_server: str,
-                 ip_address_xmpp_server: str,
-                 address_book: dict, process_provider: dict, entity_provider: dict[EntityType: list[Resource]],
-                 transport_provider: list, processes: dict, value_added_processes: list[ValueAddedProcess],
-                 state_model: StateModel, source_application: Optional[SourceApplicationTypes] = None):
-        super().__init__(name=name, organization=organization, change_handler=change_handler,
-                         password_xmpp_server=password_xmpp_server, ip_address_xmpp_server=ip_address_xmpp_server)
+    def __init__(
+        self,
+        name: str,
+        organization: Agents,
+        change_handler,
+        password_xmpp_server: str,
+        ip_address_xmpp_server: str,
+        address_book: dict,
+        process_provider: dict,
+        entity_provider: dict[EntityType : list[Resource]],
+        transport_provider: list,
+        processes: dict,
+        value_added_processes: list[ValueAddedProcess],
+        state_model: StateModel,
+        source_application: Optional[SourceApplicationTypes] = None,
+    ):
+        super().__init__(
+            name=name,
+            organization=organization,
+            change_handler=change_handler,
+            password_xmpp_server=password_xmpp_server,
+            ip_address_xmpp_server=ip_address_xmpp_server,
+        )
         self.address_book: dict[object, str] = address_book
         self.process_provider = process_provider
         self.entity_provider = entity_provider
@@ -128,15 +166,22 @@ class OrderDigitalTwinAgent(DigitalTwinAgent):
         self.digital_twin: StateModel = state_model
 
         # instantiate routing_service
-        resource_types = [self.digital_twin.stationary_resources,
-                          self.digital_twin.active_moving_resources,
-                          self.digital_twin.passive_moving_resources]
-        possible_transport_transfer_processes = self.processes["transport_processes"] + \
-                                                self.processes["loading_processes"]
-        self.routing_service = RoutingService(resource_types, possible_transport_transfer_processes)
+        resource_types = [
+            self.digital_twin.stationary_resources,
+            self.digital_twin.active_moving_resources,
+            self.digital_twin.passive_moving_resources,
+        ]
+        possible_transport_transfer_processes = (
+            self.processes["transport_processes"] + self.processes["loading_processes"]
+        )
+        self.routing_service = RoutingService(
+            resource_types, possible_transport_transfer_processes
+        )
 
         self.source_application = source_application  # ToDo: instantiation
-        self.planning_time_horizont = "planning_time_horizont"  # ToDo: instantiation - period
+        self.planning_time_horizont = (
+            "planning_time_horizont"  # ToDo: instantiation - period
+        )
         self.negotiation_time_limit_period: int = 200  # ToDo: instantiation  # period
 
         self.feature_process_mapping = self.digital_twin.get_feature_process_mapper()
@@ -171,9 +216,11 @@ class OrderDigitalTwinAgent(DigitalTwinAgent):
         # behaviours
         self.OrderManagement = OrderManagement()
 
-        self.NegotiationBehaviour = CNETNegotiationBehaviour(collection_phase_period=0.1,
-                                                             collection_volume_limit=2,
-                                                             negotiation_time_limit=self.negotiation_time_limit_period)
+        self.NegotiationBehaviour = CNETNegotiationBehaviour(
+            collection_phase_period=0.1,
+            collection_volume_limit=2,
+            negotiation_time_limit=self.negotiation_time_limit_period,
+        )
         self.change_occurred = (0, None)
         self.EnvInterface = OrderEnvInterfaceBehaviour()
 
@@ -195,24 +242,31 @@ class OrderDigitalTwinAgent(DigitalTwinAgent):
         agent_copy.possible_features = agent_copy.possible_features.copy()
 
         agent_copy.process_executions_queue = agent_copy.process_executions_queue.copy()
-        agent_copy.process_executions_in_execution = agent_copy.process_executions_in_execution.copy()
-        agent_copy.process_executions_finished = agent_copy.process_executions_finished.copy()
+        agent_copy.process_executions_in_execution = (
+            agent_copy.process_executions_in_execution.copy()
+        )
+        agent_copy.process_executions_finished = (
+            agent_copy.process_executions_finished.copy()
+        )
         agent_copy.process_executions_order = agent_copy.process_executions_order.copy()
         agent_copy.change_occurred = copy(agent_copy.change_occurred)
 
         # behaviours
         agent_copy.OrderManagement = OrderManagement()
-        agent_copy.NegotiationBehaviour = \
-            CNETNegotiationBehaviour(collection_phase_period=0.1,
-                                     collection_volume_limit=2,
-                                     negotiation_time_limit=self.negotiation_time_limit_period)
+        agent_copy.NegotiationBehaviour = CNETNegotiationBehaviour(
+            collection_phase_period=0.1,
+            collection_volume_limit=2,
+            negotiation_time_limit=self.negotiation_time_limit_period,
+        )
         agent_copy.EnvInterface = OrderEnvInterfaceBehaviour()
 
         return agent_copy
 
     def get_accepted_time_horizont(self):
-        maximal_process_time = max(vap.get_estimated_process_lead_time()
-                                   for vap in self.digital_twin.get_value_added_processes())
+        maximal_process_time = max(
+            vap.get_estimated_process_lead_time()
+            for vap in self.digital_twin.get_value_added_processes()
+        )
         maximal_process_time += 350
 
         return maximal_process_time
@@ -230,37 +284,37 @@ class OrderDigitalTwinAgent(DigitalTwinAgent):
     async def setup(self):
         await super().setup()
         # sequence influence not clear
-        order_management_templates = [self.create_template(template)
-                                      for template in self.OrderManagement.templates]
+        order_management_templates = [
+            self.create_template(template)
+            for template in self.OrderManagement.templates
+        ]
 
         templates = get_templates_tuple(order_management_templates)
         self.add_behaviour(self.OrderManagement, templates)
 
-        negotiation_behaviours_with_templates = self.NegotiationBehaviour.get_behaviour_templates()
-        for negotiation_behaviour in negotiation_behaviours_with_templates:
-            if "Participant" in negotiation_behaviour["behaviour"].__class__.__name__:
-                continue
+        all_templates = self.NegotiationBehaviour.get_all_templates()
+        templates_lst = [self.create_template(template) for template in all_templates]
 
-            templates_lst = [self.create_template(template)
-                             for template in negotiation_behaviour["templates"]]
-
-            if not templates_lst:
-                self.add_behaviour(negotiation_behaviour["behaviour"])
-            else:
-                templates = get_templates_tuple(templates_lst)
-                self.add_behaviour(negotiation_behaviour["behaviour"], templates)
+        if templates_lst:
+            templates = get_templates_tuple(templates_lst)
+            self.add_behaviour(self.NegotiationBehaviour, templates)
+        else:
+            self.add_behaviour(self.NegotiationBehaviour)
 
         self.add_behaviour(self.EnvInterface)
 
     async def shut_down(self):
         try:
-            await asyncio.wait_for(self.agents.check_out(self),timeout=10)
+            await asyncio.wait_for(self.agents.check_out(self), timeout=10)
         except:
             print("The task took  more than 10 seconds and is canceled")
         self.change_handler: ChangeHandlerSimulation
-        await self.change_handler.check_out(self.name,
-                                            round_=self.EnvInterface.current_round + 1)
-        simulation_end_conditions_occurred = self.agents.check_simulation_end_conditions_occurred()
+        await self.change_handler.check_out(
+            self.name, round_=self.EnvInterface.current_round + 1
+        )
+        simulation_end_conditions_occurred = (
+            self.agents.check_simulation_end_conditions_occurred()
+        )
         if simulation_end_conditions_occurred:
             print("Not enough orders available")
             await self.agents.end_simulation(self)

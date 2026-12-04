@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* This file was developed with AI assistance. */
+/* Landing page: the slogan builds up word by word out of a blur (user, 2026-12-02) */
+.home-word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(8px);
+  animation: home-word-in 0.6s ease-out forwards;
+}
+
+@keyframes home-word-in {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-word {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    animation: none;
+  }
+}
+
+/* the highlighted phrases get their background one after another; the colour is set inline (user, 2026-12-02) */
+.home-highlight {
+  padding: 0 0.25em;
+  background-image: linear-gradient(#b7e4c7, #b7e4c7);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  animation: home-highlight-in 0.5s ease-out forwards;
+}
+
+@keyframes home-highlight-in {
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-highlight {
+    background-size: 100% 100%;
+    animation: none;
+  }
+}

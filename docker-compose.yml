@@ -1,0 +1,108 @@
+# This file was developed with AI assistance.
+# OFacT container setup: pyjabber XMPP server (background service for the
+# SPADE agents) + the OFacT framework runtime ("ofact"), started via the
+# operator dashboard (ofact_ui/app.py).
+services:
+  ofact: # OFacT framework runtime; operator dashboard is the entry point
+    # Only this service builds; the pyjabber service reuses the tagged image.
+    # Build args map to the Dockerfile ARGs, e.g. the full image with
+    # learning/embeddings: OFACT_EXTRAS=all docker compose build
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        OFACT_EXTRAS: ${OFACT_EXTRAS:-agents,ofact_ui,ofact_ui-analytics,grouping,copilot}
+        APP_UID: ${APP_UID:-1000}
+    image: ofact-intern:local
+    # image: registry.compute.isst.fraunhofer.de/container.im/ofact:0.0.1
+    container_name: ofact
+    hostname: ofact
+    # Tiny init as PID 1 forwards SIGTERM to Python, so "docker stop" ends the
+    # dashboard at once instead of killing it after the 10 s grace period
+    init: true
+    # Restart after crashes or a Docker restart, but not after "docker stop"
+    restart: unless-stopped
+    # Start the dashboard only once the XMPP server accepts connections
+    depends_on:
+      pyjabber:
+        condition: service_healthy
+    # Host networking: the container shares the WSL network stack, like a
+    # process started directly in WSL. Needed because WSL's "mirrored"
+    # networking mode does not forward Docker-published ports to Windows
+    # (microsoft/WSL#10683). "ports" has no effect in this mode.
+    network_mode: host
+    environment:
+      # Dash binds to the HOST env var. Loopback-only: with host networking
+      # (and WSL mirrored mode) 0.0.0.0 would expose the UI to the company
+      # network (port-scanner alerts); 127.0.0.1 keeps it on this machine.
+      HOST: 127.0.0.1
+      # SPADE agents resolve the XMPP server via this env var (fallback
+      # "localhost" in ofact/twin/agent_control_v2/settings.py). With host
+      # networking the pyjabber service is reached via its published
+      # loopback port 127.0.0.1:5222
+      XMPP_SERVER_IP_ADDRESS: localhost
+      # No command override: the image's default CMD (Dockerfile) already starts
+      # the operator dashboard via ["python", "ofact_ui/app.py"]
+      OFACT_UI_USER: ${OFACT_UI_USER:-ofact}
+      OFACT_UI_PASSWORD: ${OFACT_UI_PASSWORD:?OFACT_UI_PASSWORD missing in .env}
+    volumes:
+      # Image contains only the tutorial, bicycle_world and t_shirt projects
+      # (selected in .dockerignore); at runtime they are overlaid with host mounts so
+      # regenerated .pkl state models/results written by the container land
+      # on the host. All other projects stay out of the container entirely.
+      - ./projects/tutorial:/app/projects/tutorial
+      - ./projects/bicycle_world:/app/projects/bicycle_world
+      - ./projects/t_shirt:/app/projects/t_shirt
+      # Framework logs go to <cwd>/logs (ofact/twin/settings.py) which is
+      # /app/logs in the container. Named volume instead of a host bind mount:
+      # it inherits the image's ownership (non-root user), whereas Docker
+      # would create a missing ./logs as root. Read on the host with e.g.
+      # docker compose cp ofact:/app/logs ./logs
+      - ofact_logs:/app/logs
+      # Credentials for data-integration adapters/copilot (loaded at runtime
+      # via load_dotenv(), never baked into the image; .dockerignore excludes
+      # it from the build context). Read-only, so the container can't alter it
+      - ./.env:/app/.env:ro
+      # - pyjabber_data:/app/data  # mounted only in the pyjabber service
+  pyjabber: # XMPP server for the SPADE agents; reachable as 127.0.0.1:5222
+    # Same image as the ofact service (built there, no second build): its
+    # default extras include pyjabber via the "agents" extra
+    image: ofact-intern:local
+    # Never pull: the image only exists locally, built by the ofact service
+    pull_policy: never
+    container_name: pyjabber_server
+    hostname: pyjabber
+    restart: unless-stopped
+    # Bind to 0.0.0.0: the published port forwards to the container's network
+    # interface, not to its loopback
+    command:
+    - pyjabber
+    - --host
+    - 0.0.0.0
+    - --database_path
+    - /app/data/pyjabber.db
+    volumes:
+      # XMPP user accounts persist in the named volume across rebuilds
+      - pyjabber_data:/app/data
+    # Healthy once the client port accepts TCP connections; gates the ofact
+    # service via depends_on
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 5222), 2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
+    # Reachable by bridge-networked compose services as "pyjabber:5222".
+    # Published to the host because the ofact service (host networking) and
+    # the host-venv scenarios (e.g. bicycle_world via .venv-wsl) connect by
+    # JID domain (spade: connect(address=(jid.host, port))) and use
+    # 127.0.0.1/localhost. Loopback-only, mirror of the ofact service: no LAN
+    # exposure.
+    ports:
+      - "127.0.0.1:5222:5222"
+
+
+volumes:
+  pyjabber_data:
+  ofact_logs:

@@ -1,53 +1,58 @@
-from random import choice
-from typing import TYPE_CHECKING
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2022-2026
+# This file was developed with AI assistance.
+"""This file tests the bill of materials and the finished part of a WorkOrder.
 
-import ofact.twin.state_model.processes as p
+Uses the first Order of the t_shirt model (formerly a random Order of
+``files/mini.xlsx`` in an old format).
+
+Usage example:
+    pytest -q ofact/twin/state_model/test/test_work_order.py
+"""
+
+from pathlib import Path
+
+import pytest
+
 import ofact.twin.state_model.entities as e
-from ofact.planning_services.model_generation.persistence import deserialize_state_model, get_state_model_file_path
+import ofact.twin.state_model.processes as p
+from ofact.twin.repository_services.persistence import deserialize_state_model
 
-if TYPE_CHECKING:
-    from ofact.twin.state_model.sales import Feature
-
-
-state_model_file_name = get_state_model_file_path(project_path=r"files/", state_model_file_name="mini.xlsx",
-                                                   path_to_model="")
-state_model_generation_settings = {"customer_generation_from_excel": True, "order_generation_from_excel": True,
-                                   "customer_amount": 10, "order_amount": 10}
-state_model = deserialize_state_model(source_file_path=state_model_file_name, persistence_format="xlsx",
-                                      state_model_generation_settings=state_model_generation_settings)
-
-orders = state_model.get_orders()
-feature_process_mapper = state_model.get_feature_process_mapper()
+_T_SHIRT_XLSX = (
+    Path(__file__).resolve().parents[4]
+    / "projects"
+    / "t_shirt"
+    / "models"
+    / "state"
+    / "t_shirt_factory.xlsx"
+)
 
 
-def _create_work_order():
-    sales_order = _get_random_sales_order()
-    features_with_value_added_processes = sales_order.get_features_with_value_added_processes()
-    value_added_processes_requested = (
-        p.WorkOrder.convert_features_to_value_added_processes_requested(features_with_value_added_processes,
-                                                                        feature_process_mapper))
-    value_added_processes_completed: dict[Feature: dict[int: list[p.ValueAddedProcess]]] = {}
-    work_order = p.WorkOrder(value_added_processes_completed=value_added_processes_completed,
-                             value_added_processes_requested=value_added_processes_requested, order=sales_order)
-    return work_order
+@pytest.fixture(scope="module")
+def work_order():
+    state_model = deserialize_state_model(
+        source_file_path=_T_SHIRT_XLSX, deserialization_required=True
+    )
+    order = state_model.get_orders()[0]
+    requested = p.WorkOrder.convert_features_to_value_added_processes_requested(
+        order.get_features_with_value_added_processes(),
+        state_model.get_feature_process_mapper(),
+    )
+    return p.WorkOrder(
+        value_added_processes_completed={},
+        value_added_processes_requested=requested,
+        order=order,
+    )
 
 
-def _get_random_sales_order():
-    return choice(orders)
+def test_the_bill_of_materials_lists_entity_types(work_order):
+    bill_of_materials = work_order.create_bill_of_materials()
+
+    assert bill_of_materials
+    assert all(
+        isinstance(entity_type, e.EntityType) for entity_type in bill_of_materials
+    )
 
 
-def test_create_bill_of_materials():
-    work_order = _create_work_order()
-    bom = work_order.create_bill_of_materials()
-
-    assert isinstance(bom, dict)
-
-    bill_of_materials = list(bom.keys())
-    assert isinstance(bill_of_materials[0], e.EntityType)
-
-
-def test_get_finished_part_entity_type():
-    work_order = _create_work_order()
-    finished_entity_type = work_order.get_finished_part_entity_type()
-
-    assert isinstance(finished_entity_type, e.EntityType)
+def test_the_finished_part_has_an_entity_type(work_order):
+    assert isinstance(work_order.get_finished_part_entity_type(), e.EntityType)

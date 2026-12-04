@@ -1,0 +1,182 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- This file was developed with AI assistance. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>postMessage test host</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 1rem;
+      }
+      button {
+        margin: 0.25rem 0.25rem 0.25rem 0;
+        padding: 0.25rem 0.75rem;
+      }
+      #log {
+        background: #111;
+        color: #7fdbff;
+        padding: 0.5rem;
+        min-height: 8rem;
+        max-height: 16rem;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        font-family: monospace;
+      }
+      iframe {
+        width: 100%;
+        border: 1px solid #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>postMessage test host</h1>
+    <p>
+      This page embeds the React microfrontend in an iframe and exchanges
+      postMessage events with it. It is served by Vite at
+      <code>/test-host.html</code>. The payloads match the current message
+      contract in <code>src/types.ts</code>: a realistic
+      <code>state:init</code> snapshot plus a <code>simulation:frame</code>
+      stream that walks the moving resources along the cyclic route.
+    </p>
+    <div>
+      <button id="send-init">send state:init</button>
+      <button id="send-update">send state:update</button>
+      <button id="play-frames">play simulation:frame stream</button>
+      <button id="stop-frames">stop frames</button>
+    </div>
+    <h2>log</h2>
+    <div id="log"></div>
+    <h2>microfrontend</h2>
+    <iframe id="app" src="/" title="OFacT factory visualization"></iframe>
+    <script>
+      const frame = document.getElementById("app");
+      const log = document.getElementById("log");
+
+      // Example snapshot matching the FactorySnapshot contract (src/types.ts).
+      const stationary = [
+        { id: "ws-1", label: "WS-1", type: "WorkStation", x: 0, y: 0, w: 6, h: 4 },
+        { id: "wh-1", label: "WH-1", type: "Warehouse", x: 14, y: 0, w: 6, h: 6 },
+        { id: "st-1", label: "ST-1", type: "Storage", x: 6, y: 10, w: 8, h: 5 },
+      ];
+      const moving = [
+        { id: "v-1", label: "V-1", type: "ActiveMovingResource", routeOffset: 0 },
+        { id: "v-2", label: "V-2", type: "PassiveMovingResource", routeOffset: 0.5 },
+      ];
+
+      // Closed loop over the stationary centers (same math as
+      // src/geometry.ts pointAlongRoute).
+      const centers = stationary.map((m) => ({
+        x: m.x + m.w / 2,
+        y: m.y + m.h / 2,
+      }));
+      const segLens = [];
+      let routeLen = 0;
+      for (let i = 1; i <= centers.length; i += 1) {
+        const a = centers[i - 1];
+        const b = centers[i % centers.length];
+        const d = Math.hypot(b.x - a.x, b.y - a.y);
+        segLens.push(d);
+        routeLen += d;
+      }
+
+      function wrap(frac) {
+        return ((frac % 1) + 1) % 1;
+      }
+
+      function positionAlong(frac) {
+        let target = wrap(frac) * routeLen;
+        for (let i = 0; i < segLens.length; i += 1) {
+          const seg = segLens[i];
+          if (target <= seg) {
+            const t = seg === 0 ? 0 : target / seg;
+            const a = centers[i];
+            const b = centers[(i + 1) % centers.length];
+            return { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) };
+          }
+          target -= seg;
+        }
+        return centers[centers.length - 1];
+      }
+
+      function write(text) {
+        log.textContent += text + "\n";
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function post(message) {
+        frame.contentWindow.postMessage(message, "*");
+        write("host -> app: " + JSON.stringify(message));
+      }
+
+      let frameTimer = null;
+      let frameT = 0;
+      const FRAME_BASE = Date.parse("2026-01-01T08:00:00Z");
+
+      document.getElementById("send-init").addEventListener("click", () => {
+        if (frameTimer) {
+          clearInterval(frameTimer);
+          frameTimer = null;
+        }
+        frameT = 0;
+        post({
+          type: "state:init",
+          payload: {
+            stateModelRef: "example-model",
+            snapshot: { stationary, moving },
+          },
+        });
+      });
+
+      document.getElementById("send-update").addEventListener("click", () => {
+        post({
+          type: "state:update",
+          payload: {
+            objectId: "ws-1",
+            changes: [{ attribute: "status", value: "busy" }],
+          },
+        });
+      });
+
+      document.getElementById("play-frames").addEventListener("click", () => {
+        if (frameTimer) return;
+        frameTimer = setInterval(() => {
+          frameT += 0.1;
+          const tIso = new Date(FRAME_BASE + frameT * 1000).toISOString();
+          post({
+            type: "simulation:frame",
+            payload: {
+              t: tIso,
+              moving: moving.map((v) => {
+                const pos = positionAlong(v.routeOffset + frameT / 10);
+                return { id: v.id, x: pos.x, y: pos.y };
+              }),
+            },
+          });
+        }, 100);
+      });
+
+      document.getElementById("stop-frames").addEventListener("click", () => {
+        clearInterval(frameTimer);
+        frameTimer = null;
+      });
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== frame.contentWindow) return;
+        write("app -> host: " + JSON.stringify(event.data));
+        if (event.data && event.data.type === "resize") {
+          frame.style.height = event.data.payload.height + "px";
+        }
+        if (event.data && event.data.type === "position:change") {
+          const moved = stationary.find((m) => m.id === event.data.payload.objectId);
+          if (moved) {
+            moved.x = event.data.payload.x;
+            moved.y = event.data.payload.y;
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

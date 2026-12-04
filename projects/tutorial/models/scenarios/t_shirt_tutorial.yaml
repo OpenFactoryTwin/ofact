@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026
+# This file was developed with AI assistance.
+#
+# Scenario of the tutorial section 04: the T-Shirt Factory without flexibility with
+# 10 Orders. The Base Models are the ones of projects/t_shirt (schema ADR 0021 / 0035).
+version: 1
+scenario:
+  name: t_shirt_tutorial
+  state_model: ../../../t_shirt/models/state/t_shirt_factory.xlsx
+  start: 2026-11-28 07:00:00
+  end:
+    all_orders_finished: true
+  tick: 1s
+  agent_model: ../../../t_shirt/models/agents/t_shirt_agents_v2.yaml
+runtime:
+  time_provider: in_process
+  transport: in_process
+profile: fast
+release:
+  trigger:
+    mode: event
+  criterion:
+    type: CONWIP
+    target_con_wip: 4
+    wip_measure: ACTIVE_ORDER_AGENTS
+  priority:
+    strategy: urgency
+    descending: true
+  execution:
+    max_simultaneously_released: 1
+  termination:
+    max_released_orders: 10
+  init:
+    seed_orders: true
+    reconstruct_wip: true
+order_agent:
+  retry_budget: 2
+  retry_shift: 1min
+  vap_selection_rule: least_utilized
+engine:
+  start_mode: pull_forward
+  max_delay: null
+  failure_policy: advance

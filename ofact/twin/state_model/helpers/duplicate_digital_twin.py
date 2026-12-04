@@ -33,7 +33,9 @@ def get_digital_twin_model_duplicate(digital_twin_model):
         # light_digital_twin_model_mapper = (
         #     LightDigitalTwinModelMapper(digital_twin_model_light_dict=digital_twin_model_light_dict))
         # digital_twin_duplicated = light_digital_twin_model_mapper.get_digital_twin_model_by_key_value()
-        raise NotImplementedError("Something went wrong when duplicating the digital twin model. "
-                                  "Deserialization required.")
+        raise NotImplementedError(
+            "Something went wrong when duplicating the digital twin model. "
+            "Deserialization required."
+        )
 
     return digital_twin_duplicated

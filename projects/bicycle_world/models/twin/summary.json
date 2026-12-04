@@ -1,0 +1,41 @@
+{
+  "run_id": "test_run",
+  "simulation_id": "test_simulation",
+  "report_path": "D:\\msc_project\\ofact_thesis\\ofact\\projects\\bicycle_world\\models\\twin\\digital_twin_learning_test_run.xlsx",
+  "station_scored_rows": 752,
+  "global_scored_rows": 2069,
+  "model_quality_sheets": [
+    "Switch Holdout",
+    "Routing Holdout Models",
+    "Routing Model Selection",
+    "Dispatch Model Selection",
+    "Station Champ Teacher",
+    "Station PINN Teacher",
+    "Global Champion",
+    "Global PINN"
+  ],
+  "benchmark_sheets": [
+    "Switch Holdout",
+    "Switch Current Run",
+    "Routing Holdout Models",
+    "Routing Teacher",
+    "Routing End To End",
+    "Station Champ Teacher",
+    "Station PINN Teacher",
+    "Global Champion",
+    "Global PINN"
+  ],
+  "explainability_sheets": [
+    "Switch Importance",
+    "Routing GBM Importance",
+    "Routing Perm Importance",
+    "Dispatch GBM Importance",
+    "Station Champ Perm Imp",
+    "Station PINN Perm Imp",
+    "Global Champ Perm Imp",
+    "Global PINN Perm Imp",
+    "Physics Equations",
+    "Physics Coefficients",
+    "PINN Stage Summary"
+  ]
+}

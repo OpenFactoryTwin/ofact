@@ -42,7 +42,7 @@ def _get_row(process_execution):
         "Resulting Quality": process_execution.resulting_quality
     }
 
-    resources = process_execution.get_resources()[1:]
+    resources = process_execution.get_resources()
     row |= {f"Resource {i}": resource.get_static_model_id()[1:]
             for i, resource in enumerate(resources)}
     parts = process_execution.get_parts()

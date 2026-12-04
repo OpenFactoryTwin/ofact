@@ -1,19 +1,18 @@
+# This file was developed with AI assistance.
 [build-system]
-requires = [
-    "setuptools>=61.0",
-    "wheel",
-    "build"
-    ]
+requires = ["setuptools>=61.0", "wheel", "build"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ofact"
 dynamic = ["version", "dependencies"]
-description = "Digital Twin Framwork for Production and Logistics Systems"
-authors = [{ name = "Christian Schwede" },
-           { name = "Adrian Freiter" }]
+description = "Digital Twin Framework for Production and Logistics Systems"
+authors = [
+    { name = "Christian Schwede" },
+    { name = "Adrian Freiter" },
+]
 maintainers = [{ name = "Adrian Freiter" }]
-license = {text = "Apache 2.0"}
+license = { text = "Apache 2.0" }
 readme = "README.md"
 keywords = ["ofact"]
 classifiers = [
@@ -24,33 +23,108 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
-    "Topic :: Scientific/Engineering  :: Artificial Intelligence",
-    "Topic :: Manufacturing/Logistics :: AutoModelling"
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+
+# ofact/twin/agent_control/
+agents = [
+    "spade==4.0.3",
+    "slixmpp==1.8.5",
+    "pyjabber==0.2.4",
+]
+
+# ofact_ui/modules/factory_visualization/react/ (npm toolchain as a wheel;
+# keeps the bundle build free of a system Node.js install)
+fv-build = [
+    "nodejs-wheel>=24",
+]
+
+# ofact_ui/ (operator dashboard)
+ofact_ui = [
+    "dash>=2.14.0",
+    "dash-auth>=2.3.0",
+    "dash-bootstrap-components>=1.5.0",
+    "dash-vtk",
+    "plotly==6.9.0",
+    "pydantic>=2.12.5",
+]
+
+# ofact/planning_services/scenario_analytics/
+ofact_ui-analytics = [
+    "flask==2.2.5",
+    "werkzeug<3",  # Flask 2.2 reads werkzeug.__version__, removed in Werkzeug 3
+    "flask-cors==4.0.0",
+    "flask-restful==0.3.10",
+    "plotly==6.9.0",
+]
+
+# ofact/twin/model_learning/
+learning = [
+    "torch",
+    "torchmetrics",
+    "permetrics",
+    "scikit-learn",
+    "category-encoders",
+    "pygwalker",
+    "optuna",
+]
+
+# ofact/env/data_integration/preprocessing/ (embedding-based value grouping)
+embeddings = [
+    "sentence-transformers>=2.7.0",
+]
+
+# ofact/env/data_integration/preprocessing/ (tier-2 value grouping: fuzzy matching, German stemming)
+grouping = [
+    "rapidfuzz>=3.0.0",
+    "snowballstemmer>=2.2.0",
+]
+
+# ofact/cross_cutting/llm/ and env/data_integration/integration_assistant/ (LLM review-path
+# proposals; degrades to None without it); was the extra 'copilot' (E-028 T-0265)
+llm = [
+    "openai>=1.0.0",
+]
+
+# projects/data_detectives/
+tutorial = [
+    "ipydatagrid==1.4.0",
+    "ipywidgets==8.1.7",
+    "matplotlib==3.11.1",
+    "seaborn==0.13.2",
+]
+
+dev = ["pytest>=9.0.2", "ruff", "pylint"]
+
+all = [
+    "ofact[agents,ofact_ui,ofact_ui-analytics,learning,embeddings,grouping,llm,tutorial,fv-build]",
 ]
 
 [project.urls]
-Homepage = "https://github.com/OpenFactoryTwin/ofact-intern"
+Homepage   = "https://github.com/OpenFactoryTwin/ofact-intern"
 Repository = "https://github.com/OpenFactoryTwin/ofact-intern"
 
 [project.scripts]
 ofact = "ofact.cli:cli"
 
 [tool.setuptools]
-packages = ["ofact"]
+packages = ["ofact", "projects"]
 
 [tool.setuptools.dynamic]
-version = {attr = "ofact.__version__"}
-dependencies = {file = "requirements.txt"}
+version      = { attr = "ofact.__version__" }
+dependencies = { file = "requirements.txt" }
 
 [tool.ruff]
 lint.select = ["E", "F"]
 lint.ignore = ["E501"]
-line-length = 88
+line-length    = 88
 target-version = "py312"
 
 [tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
+quote-style               = "double"
+indent-style              = "space"
 skip-magic-trailing-comma = false
 
 [tool.ruff.lint.isort]

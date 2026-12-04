@@ -33,13 +33,26 @@ import pandas as pd
 from ofact.twin.agent_control.basic import DigitalTwinAgent
 from ofact.twin.agent_control.information_desk import InformationServiceAgent
 from ofact.twin.agent_control.model import AgentsModel
-from ofact.twin.agent_control.order import OrderDigitalTwinAgent, OrderPoolDigitalTwinAgent
-from ofact.twin.agent_control.resource import (WorkStationAgent, WarehouseAgent, TransportAgent,
-                                               ResourceDigitalTwinAgent)
+from ofact.twin.agent_control.order import (
+    OrderDigitalTwinAgent,
+    OrderPoolDigitalTwinAgent,
+)
+from ofact.twin.agent_control.resource import (
+    WorkStationAgent,
+    WarehouseAgent,
+    TransportAgent,
+    ResourceDigitalTwinAgent,
+)
 from ofact.twin.agent_control.scheduling_coordinator import SchedulingCoordinatorAgent
-from ofact.twin.repository_services.deserialization.agent_mapping import agent_model_mapper, format_function_mapper, \
-    MapperMethods
-from ofact.twin.repository_services.deserialization.basic_file_loader import ObjectInstantiation, combine_all_objects
+from ofact.twin.repository_services.deserialization.agent_mapping import (
+    agent_model_mapper,
+    format_function_mapper,
+    MapperMethods,
+)
+from ofact.twin.repository_services.deserialization.basic_file_loader import (
+    ObjectInstantiation,
+    combine_all_objects,
+)
 from ofact.twin.state_model.basic_elements import get_clean_attribute_name
 from ofact.settings import ROOT_PATH
 
@@ -49,10 +62,13 @@ if TYPE_CHECKING:
 
 # #### creating agents_model  ##########################################################################################
 
+
 def get_object_dicts_by_class(dict_, class_):
-    return {object_name: object_
-            for object_name, object_ in dict_.items()
-            if isinstance(object_, class_)}
+    return {
+        object_name: object_
+        for object_name, object_ in dict_.items()
+        if isinstance(object_, class_)
+    }
 
 
 def get_required_objects(digital_twin_model: StateModel):
@@ -61,15 +77,22 @@ def get_required_objects(digital_twin_model: StateModel):
     processes = digital_twin_model.get_all_processes()
 
     required_objects_list = all_resources + entity_types + processes
-    required_objects = {(dt_object.__class__.__name__, get_clean_attribute_name(static_attribute)): dt_object
-                        for dt_object in required_objects_list
-                        if "static_model" in dt_object.external_identifications
-                        for static_attribute in dt_object.external_identifications["static_model"]}
+    required_objects = {
+        (
+            dt_object.__class__.__name__,
+            get_clean_attribute_name(static_attribute),
+        ): dt_object
+        for dt_object in required_objects_list
+        if "static_model" in dt_object.external_identifications
+        for static_attribute in dt_object.external_identifications["static_model"]
+    }
 
     return required_objects
 
 
-def _get_mappings(mapping_file, state_model_format_function_mapper, agent_model_class_mapper) -> dict:
+def _get_mappings(
+    mapping_file, state_model_format_function_mapper, agent_model_class_mapper
+) -> dict:
     """
     Get the mappings from the mapping file that are required to deserialize the state model.
     For example, the classes and in which excel sheet they are located.
@@ -90,15 +113,23 @@ def _get_mappings(mapping_file, state_model_format_function_mapper, agent_model_
     mappings_dict = json.load(open(mapping_file, "r"))
 
     for sheet in mappings_dict["sheets"]:
-        classes_dict = {class_name: agent_model_class_mapper[class_name]
-                        for class_name in sheet["classes"]}
-        columns_dict = {column_dict["name"]: state_model_format_function_mapper[column_dict["format"]]
-                        for column_dict in sheet["columns"]}
+        classes_dict = {
+            class_name: agent_model_class_mapper[class_name]
+            for class_name in sheet["classes"]
+        }
+        columns_dict = {
+            column_dict["name"]: state_model_format_function_mapper[
+                column_dict["format"]
+            ]
+            for column_dict in sheet["columns"]
+        }
 
-        single_sheet_mappings = {"classes": classes_dict,
-                                 "columns": columns_dict,
-                                 "distributions": {},
-                                 "source": "AgentsModel"}
+        single_sheet_mappings = {
+            "classes": classes_dict,
+            "columns": columns_dict,
+            "distributions": {},
+            "source": "AgentsModel",
+        }
 
         sheet_mappings["Mapping" + sheet["name"]] = single_sheet_mappings
 
@@ -108,9 +139,15 @@ def _get_mappings(mapping_file, state_model_format_function_mapper, agent_model_
 class AgentsModelDeserialization:
     agents_model_format_function_mapper = format_function_mapper
 
-    def __init__(self, path, state_model: StateModel, empty_agents_model: Agents,
-                 mapping_file: str = "./agents_model_excel_mapping.json", agent_model_class_mapper = None,
-                 order_agent_amount=None):
+    def __init__(
+        self,
+        path,
+        state_model: StateModel,
+        empty_agents_model: Agents,
+        mapping_file: str = "./agents_model_excel_mapping.json",
+        agent_model_class_mapper=None,
+        order_agent_amount=None,
+    ):
         """
         Create the agents_model from the Excel file.
 
@@ -130,8 +167,11 @@ class AgentsModelDeserialization:
             raise IOError(f"Mapping file {mapping_file} does not exist.")
         if agent_model_class_mapper is None:
             agent_model_class_mapper = agent_model_mapper
-        self.mappings = _get_mappings(mapping_file, type(self).agents_model_format_function_mapper,
-                                      agent_model_class_mapper)
+        self.mappings = _get_mappings(
+            mapping_file,
+            type(self).agents_model_format_function_mapper,
+            agent_model_class_mapper,
+        )
         self.organization = empty_agents_model
 
         # instantiation of the Excel files
@@ -140,22 +180,46 @@ class AgentsModelDeserialization:
         print("agents from excel")
 
         # agents
-        self.agent_objects = {(object_type, agent_name): agent_object
-                              for (object_type, agent_name), agent_object in self.agent_objects.items()
-                              if isinstance(agent_object, DigitalTwinAgent)}
-        self.order_pool_agents: dict = get_object_dicts_by_class(self.agent_objects, OrderPoolDigitalTwinAgent)
-        self.order_agents: dict = get_object_dicts_by_class(self.agent_objects, OrderDigitalTwinAgent)
-        self.resource_agents: dict = get_object_dicts_by_class(self.agent_objects, ResourceDigitalTwinAgent)
-        self.work_station_agents: dict = get_object_dicts_by_class(self.agent_objects, WorkStationAgent)
-        self.warehouse_agents: dict = get_object_dicts_by_class(self.agent_objects, WarehouseAgent)
-        self.transport_agents: dict = get_object_dicts_by_class(self.agent_objects, TransportAgent)
-        self.coordinator_agents: dict = get_object_dicts_by_class(self.agent_objects, SchedulingCoordinatorAgent)
-        self.information_service_agents: dict = get_object_dicts_by_class(self.agent_objects, InformationServiceAgent)
+        self.agent_objects = {
+            (object_type, agent_name): agent_object
+            for (object_type, agent_name), agent_object in self.agent_objects.items()
+            if isinstance(agent_object, DigitalTwinAgent)
+        }
+        self.order_pool_agents: dict = get_object_dicts_by_class(
+            self.agent_objects, OrderPoolDigitalTwinAgent
+        )
+        self.order_agents: dict = get_object_dicts_by_class(
+            self.agent_objects, OrderDigitalTwinAgent
+        )
+        self.resource_agents: dict = get_object_dicts_by_class(
+            self.agent_objects, ResourceDigitalTwinAgent
+        )
+        self.work_station_agents: dict = get_object_dicts_by_class(
+            self.agent_objects, WorkStationAgent
+        )
+        self.warehouse_agents: dict = get_object_dicts_by_class(
+            self.agent_objects, WarehouseAgent
+        )
+        self.transport_agents: dict = get_object_dicts_by_class(
+            self.agent_objects, TransportAgent
+        )
+        self.coordinator_agents: dict = get_object_dicts_by_class(
+            self.agent_objects, SchedulingCoordinatorAgent
+        )
+        self.information_service_agents: dict = get_object_dicts_by_class(
+            self.agent_objects, InformationServiceAgent
+        )
 
-        self.agents = combine_all_objects(self.order_pool_agents, self.order_agents,
-                                          self.resource_agents, self.work_station_agents,
-                                          self.warehouse_agents, self.transport_agents, self.coordinator_agents,
-                                          self.information_service_agents)
+        self.agents = combine_all_objects(
+            self.order_pool_agents,
+            self.order_agents,
+            self.resource_agents,
+            self.work_station_agents,
+            self.warehouse_agents,
+            self.transport_agents,
+            self.coordinator_agents,
+            self.information_service_agents,
+        )
 
         self.handle_duplications()
 
@@ -175,7 +239,11 @@ class AgentsModelDeserialization:
 
         # used to change the number of order agents subsequently
         if order_agent_amount is not None:
-            order_agents = [agent_type for agent_type, agent_name in unprepared_df.index if agent_type == "OrderAgent"]
+            order_agents = [
+                agent_type
+                for agent_type, agent_name in unprepared_df.index
+                if agent_type == "OrderAgent"
+            ]
             if order_agents:
                 unprepared_df.loc["OrderAgent", "amount"] = order_agent_amount
 
@@ -203,25 +271,31 @@ class AgentsModelDeserialization:
         else:
             correction_needed = False
 
-        self.agent_objects, self.corrected_agents_dict = \
-            self.object_instantiation.load_dict(object_df=self.agents_df,
-                                                mapping_class=self.mappings["MappingAgents Model"],
-                                                input_objects=self._all_objects_state_model,
-                                                correction_needed=correction_needed)
+        self.agent_objects, self.corrected_agents_dict = (
+            self.object_instantiation.load_dict(
+                object_df=self.agents_df,
+                mapping_class=self.mappings["MappingAgents Model"],
+                input_objects=self._all_objects_state_model,
+                correction_needed=correction_needed,
+            )
+        )
         print("correction_needed available")
         if not correction_needed:
             return
 
         # update the agent_objects (stored_entities)
-        self.agent_objects = \
-            self.object_instantiation.instantiate_dependent_objects(independent_objects=self.agent_objects,
-                                                                    objects_df=self.agents_df,
-                                                                    mapping_class=self.mappings["MappingAgents Model"],
-                                                                    find_in=self.agent_objects,
-                                                                    check_independent_objects=False)
+        self.agent_objects = self.object_instantiation.instantiate_dependent_objects(
+            independent_objects=self.agent_objects,
+            objects_df=self.agents_df,
+            mapping_class=self.mappings["MappingAgents Model"],
+            find_in=self.agent_objects,
+            check_independent_objects=False,
+        )
 
     def _read_agent_df_from_excel(self):
-        unprepared_df = pd.read_excel(self.path, index_col=[0, 1], sheet_name="Agents Model", skiprows=1)
+        unprepared_df = pd.read_excel(
+            self.path, index_col=[0, 1], sheet_name="Agents Model", skiprows=1
+        )
 
         return unprepared_df
 
@@ -246,14 +320,16 @@ class AgentsModelDeserialization:
     def get_agents_model(self, state_model):
         """create the agents_model object"""
 
-        agents_model = AgentsModel(order_pool_agents=self.order_pool_agents,
-                    order_agents=self.order_agents,
-                    resource_agents=self.resource_agents,
-                    work_station_agents=self.work_station_agents,
-                    warehouse_agents=self.warehouse_agents,
-                    transport_agents=self.transport_agents,
-                    scheduling_coordinator_agents=self.coordinator_agents,
-                    information_service_agents=self.information_service_agents)
+        agents_model = AgentsModel(
+            order_pool_agents=self.order_pool_agents,
+            order_agents=self.order_agents,
+            resource_agents=self.resource_agents,
+            work_station_agents=self.work_station_agents,
+            warehouse_agents=self.warehouse_agents,
+            transport_agents=self.transport_agents,
+            scheduling_coordinator_agents=self.coordinator_agents,
+            information_service_agents=self.information_service_agents,
+        )
 
         agents_model.update_agent_model_through_state_model(state_model)
 
@@ -265,9 +341,10 @@ class AgentsModelDeserialization:
         return self.organization
 
 
-if __name__ == '__main__':
-
-    from ofact.planning_services.model_generation.static_state_model_generator import StaticStateModelGenerator
+if __name__ == "__main__":
+    from ofact.planning_services.model_generation.static_state_model_generator import (
+        StaticStateModelGenerator,
+    )
     from ofact.twin.agent_control.organization import Agents
     from ofact.env.simulation.event_discrete import EventDiscreteSimulation
     from ofact.twin.change_handler.change_handler import ChangeHandlerSimulation
@@ -275,24 +352,31 @@ if __name__ == '__main__':
     # we need one path to the Excel file containing a sheet for all the following:
     # - plant, process and order
 
-    state_model_twin_path = "C:\\Users\\afreiter\\PycharmProjects\\ofact-intern\\projects\\dbs\\models\\twin\\learned_model_full_adapted.xlsx"
-    agents_model_twin_path = "C:\\Users\\afreiter\\PycharmProjects\\ofact-intern\\projects\\dbs\\models\\agents\\container.xlsx"
+    state_model_twin_path = None
+    agents_model_twin_path = None
 
-    state_model_generator = StaticStateModelGenerator(state_model_twin_path,
-                                                      CUSTOMER_GENERATION_FROM_EXCEL=True,
-                                                      ORDER_GENERATION_FROM_EXCEL=True)
+    state_model_generator = StaticStateModelGenerator(
+        state_model_twin_path,
+        CUSTOMER_GENERATION_FROM_EXCEL=True,
+        ORDER_GENERATION_FROM_EXCEL=True,
+    )
     state_model = state_model_generator.get_state_model()
 
-    simulation = EventDiscreteSimulation(change_handler=None, start_time=None, processes_to_stop=set())
+    simulation = EventDiscreteSimulation(
+        change_handler=None, start_time=None, processes_to_stop=set()
+    )
     empty_agents_model = Agents()
-    change_handler = ChangeHandlerSimulation(digital_twin=state_model,
-                                             environment=simulation,
-                                             agents=empty_agents_model)
+    change_handler = ChangeHandlerSimulation(
+        digital_twin=state_model, environment=simulation, agents=empty_agents_model
+    )
     # objects
     MapperMethods(state_model, empty_agents_model, change_handler)
-    agent_objects = AgentsModelDeserialization(path=agents_model_twin_path, state_model=state_model,
-                                               empty_agents_model=empty_agents_model)
+    agent_objects = AgentsModelDeserialization(
+        path=agents_model_twin_path,
+        state_model=state_model,
+        empty_agents_model=empty_agents_model,
+    )
     agents_model = agent_objects.get_agents()
 
-    print('#' * 5, "AGENTS", '#' * 5)
+    print("#" * 5, "AGENTS", "#" * 5)
     print(agents_model.agents)

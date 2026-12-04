@@ -1,56 +1,118 @@
-# ToDo: still in development
-
-The model administration is used for both the static state model generation and 
-the static state model updating in the data integration process.
-Normally, the model generation is used at the beginning of the digital lifecycle and 
-data integration after the initial setup. Both use the same code to set up new model objects. 
-Even if the data integration is also responsible for integrating new data into the model and 
-converts a static state model to a dynamic state model, also the static state model could be updated if required.
-
-To generate the state model, the auto model generation pipeline has to be specified.
-This is done in data_source_mapper, currently implemented as Excel file.
-Here, the following sheets have to be filled up:
-
-1. general: Used to specify the general elements, such as a reference to the building_blocks specification (explained
-   later).
-2. data sources: For each data source a row is specified that contains the building blocks and a key that allows the
-   mapping to the columns sheet.
-3. columns: Specify a row for each data point of the data sources. 
-   It specifies the mapping value and also references between the objects. 
-   In addition, processing operations can be specified to get a standardized dataset
-
-The building_blocks specification is available as .yml file and stores a key-value pairs, 
-where the key is the building block name and the value a reference to the building block.
-
-## Workflow
-
-The workflow is controlled by the `pipeline.py`.
-
-![img.png](../assets/imgs/img.png)
-
-## Top level scheme of the pipeline
-![Pipeline.png](../assets/imgs/Pipeline.png)
-
-1. Data
-2. Preprocessing
-- data adapter
-- standardisation
-- process mining if required
-- preprocessing
-3. Generation and Integration
-- State Model Objects Collection
-- Generation and Update
-4. Refinement and Update
-- State Model Refinement
-- Control Rule Determination/ Learning
-5. Validation
-- based on different levels - maybe also a cross-sectional task
-
-
+<!-- This file was developed with AI assistance. -->
 # Data Integration
 
-## Workflow
+The data integration is the bridge from the real world to the digital twin: it turns event data of
+the factory (ERP, MES, sensors, tables) into a State Model. It is used twice in the life cycle of a
+twin:
 
-The workflow is controlled by the `pipeline.py`.
+| Pipeline | When | Result |
+|---|---|---|
+| **Model Generation** | at the start | a new Static State Model generated from event data |
+| **Data Integration** | afterwards, regularly | new events integrated into an existing State Model (Process Executions, Orders) — the static model is updated where needed |
 
-# ToDo: make the project specific part project specific 
+Both run the same pipeline with the same building blocks; the OFacT UI runs the model generation
+step by step with reviews (see [OFacT UI](../ofact_ui/ofact_ui.md)).
+
+## High level view
+
+```mermaid
+flowchart LR
+    D["Event data<br/>Orders, executions,<br/>layout, master data"] --> P["Preprocessing"]
+    P --> G["Generation and<br/>Integration"]
+    G --> R["Refinement and<br/>Update"]
+    R --> SM["State Model<br/>Orders, Entities, Processes,<br/>Process Executions"]
+    S["Pipeline spec<br/>(YAML)"] -.-> P
+    S -.-> G
+    U["User reviews"] -.-> G
+    U -.-> R
+```
+
+The **pipeline spec** describes the data sources, how each column maps to the State Model and which
+building blocks run. The pipeline reads the sources, brings them into one event log, creates or updates
+the State Model objects from it and finally derives the models of the Processes (times, resources,
+transitions) from the integrated Process Executions. At three points the user reviews and corrects the
+result before it is stored.
+
+## One level below
+
+```mermaid
+flowchart TB
+    subgraph P["Preprocessing"]
+        direction LR
+        P1["Adapter<br/>read Excel, CSV, SQL"] --> P2["Standardization<br/>one event log format"] --> P3["Preprocessing<br/>clean, group values"] --> P4["Aggregation"]
+    end
+    subgraph G["Generation and Integration"]
+        direction LR
+        G0["Subtype review"] --> G1["Objects collection<br/>Orders, Parts, Resources,<br/>Processes per event"] --> G2["State Model creation / update"]
+    end
+    subgraph R["Refinement and Update"]
+        direction LR
+        R1["Process model update<br/>times, resources, transitions"] --> R2["State Model refinement"] --> R3["Availability review<br/>Process time model review"]
+    end
+    P --> G --> R
+```
+
+| Stage | What happens |
+|---|---|
+| **Preprocessing** | An adapter per source reads the data; the standardization maps the columns to the State Model attributes (pipeline spec, `columns`); the preprocessing cleans the event log and groups text values that mean the same (e.g. spelling variants of a resource name). |
+| **Generation and Integration** | For every event the objects collection determines the Order, Parts, Resources and the Process; the State Model creation (model generation) or update (data integration) creates the objects and the Process Executions. |
+| **Refinement and Update** | From the Process Executions the models of each Process are derived — process time models, resource models (which Resources execute it), transition models (from where to where); the refinement adds what is implicit, e.g. Availability Plans from the observed working times. |
+
+### Reviews
+
+The user confirms what the data cannot decide for sure. A review pauses the pipeline, shows the
+proposal and stores the decision next to the pipeline spec, so the next run reuses it.
+
+| Review | Decision |
+|---|---|
+| Value grouping | which text values are the same object |
+| Subtype classification | whether a Process is a transport or a value added Process, whether a Resource is stationary or moving (see below) |
+| Availability | the working times of the resources |
+| Process time model | the distribution of the process times |
+
+## Classification of Processes and Resources
+
+The event data rarely say what kind of Process or Resource a value is. For columns marked with
+`CLASSIFY_SUBTYPE` the pipeline derives it from the events, after the aggregation and before the
+objects are collected; the user can correct the result in the subtype review.
+
+```mermaid
+flowchart LR
+    E["Event log<br/>(aggregated)"] --> PC{"Process:<br/>same place?<br/>Parts involved?"}
+    E --> RC{"Resource:<br/>moves between<br/>places?"}
+    PC -- "different places, no Parts" --> T["Process<br/>(transport)"]
+    PC -- "same place" --> V["ValueAddedProcess"]
+    RC -- mobile --> M["ActiveMovingResource"]
+    RC -- "stationary / not decidable" --> SR["StationaryResource"]
+    T & V & M & SR --> REV["Subtype review<br/>user corrects"]
+```
+
+| Classification | Signals | Result |
+|---|---|---|
+| **Process** | origin equals destination (the Process stays at one place); a Part column is filled (a component is installed) | different places without Parts → transport Process; same place → ValueAddedProcess; different places with Parts → undecided, the mapped class stays |
+| **Resource type** | how much the durations of the events a Resource takes part in vary, and how much they vary for its partners in the same events | mobile Resources → ActiveMovingResource; all others, and undecidable cases → StationaryResource |
+
+A column mapped to the generic `Resource` (it is not known whether its Resources are stations or move)
+is always classified. Origin, destination and main resource columns do not take part in the Resource
+classification.
+
+## Pipeline spec
+
+The pipeline spec of a project lives in `models/generation/` (example:
+`projects/t_shirt/models/generation/pipeline_spec.yaml`) and has three parts:
+
+| Part | Content |
+|---|---|
+| `General` | the building blocks of the pipeline (objects collection, model creation, update, refinement) |
+| `data_sources` | one entry per source: adapter, path, standardization, preprocessing |
+| `columns` | one entry per column: the State Model class and attribute it maps to, references between objects, processing (e.g. value grouping, subtype classification) |
+
+The building blocks are registered in `ofact/env/data_integration/pipeline_building_blocks.yaml`
+(name → class), so a project can plug in its own adapter or objects collection. An Excel data source
+model with the same three sheets is still read.
+
+## Integration assistant
+
+The integration assistant proposes a pipeline spec for new data: it classifies the sources and
+proposes the column mapping. The proposals are artifacts the user confirms — the pipeline itself stays
+deterministic (`ofact/env/data_integration/integration_assistant`).

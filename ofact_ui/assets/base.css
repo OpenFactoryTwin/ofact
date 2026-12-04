@@ -1,0 +1,67 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* This file was developed with AI assistance. */
+/* ofact_ui/assets/base.css — the single served assets folder of every entry point */
+/* Global Styling */
+
+:root {
+    /* Brand palette — mirrors ofact_ui/styles.py */
+    --fhg-green: #179C7D;
+    --fhg-green-dark: #0F7A62;
+    --fhg-green-tint: #E3F1ED;
+    --hsbi-primary: #FDA621;
+    --hsbi-accent: #070304;
+    --hsbi-tint: #F7C67B;
+    --anthracite: #2E3A3F;
+    --title-color: #2c3e50;
+    --grey-dark: #5d6d7e;
+    --grey: #7f8c8d;
+    --grey-light: #888888;
+    --grey-hint: #aaaaaa;
+    --grey-pale: #ecf0f1;
+    --border: #dce1e7;
+    --border-light: #cccccc;
+    --row-alt: #f4f6f8;
+    --bg-plot: #f8f9fa;
+    --bg-card: #f0f3f7;
+    --white: #ffffff;
+    --col-danger: #C0392B;
+    --col-success: #27ae60;
+}
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Cards */
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+    font-weight: 600;
+    padding: 15px 20px;
+}
+
+/* Dash Table — override Bootstrap .dropdown on td.dropdown cells.
+   Bootstrap sets .dropdown { position: relative; }, which dash-table applies
+   to <td> elements containing dropdowns. dash-table's lr() positioning
+   function walks up to find the first position:relative ancestor; if that is
+   the td itself, the visibility check (td.top - td.height/2 < td.top) is
+   always true and the menu is set to display:none. Restoring position:static
+   makes lr() find the scroll container instead, matching the pre-Bootstrap
+   standalone behaviour. */
+.dash-spreadsheet td.dropdown {
+    position: static;
+}
+
+/* Progress Bar */
+.progress {
+    height: 30px;
+    font-size: 14px;
+}

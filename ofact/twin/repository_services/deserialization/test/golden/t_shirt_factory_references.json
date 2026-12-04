@@ -1,0 +1,1246 @@
+[
+[
+"[\"ActiveMovingResource:_individual_part_agv0_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv0_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_individual_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 0.5, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Individual Part AGV 0\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_individual_part_agv1_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv1_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_individual_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 0.5, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Individual Part AGV 1\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_individual_part_agv2_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv2_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_individual_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 0.5, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Individual Part AGV 2\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_individual_part_agv3_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv3_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_individual_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 0.5, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Individual Part AGV 3\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_individual_part_agv4_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv4_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_individual_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 0.5, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Individual Part AGV 4\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_individual_part_agv5_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv5_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_individual_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 0.5, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Individual Part AGV 5\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_main_part_agv0_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_main_part_agv0_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_main_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 1.0, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Main Part AGV 0\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_main_part_agv1_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_main_part_agv1_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_main_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 1.0, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Main Part AGV 1\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_main_part_agv2_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_main_part_agv2_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_main_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 1.0, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Main Part AGV 2\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_main_part_agv3_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_main_part_agv3_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_main_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 1.0, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Main Part AGV 3\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_main_part_agv4_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_main_part_agv4_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_main_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 1.0, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Main Part AGV 4\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"ActiveMovingResource:_main_part_agv5_nsr\", {\"_availability_plan\": \"AvailabilityPlan:_main_part_agv5_pep\", \"_domain_specific_attributes\": null, \"_energy_level\": 0.1, \"_entity_type\": \"EntityType:_main_part_agv_et\", \"_inspected_quality\": null, \"_orientation\": 0, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 1.0, \"dynamic_attributes\": \"DynamicAttributes\", \"energy_capacity\": 100, \"energy_consumption\": 100, \"name\": \"Main Part AGV 5\", \"plant\": \"Plant:_t_shirt_p\", \"speed\": 1}]",
+1
+],
+[
+"[\"AvailabilityPlan:_dtg_printer_as_buffer_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"dtg printer as buffer pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_dtg_printer_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"dtg printer pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_individual_part_agv0_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"individual part agv0 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_individual_part_agv1_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"individual part agv1 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_individual_part_agv2_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"individual part agv2 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_individual_part_agv3_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"individual part agv3 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_individual_part_agv4_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"individual part agv4 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_individual_part_agv5_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"individual part agv5 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_loading_station1_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"loading station1 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_loading_station2_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"loading station2 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_main_part_agv0_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"main part agv0 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_main_part_agv1_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"main part agv1 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_main_part_agv2_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"main part agv2 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_main_part_agv3_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"main part agv3 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_main_part_agv4_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"main part agv4 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_main_part_agv5_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"main part agv5 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_main_warehouse_w_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"main warehouse w pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_screen_printer_as_buffer_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"screen printer as buffer pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_screen_printer_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"screen printer pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_t_shirt_transport0_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"t shirt transport0 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_t_shirt_transport1_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"t shirt transport1 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_t_shirt_transport2_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"t shirt transport2 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_t_shirt_transport3_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"t shirt transport3 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_t_shirt_transport4_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"t shirt transport4 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"AvailabilityPlan:_t_shirt_transport5_pep\", {\"_domain_specific_attributes\": null, \"_time_schedule\": \"ndarray\", \"name\": \"t shirt transport5 pep\", \"time_now\": null, \"work_calendar\": null}]",
+1
+],
+[
+"[\"Customer:_Apple1_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Manchester\", \"name\": \"Stuart Pelt\"}]",
+1
+],
+[
+"[\"Customer:_Apple2_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Manchester\", \"name\": \"Dreama Kamer\"}]",
+1
+],
+[
+"[\"Customer:_Google_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Frankfurt\", \"name\": \"Helene Santangelo\"}]",
+1
+],
+[
+"[\"Customer:_HSBI1_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Rom\", \"name\": \"Ellena Waits\"}]",
+1
+],
+[
+"[\"Customer:_HSBI2_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Manchester\", \"name\": \"Autumn Coldiron\"}]",
+1
+],
+[
+"[\"Customer:_HSBI3_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Mailand\", \"name\": \"Donya Suitt\"}]",
+1
+],
+[
+"[\"Customer:_HSBI4_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Madrid\", \"name\": \"Lavenia Cardomone\"}]",
+1
+],
+[
+"[\"Customer:_HSBI5_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Paris\", \"name\": \"Susanne Sypher\"}]",
+1
+],
+[
+"[\"Customer:_HSBI6_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Barcelona\", \"name\": \"Hilton Meachum\"}]",
+1
+],
+[
+"[\"Customer:_Telekom_c\", {\"_domain_specific_attributes\": null, \"e_mail_address\": null, \"location\": \"Hamburg\", \"name\": \"Freeman Hollingshead\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_001\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_011\"], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_004\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_014\"], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_011\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_111\"], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_black_t_shirt_001\", \"EntityTransformationNode:_main_part_agv_nsr_001\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_014\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_114\"], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_black_t_shirt_004\", \"EntityTransformationNode:_main_part_agv_nsr_004\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_111\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_black_t_shirt_011\", \"EntityTransformationNode:_white_color\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_114\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_black_t_shirt_014\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_good_receipt_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.CREATED\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_loading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_black_t_shirt_part_loading_warehouse_ptn\", \"EntityTransformationNode:_black_t_shirt_support_loading_warehouse_ptn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_part_loading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_loading_warehouse_ptn\"], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_part_unloading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_black_t_shirt_unloading_warehouse_ptn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_support_loading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_loading_warehouse_ptn\"], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_unloading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_part_unloading_warehouse_ptn\", \"EntityTransformationNode:_black_t_shirt_unsupport_unloading_warehouse_ptn\"], \"entity_type\": \"PartType:_black_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_black_t_shirt_unsupport_unloading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_black_t_shirt_unloading_warehouse_ptn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_bright_color\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_112\"], \"entity_type\": \"PartType:_bright_color_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.INGREDIENT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_bright_color_good_receipt_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_bright_color_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.CREATED\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_main_part_agv_nsr_001\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_011\"], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_main_part_agv_nsr_002\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_012\"], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_main_part_agv_nsr_003\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_t_shirt_013\"], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_main_part_agv_nsr_004\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_014\"], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_main_part_agv_nsr_005\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_015\"], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_main_part_transport1_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_main_part_transport_ptn\", \"EntityTransformationNode:_support_main_part_transport_ptn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_main_part_transport_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_main_part_transport1_ptn\"], \"entity_type\": \"EntityType:_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_loading_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_part_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_material_part_part_loading_etn\", \"EntityTransformationNode:_material_support_part_loading_etn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_part_loading_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_material_part_loading_etn\"], \"entity_type\": \"EntityType:_part_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_part_unloading_dtg_printer_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_part_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_material_part_unloading_dtg_printer_etn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_part_unloading_screen_printer_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_part_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_material_part_unloading_screen_printer_etn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_transport1_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_part_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_material_part_transport_ptn\", \"EntityTransformationNode:_support_material_part_transport_ptn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_transport_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_material_part_transport1_ptn\"], \"entity_type\": \"EntityType:_part_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_unloading_dtg_printer_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_material_part_part_unloading_dtg_printer_etn\", \"EntityTransformationNode:_material_part_unsupport_unloading_dtg_printer_etn\"], \"entity_type\": \"EntityType:_part_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_unloading_screen_printer_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_material_part_part_unloading_screen_printer_etn\", \"EntityTransformationNode:_material_part_unsupport_unloading_screen_printer_etn\"], \"entity_type\": \"EntityType:_part_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_unsupport_unloading_dtg_printer_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_individual_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_material_part_unloading_dtg_printer_etn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_part_unsupport_unloading_screen_printer_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_individual_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_material_part_unloading_screen_printer_etn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_material_support_part_loading_etn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_material_part_loading_etn\"], \"entity_type\": \"EntityType:_individual_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_support_main_part_transport_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_main_part_transport1_ptn\"], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_support_material_part_transport_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_material_part_transport1_ptn\"], \"entity_type\": \"EntityType:_individual_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_t_shirt\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.DESTROYED\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_t_shirt_003\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_t_shirt_013\"], \"entity_type\": \"EntityType:_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_t_shirt_013\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_t_shirt_003\", \"EntityTransformationNode:_main_part_agv_nsr_003\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_transport_access_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_color\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_black_t_shirt_111\"], \"entity_type\": \"PartType:_white_color_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.INGREDIENT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_color_good_receipt_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_white_color_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.CREATED\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_002\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_012\"], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_005\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_015\"], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_012\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_112\"], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_white_t_shirt_002\", \"EntityTransformationNode:_main_part_agv_nsr_002\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_015\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_115\"], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_white_t_shirt_005\", \"EntityTransformationNode:_main_part_agv_nsr_005\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_112\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_white_t_shirt_012\", \"EntityTransformationNode:_bright_color\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_115\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_white_t_shirt_015\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_good_receipt_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.CREATED\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_loading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_white_t_shirt_part_loading_warehouse_ptn\", \"EntityTransformationNode:_white_t_shirt_support_loading_warehouse_ptn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_part_loading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_loading_warehouse_ptn\"], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_part_unloading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_white_t_shirt_unloading_warehouse_ptn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_support_loading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_loading_warehouse_ptn\"], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_unloading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [\"EntityTransformationNode:_white_t_shirt_part_unloading_warehouse_ptn\", \"EntityTransformationNode:_white_t_shirt_unsupport_unloading_warehouse_ptn\"], \"entity_type\": \"PartType:_white_t_shirt_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.MAIN_ENTITY\"}]",
+1
+],
+[
+"[\"EntityTransformationNode:_white_t_shirt_unsupport_unloading_warehouse_ptn\", {\"_domain_specific_attributes\": null, \"amount\": 1.0, \"children\": [], \"entity_type\": \"EntityType:_main_part_agv_et\", \"io_behaviour\": \"EntityTransformationNodeIoBehaviours.EXIST\", \"parents\": [\"EntityTransformationNode:_white_t_shirt_unloading_warehouse_ptn\"], \"quality\": null, \"reset_inspected_quality\": false, \"transformation_type\": \"EntityTransformationNodeTransformationTypes.SUPPORT\"}]",
+1
+],
+[
+"[\"EntityType:_agv_et\", {\"_domain_specific_attributes\": null, \"name\": \"AGV\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"EntityType:_bright_color_storage_place_et\", {\"_domain_specific_attributes\": null, \"name\": \"Storage Place Bright Color\", \"super_entity_type\": \"EntityType:_storage_place_dtg_printer_et\"}]",
+1
+],
+[
+"[\"EntityType:_dtg_printer_et\", {\"_domain_specific_attributes\": null, \"name\": \"DTG Printer\", \"super_entity_type\": \"EntityType:_work_station_et\"}]",
+1
+],
+[
+"[\"EntityType:_individual_part_agv_et\", {\"_domain_specific_attributes\": null, \"name\": \"Individual Part AGV\", \"super_entity_type\": \"EntityType:_agv_et\"}]",
+1
+],
+[
+"[\"EntityType:_loading_station_et\", {\"_domain_specific_attributes\": null, \"name\": \"Loading Station\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"EntityType:_main_part_agv_et\", {\"_domain_specific_attributes\": null, \"name\": \"Main Part AGV\", \"super_entity_type\": \"EntityType:_agv_et\"}]",
+1
+],
+[
+"[\"EntityType:_part_et\", {\"_domain_specific_attributes\": null, \"name\": \"Part\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"EntityType:_screen_printer_et\", {\"_domain_specific_attributes\": null, \"name\": \"Screen Printer\", \"super_entity_type\": \"EntityType:_work_station_et\"}]",
+1
+],
+[
+"[\"EntityType:_storage_place_dtg_printer_et\", {\"_domain_specific_attributes\": null, \"name\": \"Storage Place DTG Printer\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"EntityType:_storage_place_et\", {\"_domain_specific_attributes\": null, \"name\": \"Storage Place\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"EntityType:_storage_place_screen_printer_et\", {\"_domain_specific_attributes\": null, \"name\": \"Storage Place Screen Printer\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"EntityType:_t_shirt_et\", {\"_domain_specific_attributes\": null, \"name\": \"T Shirt\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"EntityType:_warehouse_et\", {\"_domain_specific_attributes\": null, \"name\": \"Warehouse\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"EntityType:_white_color_storage_place_et\", {\"_domain_specific_attributes\": null, \"name\": \"Storage Place White Color\", \"super_entity_type\": \"EntityType:_storage_place_screen_printer_et\"}]",
+1
+],
+[
+"[\"EntityType:_work_station_et\", {\"_domain_specific_attributes\": null, \"name\": \"Workstation\", \"super_entity_type\": null}]",
+1
+],
+[
+"[\"Feature:_basic_print_f\", {\"_domain_specific_attributes\": null, \"feature_cluster\": \"FeatureCluster:_t_shirt_fc\", \"is_not_chosen_option\": null, \"name\": \"basic printed t shirt\", \"price\": 49.99, \"selection_probability_distribution\": \"SingleValueDistribution\"}]",
+1
+],
+[
+"[\"Feature:_customer_delivery_f\", {\"_domain_specific_attributes\": null, \"feature_cluster\": \"FeatureCluster:_customer_delivery_fc\", \"is_not_chosen_option\": null, \"name\": \"customer delivery\", \"price\": 4.99, \"selection_probability_distribution\": \"SingleValueDistribution\"}]",
+1
+],
+[
+"[\"Feature:_detailed_print_f\", {\"_domain_specific_attributes\": null, \"feature_cluster\": \"FeatureCluster:_t_shirt_fc\", \"is_not_chosen_option\": null, \"name\": \"detailed printed t shirt\", \"price\": 89.99, \"selection_probability_distribution\": \"SingleValueDistribution\"}]",
+1
+],
+[
+"[\"FeatureCluster:_customer_delivery_fc\", {\"_domain_specific_attributes\": null, \"name\": \"customer delivery\", \"product_class\": \"EntityType:_t_shirt_et\"}]",
+1
+],
+[
+"[\"FeatureCluster:_t_shirt_fc\", {\"_domain_specific_attributes\": null, \"name\": \"t shirt\", \"product_class\": \"EntityType:_t_shirt_et\"}]",
+1
+],
+[
+"[\"Part:_black_t_shirt_pa\", {\"_domain_specific_attributes\": null, \"_entity_type\": \"PartType:_black_t_shirt_et\", \"_inspected_quality\": null, \"_quality\": 1, \"_situated_in\": \"Storage:_black_t_shirt_storage_s\", \"dynamic_attributes\": \"DynamicAttributes\", \"name\": \"Black T Shirt\", \"part_of\": null, \"part_removable\": [], \"parts\": [], \"unit\": null}]",
+100
+],
+[
+"[\"Part:_bright_color_pa\", {\"_domain_specific_attributes\": null, \"_entity_type\": \"PartType:_bright_color_et\", \"_inspected_quality\": null, \"_quality\": 1, \"_situated_in\": \"Storage:_bright_color_buffer_s\", \"dynamic_attributes\": \"DynamicAttributes\", \"name\": \"Bright Color\", \"part_of\": null, \"part_removable\": [], \"parts\": [], \"unit\": null}]",
+100
+],
+[
+"[\"Part:_white_color_pa\", {\"_domain_specific_attributes\": null, \"_entity_type\": \"PartType:_white_color_et\", \"_inspected_quality\": null, \"_quality\": 1, \"_situated_in\": \"Storage:_white_color_buffer_s\", \"dynamic_attributes\": \"DynamicAttributes\", \"name\": \"White Color\", \"part_of\": null, \"part_removable\": [], \"parts\": [], \"unit\": null}]",
+100
+],
+[
+"[\"Part:_white_t_shirt_pa\", {\"_domain_specific_attributes\": null, \"_entity_type\": \"PartType:_white_t_shirt_et\", \"_inspected_quality\": null, \"_quality\": 1, \"_situated_in\": \"Storage:_white_t_shirt_storage_s\", \"dynamic_attributes\": \"DynamicAttributes\", \"name\": \"White T Shirt\", \"part_of\": null, \"part_removable\": [], \"parts\": [], \"unit\": null}]",
+100
+],
+[
+"[\"PartType:_black_t_shirt_et\", {\"_domain_specific_attributes\": null, \"depth\": null, \"dimension_unit\": null, \"height\": null, \"name\": \"Black T Shirt\", \"super_entity_type\": \"EntityType:_t_shirt_et\", \"volume\": null, \"volume_unit\": null, \"weight\": null, \"weight_unit\": null, \"width\": null}]",
+1
+],
+[
+"[\"PartType:_bright_color_et\", {\"_domain_specific_attributes\": null, \"depth\": null, \"dimension_unit\": null, \"height\": null, \"name\": \"Bright Color\", \"super_entity_type\": \"EntityType:_part_et\", \"volume\": null, \"volume_unit\": null, \"weight\": null, \"weight_unit\": null, \"width\": null}]",
+1
+],
+[
+"[\"PartType:_white_color_et\", {\"_domain_specific_attributes\": null, \"depth\": null, \"dimension_unit\": null, \"height\": null, \"name\": \"White Color\", \"super_entity_type\": \"EntityType:_part_et\", \"volume\": null, \"volume_unit\": null, \"weight\": null, \"weight_unit\": null, \"width\": null}]",
+1
+],
+[
+"[\"PartType:_white_t_shirt_et\", {\"_domain_specific_attributes\": null, \"depth\": null, \"dimension_unit\": null, \"height\": null, \"name\": \"White T Shirt\", \"super_entity_type\": \"EntityType:_t_shirt_et\", \"volume\": null, \"volume_unit\": null, \"weight\": null, \"weight_unit\": null, \"width\": null}]",
+1
+],
+[
+"[\"PhysicalBody:?\", {\"_domain_specific_attributes\": null, \"_position\": [15, 55], \"dynamic_attributes\": \"DynamicAttributes\", \"length\": 10, \"width\": 10}]",
+4
+],
+[
+"[\"PhysicalBody:?\", {\"_domain_specific_attributes\": null, \"_position\": [25, 25], \"dynamic_attributes\": \"DynamicAttributes\", \"length\": 30, \"width\": 20}]",
+5
+],
+[
+"[\"PhysicalBody:?\", {\"_domain_specific_attributes\": null, \"_position\": [30, 55], \"dynamic_attributes\": \"DynamicAttributes\", \"length\": 10, \"width\": 10}]",
+4
+],
+[
+"[\"PhysicalBody:?\", {\"_domain_specific_attributes\": null, \"_position\": [5, 15], \"dynamic_attributes\": \"DynamicAttributes\", \"length\": 10, \"width\": 10}]",
+19
+],
+[
+"[\"PhysicalBody:?\", {\"_domain_specific_attributes\": null, \"_position\": [5, 5], \"dynamic_attributes\": \"DynamicAttributes\", \"length\": 10, \"width\": 10}]",
+13
+],
+[
+"[\"Plant:_t_shirt_p\", {\"_domain_specific_attributes\": null, \"corners\": [[0, 0], [100, 0], [100, 100], [0, 100]], \"current_time\": null, \"name\": \"T Shirt Plant\", \"work_calendar\": null}]",
+1
+],
+[
+"[\"Process:_black_t_shirt_good_receipt_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_zero_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_io_rc\", \"_transformation_controller\": \"TransformationController:_black_t_shirt_good_receipt_tfc\", \"_transition_controller\": \"TransitionController:_good_receipt_tsc\", \"group\": \"resource_et\", \"name\": \"good_receipt\"}]",
+1
+],
+[
+"[\"Process:_black_t_shirt_loading_warehouse_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_main_part_loading_warehouse_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_main_part_loading_warehouse_rc\", \"_transformation_controller\": \"TransformationController:_black_t_shirt_loading_warehouse_tfc\", \"_transition_controller\": \"TransitionController:_main_part_loading_warehouse_tsc\", \"group\": \"order_et\", \"name\": \"black t shirt loading warehouse\"}]",
+1
+],
+[
+"[\"Process:_black_t_shirt_unloading_warehouse_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_main_part_loading_warehouse_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_main_part_loading_warehouse_rc\", \"_transformation_controller\": \"TransformationController:_black_t_shirt_unloading_warehouse_tfc\", \"_transition_controller\": \"TransitionController:_main_part_unloading_warehouse_tsc\", \"group\": \"order_et\", \"name\": \"black t shirt unloading warehouse\"}]",
+1
+],
+[
+"[\"Process:_bright_color_good_receipt_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_zero_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_io_rc\", \"_transformation_controller\": \"TransformationController:_bright_color_good_receipt_tfc\", \"_transition_controller\": \"TransitionController:_good_receipt_tsc\", \"group\": \"resource_et\", \"name\": \"good_receipt\"}]",
+1
+],
+[
+"[\"Process:_main_part_transport_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_main_part_transport_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_main_part_transport_rc\", \"_transformation_controller\": \"TransformationController:_main_part_transport_tfc\", \"_transition_controller\": \"TransitionController:_main_part_transport_tsc\", \"group\": \"order_et\", \"name\": \"main part transport\"}]",
+1
+],
+[
+"[\"Process:_material_part_loading_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_material_part_loading_warehouse_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_material_part_loading_warehouse_rc\", \"_transformation_controller\": \"TransformationController:_material_part_loading_tfc\", \"_transition_controller\": \"TransitionController:_material_part_loading_warehouse_tsc\", \"group\": \"resource_et\", \"name\": \"Material part loading\"}]",
+1
+],
+[
+"[\"Process:_material_part_transport_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_material_part_transport_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_material_part_transport_rc\", \"_transformation_controller\": \"TransformationController:_material_part_transport_tfc\", \"_transition_controller\": \"TransitionController:_material_part_transport_tsc\", \"group\": \"resource_et\", \"name\": \"material part transport\"}]",
+1
+],
+[
+"[\"Process:_material_part_unloading_dtg_printer_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_material_part_unloading_dtg_printer_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_material_part_unloading_dtg_printer_rc\", \"_transformation_controller\": \"TransformationController:_material_part_unloading_dtg_printer_tfc\", \"_transition_controller\": \"TransitionController:_material_part_unloading_dtg_printer_tsc\", \"group\": \"resource_et\", \"name\": \"material part unloading dtg printer\"}]",
+1
+],
+[
+"[\"Process:_material_part_unloading_screen_printer_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_material_part_unloading_screen_printer_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_material_part_unloading_screen_printer_rc\", \"_transformation_controller\": \"TransformationController:_material_part_unloading_screen_printer_tfc\", \"_transition_controller\": \"TransitionController:_material_part_unloading_screen_printer_tsc\", \"group\": \"resource_et\", \"name\": \"material part unloading screen printer\"}]",
+1
+],
+[
+"[\"Process:_transport_access_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_transport_access_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_main_and_material_part_transport_rc\", \"_transformation_controller\": \"TransformationController:_transport_access_tfc\", \"_transition_controller\": \"TransitionController:_transport_access_tsc\", \"group\": \"resource_et\", \"name\": \"transport access\"}]",
+1
+],
+[
+"[\"Process:_white_color_good_receipt_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_zero_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_io_rc\", \"_transformation_controller\": \"TransformationController:_white_color_good_receipt_tfc\", \"_transition_controller\": \"TransitionController:_good_receipt_tsc\", \"group\": \"resource_et\", \"name\": \"good_receipt\"}]",
+1
+],
+[
+"[\"Process:_white_t_shirt_good_receipt_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_zero_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_io_rc\", \"_transformation_controller\": \"TransformationController:_white_t_shirt_good_receipt_tfc\", \"_transition_controller\": \"TransitionController:_good_receipt_tsc\", \"group\": \"resource_et\", \"name\": \"good_receipt\"}]",
+1
+],
+[
+"[\"Process:_white_t_shirt_loading_warehouse_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_main_part_loading_warehouse_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_main_part_loading_warehouse_rc\", \"_transformation_controller\": \"TransformationController:_white_t_shirt_loading_warehouse_tfc\", \"_transition_controller\": \"TransitionController:_main_part_loading_warehouse_tsc\", \"group\": \"order_et\", \"name\": \"white t shirt loading warehouse\"}]",
+1
+],
+[
+"[\"Process:_white_t_shirt_unloading_warehouse_p\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_main_part_loading_warehouse_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_main_part_loading_warehouse_rc\", \"_transformation_controller\": \"TransformationController:_white_t_shirt_unloading_warehouse_tfc\", \"_transition_controller\": \"TransitionController:_main_part_unloading_warehouse_tsc\", \"group\": \"order_et\", \"name\": \"white t shirt unloading warehouse\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_black_t_shirt_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_black_t_shirt_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_customer_delivery_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleSingleValueDistributedProcessTimeModel:_customer_delivery_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_dtg_printing_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_dtg_printing_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_main_part_loading_warehouse_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_main_part_loading_warehouse_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_main_part_transport_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_main_part_transport_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_material_part_loading_warehouse_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_material_part_loading_warehouse_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_material_part_transport_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_material_part_transport_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_material_part_unloading_dtg_printer_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_material_part_unloading_dtg_printer_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_material_part_unloading_screen_printer_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_material_part_unloading_screen_printer_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_screen_printing_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_screen_printing_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_transport_access_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_transport_access_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_white_t_shirt_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleNormalDistributedProcessTimeModel:_white_t_shirt_tm\"}]",
+1
+],
+[
+"[\"ProcessTimeController:_zero_ptc\", {\"_domain_specific_attributes\": null, \"_process_time_model\": \"SimpleSingleValueDistributedProcessTimeModel:_zero_tm\"}]",
+1
+],
+[
+"[\"QualityController:_assembly_qc\", {\"_domain_specific_attributes\": null, \"_quality_model\": \"SimpleBernoulliDistributedQualityModel:_assembly_qm\"}]",
+1
+],
+[
+"[\"QualityController:_no_issues_qc\", {\"_domain_specific_attributes\": null, \"_quality_model\": \"SimpleBernoulliDistributedQualityModel:_no_issues_qm\"}]",
+1
+],
+[
+"[\"ResourceController:_dtg_printer_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_dtg_printer_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_io_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_io_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_main_and_material_part_transport_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_main_and_material_part_transport_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_main_part_loading_warehouse_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_main_part_loading_warehouse_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_main_part_transport_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_main_part_transport_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_material_part_loading_warehouse_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_material_part_loading_warehouse_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_material_part_transport_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_material_part_transport_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_material_part_unloading_dtg_printer_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_material_part_unloading_dtg_printer_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_material_part_unloading_screen_printer_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_material_part_unloading_screen_printer_rm\"}]",
+1
+],
+[
+"[\"ResourceController:_screen_printer_rc\", {\"_domain_specific_attributes\": null, \"_resource_model\": \"ResourceModel:_screen_printer_rm\"}]",
+1
+],
+[
+"[\"ResourceGroup:_dtg_printer_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_dtg_printer_et\"], \"resources\": [\"EntityType:_dtg_printer_et\", \"EntityType:_main_part_agv_et\"]}]",
+1
+],
+[
+"[\"ResourceGroup:_io_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_warehouse_et\"], \"resources\": [\"EntityType:_warehouse_et\"]}]",
+1
+],
+[
+"[\"ResourceGroup:_main_part_loading_warehouse_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_main_part_agv_et\"], \"resources\": [\"EntityType:_warehouse_et\", \"EntityType:_main_part_agv_et\"]}]",
+1
+],
+[
+"[\"ResourceGroup:_main_part_transport_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_main_part_agv_et\"], \"resources\": [\"EntityType:_main_part_agv_et\"]}]",
+1
+],
+[
+"[\"ResourceGroup:_material_part_loading_warehouse_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_individual_part_agv_et\"], \"resources\": [\"EntityType:_warehouse_et\", \"EntityType:_individual_part_agv_et\"]}]",
+1
+],
+[
+"[\"ResourceGroup:_material_part_transport_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_individual_part_agv_et\"], \"resources\": [\"EntityType:_individual_part_agv_et\"]}]",
+1
+],
+[
+"[\"ResourceGroup:_material_part_unloading_dtg_printer_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_individual_part_agv_et\"], \"resources\": [\"EntityType:_storage_place_dtg_printer_et\", \"EntityType:_individual_part_agv_et\"]}]",
+1
+],
+[
+"[\"ResourceGroup:_material_part_unloading_screen_printer_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_individual_part_agv_et\"], \"resources\": [\"EntityType:_storage_place_screen_printer_et\", \"EntityType:_individual_part_agv_et\"]}]",
+1
+],
+[
+"[\"ResourceGroup:_screen_printer_rg\", {\"_domain_specific_attributes\": null, \"main_resources\": [\"EntityType:_screen_printer_et\"], \"resources\": [\"EntityType:_screen_printer_et\", \"EntityType:_main_part_agv_et\"]}]",
+1
+],
+[
+"[\"ResourceModel:_dtg_printer_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_dtg_printer_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_io_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_io_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_main_and_material_part_transport_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_main_part_transport_rg\", \"ResourceGroup:_material_part_transport_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_main_part_loading_warehouse_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_main_part_loading_warehouse_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_main_part_transport_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_main_part_transport_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_material_part_loading_warehouse_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_material_part_loading_warehouse_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_material_part_transport_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_material_part_transport_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_material_part_unloading_dtg_printer_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_material_part_unloading_dtg_printer_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_material_part_unloading_screen_printer_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_material_part_unloading_screen_printer_rg\"]}]",
+1
+],
+[
+"[\"ResourceModel:_screen_printer_rm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_resource_groups\": [\"ResourceGroup:_screen_printer_rg\"]}]",
+1
+],
+[
+"[\"SimpleBernoulliDistributedQualityModel:_assembly_qm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"not_successful_value\": 0.0, \"probability\": 1, \"successful_value\": 1.0}]",
+1
+],
+[
+"[\"SimpleBernoulliDistributedQualityModel:_no_issues_qm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"not_successful_value\": 0.0, \"probability\": 1, \"successful_value\": 1.0}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_black_t_shirt_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 240.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_dtg_printing_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 420.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_main_part_loading_warehouse_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 2.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_main_part_transport_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 2.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_material_part_loading_warehouse_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 2.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_material_part_transport_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 2.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_material_part_unloading_dtg_printer_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 2.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_material_part_unloading_screen_printer_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 2.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_screen_printing_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 360.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_transport_access_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 2.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleNormalDistributedProcessTimeModel:_white_t_shirt_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"mue\": 300.0, \"sigma\": null}]",
+1
+],
+[
+"[\"SimpleSingleValueDistributedProcessTimeModel:_customer_delivery_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"value\": 10.0}]",
+1
+],
+[
+"[\"SimpleSingleValueDistributedProcessTimeModel:_zero_tm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"value\": 0.0}]",
+1
+],
+[
+"[\"Storage:_black_t_shirt_bufferdtg_s\", {\"_availability_plan\": \"AvailabilityPlan:_dtg_printer_as_buffer_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"WorkStation:_dtg_printer_ws\", \"allowed_entity_type\": \"PartType:_black_t_shirt_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[30, 50], [35, 50]], \"exit_edge\": [[30, 60], [20, 60]], \"name\": \"Black T Shirt\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_black_t_shirt_buffers_s\", {\"_availability_plan\": \"AvailabilityPlan:_screen_printer_as_buffer_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"WorkStation:_screen_printer_ws\", \"allowed_entity_type\": \"PartType:_black_t_shirt_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 50], [20, 50]], \"exit_edge\": [[15, 60], [20, 60]], \"name\": \"Black T Shirt\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_black_t_shirt_storage_s\", {\"_availability_plan\": \"AvailabilityPlan:_main_warehouse_w_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"Warehouse:_main_warehouse_w\", \"allowed_entity_type\": \"PartType:_black_t_shirt_et\", \"capacity\": 100, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 35], [20, 35]], \"exit_edge\": [[25, 35], [30, 35]], \"name\": \"Black T Shirt\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": [\"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\", \"Part:_black_t_shirt_pa\"]}]",
+1
+],
+[
+"[\"Storage:_bright_color_buffer_s\", {\"_availability_plan\": \"AvailabilityPlan:_dtg_printer_as_buffer_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_dtg_printer_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"WorkStation:_dtg_printer_ws\", \"allowed_entity_type\": \"PartType:_bright_color_et\", \"capacity\": 100, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[30, 50], [35, 50]], \"exit_edge\": [[30, 60], [20, 60]], \"name\": \"Bright Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": [\"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\", \"Part:_bright_color_pa\"]}]",
+1
+],
+[
+"[\"Storage:_bright_color_storage_s\", {\"_availability_plan\": \"AvailabilityPlan:_main_warehouse_w_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"Warehouse:_main_warehouse_w\", \"allowed_entity_type\": \"PartType:_bright_color_et\", \"capacity\": 100, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 35], [20, 35]], \"exit_edge\": [[25, 35], [30, 35]], \"name\": \"Bright Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_bright_color_transport0_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv0_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv0_nsr\", \"allowed_entity_type\": \"PartType:_bright_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"Bright Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_bright_color_transport1_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv1_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv1_nsr\", \"allowed_entity_type\": \"PartType:_bright_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"Bright Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_bright_color_transport2_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv2_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv2_nsr\", \"allowed_entity_type\": \"PartType:_bright_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"Bright Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_bright_color_transport3_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv3_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv3_nsr\", \"allowed_entity_type\": \"PartType:_bright_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"Bright Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_bright_color_transport4_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv4_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv4_nsr\", \"allowed_entity_type\": \"PartType:_bright_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"Bright Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_bright_color_transport5_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv5_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv5_nsr\", \"allowed_entity_type\": \"PartType:_bright_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"Bright Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_loading_station1_s\", {\"_availability_plan\": \"AvailabilityPlan:_loading_station1_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_loading_station_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"allowed_entity_type\": \"EntityType:_main_part_agv_et\", \"capacity\": 1, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 0], [10, 0]], \"exit_edge\": [[5, 10], [10, 10]], \"name\": \"Loading Station 1\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_loading_station2_s\", {\"_availability_plan\": \"AvailabilityPlan:_loading_station2_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_loading_station_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"allowed_entity_type\": \"EntityType:_individual_part_agv_et\", \"capacity\": 1, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"Loading Station 2\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_t_shirt_transport0_s\", {\"_availability_plan\": \"AvailabilityPlan:_t_shirt_transport0_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_main_part_agv0_nsr\", \"allowed_entity_type\": \"EntityType:_t_shirt_et\", \"capacity\": 1, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 0], [10, 0]], \"exit_edge\": [[5, 10], [10, 10]], \"name\": \"T Shirt Transport 0 Storage\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_t_shirt_transport1_s\", {\"_availability_plan\": \"AvailabilityPlan:_t_shirt_transport1_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_main_part_agv1_nsr\", \"allowed_entity_type\": \"EntityType:_t_shirt_et\", \"capacity\": 1, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 0], [10, 0]], \"exit_edge\": [[5, 10], [10, 10]], \"name\": \"T Shirt Transport 1 Storage\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_t_shirt_transport2_s\", {\"_availability_plan\": \"AvailabilityPlan:_t_shirt_transport2_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_main_part_agv2_nsr\", \"allowed_entity_type\": \"EntityType:_t_shirt_et\", \"capacity\": 1, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 0], [10, 0]], \"exit_edge\": [[5, 10], [10, 10]], \"name\": \"T Shirt Transport 2 Storage\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_t_shirt_transport3_s\", {\"_availability_plan\": \"AvailabilityPlan:_t_shirt_transport3_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_main_part_agv3_nsr\", \"allowed_entity_type\": \"EntityType:_t_shirt_et\", \"capacity\": 1, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 0], [10, 0]], \"exit_edge\": [[5, 10], [10, 10]], \"name\": \"T Shirt Transport 3 Storage\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_t_shirt_transport4_s\", {\"_availability_plan\": \"AvailabilityPlan:_t_shirt_transport4_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_main_part_agv4_nsr\", \"allowed_entity_type\": \"EntityType:_t_shirt_et\", \"capacity\": 1, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 0], [10, 0]], \"exit_edge\": [[5, 10], [10, 10]], \"name\": \"T Shirt Transport 4 Storage\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_t_shirt_transport5_s\", {\"_availability_plan\": \"AvailabilityPlan:_t_shirt_transport5_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_main_part_agv5_nsr\", \"allowed_entity_type\": \"EntityType:_t_shirt_et\", \"capacity\": 1, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 0], [10, 0]], \"exit_edge\": [[5, 10], [10, 10]], \"name\": \"T Shirt Transport 5 Storage\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_color_buffer_s\", {\"_availability_plan\": \"AvailabilityPlan:_screen_printer_as_buffer_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_screen_printer_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"WorkStation:_screen_printer_ws\", \"allowed_entity_type\": \"PartType:_white_color_et\", \"capacity\": 100, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 50], [20, 50]], \"exit_edge\": [[15, 60], [20, 60]], \"name\": \"White Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": [\"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\", \"Part:_white_color_pa\"]}]",
+1
+],
+[
+"[\"Storage:_white_color_storage_s\", {\"_availability_plan\": \"AvailabilityPlan:_main_warehouse_w_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"Warehouse:_main_warehouse_w\", \"allowed_entity_type\": \"PartType:_white_color_et\", \"capacity\": 100, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 35], [20, 35]], \"exit_edge\": [[25, 35], [30, 35]], \"name\": \"White Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_color_transport0_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv0_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv0_nsr\", \"allowed_entity_type\": \"PartType:_white_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"White Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_color_transport1_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv1_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv1_nsr\", \"allowed_entity_type\": \"PartType:_white_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"White Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_color_transport2_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv2_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv2_nsr\", \"allowed_entity_type\": \"PartType:_white_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"White Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_color_transport3_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv3_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv3_nsr\", \"allowed_entity_type\": \"PartType:_white_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"White Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_color_transport4_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv4_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv4_nsr\", \"allowed_entity_type\": \"PartType:_white_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"White Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_color_transport5_s\", {\"_availability_plan\": \"AvailabilityPlan:_individual_part_agv5_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"ActiveMovingResource:_individual_part_agv5_nsr\", \"allowed_entity_type\": \"PartType:_white_color_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[5, 10], [10, 10]], \"exit_edge\": [[5, 20], [10, 20]], \"name\": \"White Color\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_t_shirt_bufferdtg_s\", {\"_availability_plan\": \"AvailabilityPlan:_dtg_printer_as_buffer_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"WorkStation:_dtg_printer_ws\", \"allowed_entity_type\": \"PartType:_white_t_shirt_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[30, 50], [35, 50]], \"exit_edge\": [[30, 60], [20, 60]], \"name\": \"White T Shirt\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_t_shirt_buffers_s\", {\"_availability_plan\": \"AvailabilityPlan:_screen_printer_as_buffer_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"WorkStation:_screen_printer_ws\", \"allowed_entity_type\": \"PartType:_white_t_shirt_et\", \"capacity\": 10, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 50], [20, 50]], \"exit_edge\": [[15, 60], [20, 60]], \"name\": \"White T Shirt\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": []}]",
+1
+],
+[
+"[\"Storage:_white_t_shirt_storage_s\", {\"_availability_plan\": \"AvailabilityPlan:_main_warehouse_w_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_storage_place_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": \"Warehouse:_main_warehouse_w\", \"allowed_entity_type\": \"PartType:_white_t_shirt_et\", \"capacity\": 100, \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 35], [20, 35]], \"exit_edge\": [[25, 35], [30, 35]], \"name\": \"White T Shirt\", \"plant\": \"Plant:_t_shirt_p\", \"stored_entities\": [\"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\", \"Part:_white_t_shirt_pa\"]}]",
+1
+],
+[
+"[\"TransformationController:_basic_printing_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_basic_printing_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_black_t_shirt_good_receipt_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_black_t_shirt_good_receipt_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_black_t_shirt_loading_warehouse_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_black_t_shirt_loading_warehouse_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_black_t_shirt_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_black_t_shirt_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_black_t_shirt_unloading_warehouse_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_black_t_shirt_unloading_warehouse_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_bright_color_good_receipt_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_bright_color_good_receipt_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_customer_delivery_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_customer_delivery_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_detailed_printing_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_detailed_printing_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_main_part_transport_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_main_part_transport_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_main_part_unloading_warehouse_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_main_part_unloading_warehouse_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_material_part_loading_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_material_part_loading_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_material_part_transport_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_material_part_transport_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_material_part_unloading_dtg_printer_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_material_part_unloading_dtg_printer_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_material_part_unloading_screen_printer_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_material_part_unloading_screen_printer_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_transport_access_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_transport_access_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_white_color_good_receipt_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_white_color_good_receipt_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_white_t_shirt_good_receipt_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_white_t_shirt_good_receipt_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_white_t_shirt_loading_warehouse_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_white_t_shirt_loading_warehouse_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_white_t_shirt_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_white_t_shirt_tfm\"}]",
+1
+],
+[
+"[\"TransformationController:_white_t_shirt_unloading_warehouse_tfc\", {\"_domain_specific_attributes\": null, \"_transformation_model\": \"TransformationModel:_white_t_shirt_unloading_warehouse_tfm\"}]",
+1
+],
+[
+"[\"TransformationModel:_basic_printing_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_white_color\", \"EntityTransformationNode:_black_t_shirt_001\", \"EntityTransformationNode:_main_part_agv_nsr_001\"]}]",
+1
+],
+[
+"[\"TransformationModel:_black_t_shirt_good_receipt_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_black_t_shirt_good_receipt_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_black_t_shirt_loading_warehouse_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_black_t_shirt_part_loading_warehouse_ptn\", \"EntityTransformationNode:_black_t_shirt_support_loading_warehouse_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_black_t_shirt_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_black_t_shirt_004\", \"EntityTransformationNode:_main_part_agv_nsr_004\"]}]",
+1
+],
+[
+"[\"TransformationModel:_black_t_shirt_unloading_warehouse_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_black_t_shirt_unloading_warehouse_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_bright_color_good_receipt_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_bright_color_good_receipt_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_customer_delivery_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_t_shirt\"]}]",
+1
+],
+[
+"[\"TransformationModel:_detailed_printing_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_bright_color\", \"EntityTransformationNode:_white_t_shirt_002\", \"EntityTransformationNode:_main_part_agv_nsr_002\"]}]",
+1
+],
+[
+"[\"TransformationModel:_main_part_transport_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_main_part_transport_ptn\", \"EntityTransformationNode:_support_main_part_transport_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_main_part_unloading_warehouse_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_t_shirt_003\", \"EntityTransformationNode:_main_part_agv_nsr_003\"]}]",
+1
+],
+[
+"[\"TransformationModel:_material_part_loading_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_material_part_part_loading_etn\", \"EntityTransformationNode:_material_support_part_loading_etn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_material_part_transport_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_material_part_transport_ptn\", \"EntityTransformationNode:_support_material_part_transport_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_material_part_unloading_dtg_printer_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_material_part_unloading_dtg_printer_etn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_material_part_unloading_screen_printer_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_material_part_unloading_screen_printer_etn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_transport_access_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_transport_access_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_white_color_good_receipt_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_white_color_good_receipt_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_white_t_shirt_good_receipt_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_white_t_shirt_good_receipt_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_white_t_shirt_loading_warehouse_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_white_t_shirt_part_loading_warehouse_ptn\", \"EntityTransformationNode:_white_t_shirt_support_loading_warehouse_ptn\"]}]",
+1
+],
+[
+"[\"TransformationModel:_white_t_shirt_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_white_t_shirt_005\", \"EntityTransformationNode:_main_part_agv_nsr_005\"]}]",
+1
+],
+[
+"[\"TransformationModel:_white_t_shirt_unloading_warehouse_tfm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_root_nodes\": [\"EntityTransformationNode:_white_t_shirt_unloading_warehouse_ptn\"]}]",
+1
+],
+[
+"[\"TransitionController:_customer_delivery_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_customer_delivery_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_dtg_printer_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_dtg_printer_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_good_receipt_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_good_receipt_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_main_part_loading_warehouse_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_main_part_loading_warehouse_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_main_part_transport_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_main_part_transport_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_main_part_unloading_warehouse_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_main_part_unloading_warehouse_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_material_part_loading_warehouse_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_material_part_loading_warehouse_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_material_part_transport_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_material_part_transport_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_material_part_unloading_dtg_printer_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_material_part_unloading_dtg_printer_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_material_part_unloading_screen_printer_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_material_part_unloading_screen_printer_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_screen_printer_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_screen_printer_tsm\"}]",
+1
+],
+[
+"[\"TransitionController:_transport_access_tsc\", {\"_domain_specific_attributes\": null, \"_transition_model\": \"TransitionModel:_transport_access_tsm\"}]",
+1
+],
+[
+"[\"TransitionModel:_customer_delivery_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [], \"_possible_origins\": [\"Warehouse:_main_warehouse_w\"]}]",
+1
+],
+[
+"[\"TransitionModel:_dtg_printer_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"WorkStation:_dtg_printer_ws\"], \"_possible_origins\": [\"WorkStation:_dtg_printer_ws\"]}]",
+1
+],
+[
+"[\"TransitionModel:_good_receipt_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"Warehouse:_main_warehouse_w\"], \"_possible_origins\": []}]",
+1
+],
+[
+"[\"TransitionModel:_main_part_loading_warehouse_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"ActiveMovingResource:_main_part_agv0_nsr\", \"ActiveMovingResource:_main_part_agv1_nsr\", \"ActiveMovingResource:_main_part_agv2_nsr\", \"ActiveMovingResource:_main_part_agv3_nsr\", \"ActiveMovingResource:_main_part_agv4_nsr\", \"ActiveMovingResource:_main_part_agv5_nsr\"], \"_possible_origins\": [\"Warehouse:_main_warehouse_w\"]}]",
+1
+],
+[
+"[\"TransitionModel:_main_part_transport_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"WorkStation:_screen_printer_ws\", \"WorkStation:_dtg_printer_ws\", \"Warehouse:_main_warehouse_w\"], \"_possible_origins\": [\"WorkStation:_screen_printer_ws\", \"WorkStation:_dtg_printer_ws\", \"Warehouse:_main_warehouse_w\"]}]",
+1
+],
+[
+"[\"TransitionModel:_main_part_unloading_warehouse_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"Warehouse:_main_warehouse_w\"], \"_possible_origins\": [\"ActiveMovingResource:_main_part_agv0_nsr\", \"ActiveMovingResource:_main_part_agv1_nsr\", \"ActiveMovingResource:_main_part_agv2_nsr\", \"ActiveMovingResource:_main_part_agv3_nsr\", \"ActiveMovingResource:_main_part_agv4_nsr\", \"ActiveMovingResource:_main_part_agv5_nsr\"]}]",
+1
+],
+[
+"[\"TransitionModel:_material_part_loading_warehouse_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"ActiveMovingResource:_individual_part_agv0_nsr\", \"ActiveMovingResource:_individual_part_agv1_nsr\", \"ActiveMovingResource:_individual_part_agv2_nsr\", \"ActiveMovingResource:_individual_part_agv3_nsr\", \"ActiveMovingResource:_individual_part_agv4_nsr\", \"ActiveMovingResource:_individual_part_agv5_nsr\"], \"_possible_origins\": [\"Warehouse:_main_warehouse_w\"]}]",
+1
+],
+[
+"[\"TransitionModel:_material_part_transport_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"WorkStation:_screen_printer_ws\", \"WorkStation:_dtg_printer_ws\", \"Warehouse:_main_warehouse_w\"], \"_possible_origins\": [\"Warehouse:_main_warehouse_w\"]}]",
+1
+],
+[
+"[\"TransitionModel:_material_part_unloading_dtg_printer_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"Storage:_black_t_shirt_bufferdtg_s\", \"Storage:_white_t_shirt_bufferdtg_s\", \"Storage:_bright_color_buffer_s\"], \"_possible_origins\": [\"ActiveMovingResource:_individual_part_agv0_nsr\", \"ActiveMovingResource:_individual_part_agv1_nsr\", \"ActiveMovingResource:_individual_part_agv2_nsr\", \"ActiveMovingResource:_individual_part_agv3_nsr\", \"ActiveMovingResource:_individual_part_agv4_nsr\", \"ActiveMovingResource:_individual_part_agv5_nsr\"]}]",
+1
+],
+[
+"[\"TransitionModel:_material_part_unloading_screen_printer_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"Storage:_black_t_shirt_buffers_s\", \"Storage:_white_t_shirt_buffers_s\", \"Storage:_white_color_buffer_s\"], \"_possible_origins\": [\"ActiveMovingResource:_individual_part_agv0_nsr\", \"ActiveMovingResource:_individual_part_agv1_nsr\", \"ActiveMovingResource:_individual_part_agv2_nsr\", \"ActiveMovingResource:_individual_part_agv3_nsr\", \"ActiveMovingResource:_individual_part_agv4_nsr\", \"ActiveMovingResource:_individual_part_agv5_nsr\"]}]",
+1
+],
+[
+"[\"TransitionModel:_screen_printer_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"WorkStation:_screen_printer_ws\"], \"_possible_origins\": [\"WorkStation:_screen_printer_ws\"]}]",
+1
+],
+[
+"[\"TransitionModel:_transport_access_tsm\", {\"_domain_specific_attributes\": null, \"_is_re_trainable\": false, \"_possible_destinations\": [\"WorkStation:_screen_printer_ws\", \"WorkStation:_dtg_printer_ws\", \"Warehouse:_main_warehouse_w\"], \"_possible_origins\": [\"WorkStation:_screen_printer_ws\", \"WorkStation:_dtg_printer_ws\", \"Warehouse:_main_warehouse_w\", \"Storage:_loading_station1_s\", \"Storage:_loading_station2_s\"]}]",
+1
+],
+[
+"[\"ValueAddedProcess:_black_t_shirt_vap\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_black_t_shirt_ptc\", \"_quality_controller\": \"QualityController:_assembly_qc\", \"_resource_controller\": \"ResourceController:_screen_printer_rc\", \"_transformation_controller\": \"TransformationController:_black_t_shirt_tfc\", \"_transition_controller\": \"TransitionController:_screen_printer_tsc\", \"feature\": \"Feature:_basic_print_f\", \"group\": \"order_et\", \"name\": \"produce black t shirt\", \"predecessors\": [], \"successors\": [\"ValueAddedProcess:_screen_printing_vap\"]}]",
+1
+],
+[
+"[\"ValueAddedProcess:_customer_delivery_vap\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_customer_delivery_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_io_rc\", \"_transformation_controller\": \"TransformationController:_customer_delivery_tfc\", \"_transition_controller\": \"TransitionController:_customer_delivery_tsc\", \"feature\": \"Feature:_customer_delivery_f\", \"group\": \"order_et\", \"name\": \"customer delivery\", \"predecessors\": [[\"ValueAddedProcess:_main_part_unloading_vap\"]], \"successors\": []}]",
+1
+],
+[
+"[\"ValueAddedProcess:_dtg_printing_vap\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_dtg_printing_ptc\", \"_quality_controller\": \"QualityController:_assembly_qc\", \"_resource_controller\": \"ResourceController:_dtg_printer_rc\", \"_transformation_controller\": \"TransformationController:_detailed_printing_tfc\", \"_transition_controller\": \"TransitionController:_dtg_printer_tsc\", \"feature\": \"Feature:_detailed_print_f\", \"group\": \"order_et\", \"name\": \"direct to garment printing (detailed)\", \"predecessors\": [[\"ValueAddedProcess:_black_t_shirt_vap\", \"ValueAddedProcess:_white_t_shirt_vap\"]], \"successors\": [\"ValueAddedProcess:_main_part_unloading_vap\"]}]",
+1
+],
+[
+"[\"ValueAddedProcess:_main_part_unloading_vap\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_main_part_loading_warehouse_ptc\", \"_quality_controller\": \"QualityController:_no_issues_qc\", \"_resource_controller\": \"ResourceController:_main_part_loading_warehouse_rc\", \"_transformation_controller\": \"TransformationController:_main_part_unloading_warehouse_tfc\", \"_transition_controller\": \"TransitionController:_main_part_unloading_warehouse_tsc\", \"feature\": \"Feature:_customer_delivery_f\", \"group\": \"order_et\", \"name\": \"main part unloading\", \"predecessors\": [[\"ValueAddedProcess:_screen_printing_vap\", \"ValueAddedProcess:_dtg_printing_vap\"]], \"successors\": [\"ValueAddedProcess:_customer_delivery_vap\"]}]",
+1
+],
+[
+"[\"ValueAddedProcess:_screen_printing_vap\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_screen_printing_ptc\", \"_quality_controller\": \"QualityController:_assembly_qc\", \"_resource_controller\": \"ResourceController:_screen_printer_rc\", \"_transformation_controller\": \"TransformationController:_basic_printing_tfc\", \"_transition_controller\": \"TransitionController:_screen_printer_tsc\", \"feature\": \"Feature:_basic_print_f\", \"group\": \"order_et\", \"name\": \"screen printing (basic)\", \"predecessors\": [[\"ValueAddedProcess:_black_t_shirt_vap\", \"ValueAddedProcess:_white_t_shirt_vap\"]], \"successors\": [\"ValueAddedProcess:_main_part_unloading_vap\"]}]",
+1
+],
+[
+"[\"ValueAddedProcess:_white_t_shirt_vap\", {\"_domain_specific_attributes\": null, \"_lead_time_controller\": \"ProcessTimeController:_white_t_shirt_ptc\", \"_quality_controller\": \"QualityController:_assembly_qc\", \"_resource_controller\": \"ResourceController:_dtg_printer_rc\", \"_transformation_controller\": \"TransformationController:_white_t_shirt_tfc\", \"_transition_controller\": \"TransitionController:_dtg_printer_tsc\", \"feature\": \"Feature:_detailed_print_f\", \"group\": \"order_et\", \"name\": \"produce white t shirt\", \"predecessors\": [], \"successors\": [\"ValueAddedProcess:_dtg_printing_vap\"]}]",
+1
+],
+[
+"[\"Warehouse:_main_warehouse_w\", {\"_availability_plan\": \"AvailabilityPlan:_main_warehouse_w_pep\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_warehouse_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"_storage_places\": \"StoragePlaces\", \"costs_per_second\": 0, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 35], [20, 35]], \"exit_edge\": [[25, 35], [30, 35]], \"name\": \"Main Warehouse\", \"plant\": \"Plant:_t_shirt_p\"}]",
+1
+],
+[
+"[\"WorkStation:_dtg_printer_ws\", {\"_availability_plan\": \"AvailabilityPlan:_dtg_printer_pep\", \"_buffer_stations\": \"StoragePlaces\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_dtg_printer_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"costs_per_second\": 1, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[30, 50], [35, 50]], \"exit_edge\": [[30, 60], [20, 60]], \"name\": \"Direct to Garment Printer\", \"plant\": \"Plant:_t_shirt_p\"}]",
+1
+],
+[
+"[\"WorkStation:_screen_printer_ws\", {\"_availability_plan\": \"AvailabilityPlan:_screen_printer_pep\", \"_buffer_stations\": \"StoragePlaces\", \"_domain_specific_attributes\": null, \"_efficiency\": \"SingleValueDistribution\", \"_entity_type\": \"EntityType:_screen_printer_et\", \"_inspected_quality\": null, \"_physical_body\": \"PhysicalBody:?\", \"_quality\": 1, \"_resource_failure_controller\": null, \"_situated_in\": null, \"costs_per_second\": 1, \"dynamic_attributes\": \"DynamicAttributes\", \"entry_edge\": [[15, 50], [20, 50]], \"exit_edge\": [[15, 60], [20, 60]], \"name\": \"Screen Printer\", \"plant\": \"Plant:_t_shirt_p\"}]",
+1
+]
+]

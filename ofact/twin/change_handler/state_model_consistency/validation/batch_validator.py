@@ -6,5 +6,4 @@ before they are stored in the digital twin state model. This is done in this fil
 
 
 class ProcessExecutionBatchValidator:
-
     pass

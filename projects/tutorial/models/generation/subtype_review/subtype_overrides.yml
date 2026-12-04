@@ -1,0 +1,20 @@
+# This file was developed with AI assistance.
+reviewed_at: '2026-12-02T22:27:45'
+proposal:
+  process: {}
+  resource:
+    _body_kit_as: StationaryResource'
+    _gear_shift_brakes_as: StationaryResource'
+    _lightning_pedal_saddle_as: StationaryResource'
+    _main_part_agv1_nsr: NonStationaryResource'
+    _main_part_agv2_nsr: NonStationaryResource'
+    _main_part_agv3_nsr: NonStationaryResource'
+    _main_part_agv4_nsr: NonStationaryResource'
+    _main_part_agv5_nsr: NonStationaryResource'
+    _main_part_agv_nsr: NonStationaryResource'
+    _main_warehouse_w: StationaryResource'
+    _painting_as: StationaryResource'
+    _wheel_as: StationaryResource'
+overrides:
+  process: {}
+  resource: {}

@@ -11,8 +11,8 @@ from pathlib import Path
 # Imports Part 2: PIP Imports
 # Imports Part 3: Project Imports
 from ofact.env.data_integration.pipeline import DataIntegrationPipeline
-from ofact.env.model_administration import get_attr_value
-from ofact.env.model_administration import ObjectsCollection
+from ofact.env.data_integration.helper import get_attr_value
+from ofact.env.data_integration.generation_and_integration.object_collection import ObjectsCollection
 from ofact.settings import ROOT_PATH
 from ofact.twin.change_handler.change_handler import ChangeHandlerPhysicalWorld
 
@@ -126,7 +126,7 @@ if __name__ == "__main__":
 
     state_model_path = get_state_model_file_path(project_path=PROJECT_PATH,
                                                  state_model_file_name=digital_twin_file_name,
-                                                 path_to_model="scenarios/current/models/twin/")
+                                                 path_to_model="scenarios/current/models/state/")
 
     state_model_generation_settings = \
         {"order_generation_from_excel": False,
@@ -145,7 +145,7 @@ if __name__ == "__main__":
     end_datetime = None  # datetime(2024, 10, 29)
 
     data_source_model_path = Path(PROJECT_PATH +
-                                  "/scenarios/current/models/data_source/dsm.xlsx")
+                                  "/scenarios/current/models/generation/dsm.xlsx")
     updated_state_model = get_digital_twin_updated(ROOT_PATH, PROJECT_PATH,
                                                    state_model, start_datetime, end_datetime, data_source_model_path)
 

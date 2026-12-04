@@ -2,6 +2,7 @@
 template: home.html
 title: Open Factory Twin
 ---
+<!-- This file was developed with AI assistance. -->
 
 ***
 
@@ -9,13 +10,14 @@ title: Open Factory Twin
 
 - [About](#about)
 - [Structure](#structure)
+    - [Project structure](#project-structure)
 - [Getting Started](#getting-started)
     - [System Prerequisites](#system-prerequisites)
     - [Quick Start](#quick-start)
 - [Release Notes](#release-notes)
 - [Contributing](#contributing)
 - [License](#license)
-- [Developers](#developers)
+- [OFacT Team](#ofact-team)
 
 ***
 
@@ -64,7 +66,7 @@ twin that can be adapted to the specific requirements of the production system. 
 of the model from the data of the real system. 
 
 <div align="center">
-  <img src="assets/imgs/OFacT_Ecosystem.png" width="1000" height="600" />
+  <img src="assets/imgs/OFacT_Ecosystem.png" width="1000" />
   <h3>Digital Twin Ecosystem</h3> 
 </div>
 
@@ -90,68 +92,103 @@ The OFacT framework consists of the following super components:
 
 ## Structure
 
-This project uses a [monolithic repository approach](https://en.wikipedia.org/wiki/Monorepo) and
-consists of different parts that are located in different subfolders of the `ofact` folder. 
-Examples are use case-specific models and adaptions (currently only the twin models) 
-are offered in the `projects` folder.
+This project uses a [monolithic repository approach](https://en.wikipedia.org/wiki/Monorepo):
+
+| Folder | Content |
+|---|---|
+| `ofact/` | the framework: environment, digital twin, planning services |
+| `ofact_ui/` | the OFacT UI (Dash): model generation, scenario analytics, Factotum |
+| `projects/` | use case specific models and adaptions (`t_shirt`, `bicycle_world`), the `tutorial` and a `template` |
+| `docs/` | this documentation and the architecture (arc42) |
+
+### Project structure
+
+Every project in `projects/` keeps its models (the non-code part) in `models/` and its
+input data in `data/` — the layout of `projects/t_shirt`:
+
+```
+projects/<project>/
+├── data/                   event data: Orders, executions, layout, OCEL — input of the data integration
+├── models/
+│   ├── generation/         pipeline specification and the stored reviews of the model generation
+│   ├── state/              Static State Models (.xlsx) and Dynamic State Models (.pkl)
+│   ├── agents/             Agent Models (.yaml)
+│   ├── scenarios/          Scenarios (.yaml) referencing a State Model and an Agent Model
+│   └── scenario_analytics/ Use Case Templates of the scenario analytics
+├── results/                results of simulation runs
+└── settings.py             project paths
+```
+
+Project-specific code mirrors the part of `ofact` it adapts (e.g. `data_integration/`).
 
 ***
 
 ## Getting Started
 
-Detailed getting started guides are described for every component in their dedicated `README`
-file, located in the corresponding subfolders.
-
 ### System Prerequisites
 
-The following things are necessary to run this application:
+- Python 3.12
+- the package with its dependencies, from the repository root:
 
-- tested on Python 3.12
-- requirements.txt
+```bash
+uv pip install -e ".[dev]"            # minimum
+uv pip install -e ".[agents,ofact_ui,ofact_ui-analytics]"   # agent control and OFacT UI
+```
 
 ### Quick Start
 
-The first release of the open factory twin contains the data model (digital twin state model component) 
-and therefore next to the agent control, one of the two core elements of the digital twin.
-The state model can be filled with two sample use cases that can be found in the `projects` folder:
-The models are provided in the `{project_name}/model/twin/` folder, modeled in Excel files.
+Version 0.2 contains the State Model, the agent control (version 2) with its
+event-discrete simulation, the data integration and the scenario analytics functions.
+The example project `projects/t_shirt` is a small t-shirt factory (screen printing and
+direct-to-garment printing, labelling, AGV transport).
 
+There are two ways to start: from Python or with the OFacT UI. For a guided introduction
+with Jupyter notebooks see the [Tutorial](projects/tutorial.md).
+
+**1. Run a Scenario from Python** (repository root):
+
+```python
+from ofact.twin.agent_control_v2.config.scenario_config import ScenarioConfig
+from ofact.twin.agent_control_v2.simulate import ScenarioSimulation
+from ofact.twin.repository_services.persistence import deserialize_state_model
+
+config = ScenarioConfig.from_file(
+    "projects/t_shirt/models/scenarios/t_shirt_no_flexibility.yaml"
+)
+state_model = deserialize_state_model(
+    source_file_path=config.state_model_path(), deserialization_required=True
+)
+run = ScenarioSimulation(config, state_model).run()
+print(run.kpis())  # e.g. orders_finished, mean_lead_time_s
 ```
-Coming soon..
 
-#### Tutorial
+The Scenario releases up to 100 Orders and runs until all are finished.
 
-The tutorial shows a small example shop floor of a board game factory 
-that contains a subset of the elements existing in the state model.
-In this example, three parts are taken from a warehouse and assembled by a worker in a packing station.
+**2. Start the OFacT UI** — locally:
 
-In this tutorial four topics are introduced:
-1. Modelling
-2. Data Integration
-3. Analytics
-4. Simulation
+```bash
+OFACT_UI_PASSWORD=<password> python ofact_ui/app.py    # → http://localhost:8050
+```
 
-To start with the tutorial, click [here](projects/tutorial/A%20Warm%20Welcome%20to%20OFacT!.ipynb).
+or with Docker (OFacT UI and the XMPP server of the agents; `OFACT_UI_PASSWORD` in `.env`):
 
-Some parts of the tutorial already contains the bicycle world, a more complex scenario ...
+```bash
+docker compose up --build    # → http://localhost:8050
+```
 
-#### Bicycle World
-
-A more advanced scenario in the context of Industrie 4.0 is offered with the bicycle world. 
-Here, a modular and flexible assembly produces customized bicycles. 
-The assembly stations can execute one or more processes (standardized),  
-and the main product has a flexible assembly step sequences (routing flexibility), 
-restricted only by the assembly priority chart of each product.
-This projects contains two variants, one with and one without material supply.
+The container contains the projects `tutorial`, `t_shirt` and `bicycle_world`; they are mounted
+from the host, so models and results written in the container stay on the host.
+The user is `ofact` unless `OFACT_UI_USER` is set. See [OFacT UI](ofact_ui/ofact_ui.md).
 
 ---
 
 ## Release Notes
 
-As stated before, the first release, contains only the data model (state model).
-However, soon further parts of the project will become open source.
-The aim is to offer an example case (bicycle world) that can be simulated (agent control) 
-and analyzed (scenario analytics).
+**0.2** adds the agent control version 2 with its event-discrete simulation (release
+rules, resource pools, resource failures, working times), scenarios as YAML files
+referencing their base models, the data integration pipeline with model generation and
+the scenario analytics functions. The architecture is documented in arc42 with its
+decisions — see *Architecture*. All changes: `CHANGELOG.md`.
 
 ---
 
@@ -328,9 +365,10 @@ the [Center of Excellence Logistics and It](https://ce-logit.com/).
   </div>
 </div>
 
+
+Alumni:
 - Roman Sliwinski ([HSBI](https://www.hsbi.de/en))
 - Jannik Hartog ([Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
-
 - Niklas Müller ([Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
 
 ---

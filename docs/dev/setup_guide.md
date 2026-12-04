@@ -65,11 +65,15 @@ it is configured in the right way and to copy shared secret Key
 Then we need to update the information in the `settings.py` (this should be already done in the template projects):
 ```python
 # constants and settings
-XMPP_SERVER_IP_ADDRESS = "YOUR_SERVER_IP" # The URL of where the Openfire-XMPP Server is running - usually Localhost if it runs on th
-XMPP_SERVER_SHARED_SECRET = "YOUR_SECRET_KEY" # The shared Secret Key of the Openfire-REST API
-XMPP_ALL_AGENTS_PASSWORD = "mvp_password" # in the MVP all agents share the same password
-XMPP_SERVER_REST_API_USERS_ENDPOINT = "/plugins/restapi/v1/users" # see https://github.com/seamus-45/openfire-restapi/blob/master/doc
-XMPP_SERVER_REST_API_PORT = ":9090" # Port is 9090 by default and 9091 for SSL
+XMPP_SERVER_IP_ADDRESS = "YOUR_SERVER_IP"  # The URL of where the Openfire-XMPP Server is running - usually Localhost if it runs on th
+XMPP_SERVER_SHARED_SECRET = (
+    "YOUR_SECRET_KEY"  # The shared Secret Key of the Openfire-REST API
+)
+XMPP_ALL_AGENTS_PASSWORD = (
+    "mvp_password"  # in the MVP all agents share the same password
+)
+XMPP_SERVER_REST_API_USERS_ENDPOINT = "/plugins/restapi/v1/users"  # see https://github.com/seamus-45/openfire-restapi/blob/master/doc
+XMPP_SERVER_REST_API_PORT = ":9090"  # Port is 9090 by default and 9091 for SSL
 ```
 
 >💡 Instead of using the REST-API you can also add and manage users in the Openfire-Admin-Panel:

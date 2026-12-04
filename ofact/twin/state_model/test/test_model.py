@@ -1,324 +1,221 @@
-from functools import reduce
-from operator import concat
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2022-2026
+# This file was developed with AI assistance.
+"""This file tests the StateModel: saving and loading, queries and changes.
+
+Static State Model (xlsx) and Dynamic State Model (pkl): after a round trip the
+model holds the same number of objects of every kind; the pkl round trip keeps
+every object as it was. Queries and changes run on the t_shirt model. The rewrite replaces a script that ran at import and
+needed ``projects/tutorial/models/twin/mini.xlsx`` (no longer in the repository).
+
+Usage example:
+    pytest -q ofact/twin/state_model/test/test_model.py
+"""
+
 from pathlib import Path
 
-import numpy as np
+import pytest
 
-import ofact.twin.state_model.model as m
-from ofact.planning_services.model_generation.persistence import deserialize_state_model
-from ofact.settings import ROOT_PATH
-from ofact.twin.repository_services.serialization.dynamic_state_model import DynamicStateModelSerialization
-from ofact.twin.repository_services.serialization.static_state_model import StaticModelStateModelSerialization
-from ofact.twin.repository_services.deserialization.dynamic_state_model import DynamicStateModelDeserialization
+from ofact.twin.repository_services.persistence import (
+    deserialize_state_model,
+    serialize_state_model,
+)
 from ofact.twin.state_model.basic_elements import DigitalTwinObject
-from ofact.twin.state_model.seralized_model import SerializedStateModel
+from ofact.twin.state_model.entities import Part
+
+_T_SHIRT_XLSX = (
+    Path(__file__).resolve().parents[4]
+    / "projects"
+    / "t_shirt"
+    / "models"
+    / "state"
+    / "t_shirt_factory.xlsx"
+)
+
+# attributes of the StateModel that are indices, not model content
+_INDICES = {
+    "dt_objects_directory",
+    "_objects_by_external_identification",
+    "state_model_class_mapper",
+    "processes_by_main_parts",
+    "processes_by_main_resource",
+}
 
 
-def _get_state_models(type_="STATIC"):
-    """
-    type_: "STATIC" | "DYNAMIC"
-    """
-    if type_ == "STATIC":
-        return _get_static_state_models()
-    elif type_ == "DYNAMIC":
-        return _get_dynamic_state_models()
-
-    raise Exception("Type_ must be either 'STATIC' or 'DYNAMIC'")
-
-
-def _get_static_state_models():
-    # import two models
-    state_model_file_path = Path(ROOT_PATH.split("ofact")[0],
-                                 "projects/tutorial/models/twin/mini.xlsx")
-    state_model_generation_settings = {
-        "customer_generation_from_excel": True,
-        "order_generation_from_excel": True
+def _object_lists(state_model) -> dict[str, list]:
+    return {
+        name: value
+        for name, value in vars(state_model).items()
+        if name not in _INDICES and isinstance(value, list)
     }
-    state_model1 = deserialize_state_model(source_file_path=state_model_file_path, persistence_format="xlsx",
-                                           state_model_generation_settings=state_model_generation_settings)
 
-    exporter = StaticModelStateModelSerialization(state_model1)
-    exporter.export("test.xlsx")
-    m.DigitalTwinObject.next_id = 0
 
-    state_model2 = deserialize_state_model(source_file_path="./test.xlsx", persistence_format="xlsx",
-                                           state_model_generation_settings=state_model_generation_settings)
+@pytest.fixture(scope="module")
+def state_model():
+    return deserialize_state_model(
+        source_file_path=_T_SHIRT_XLSX, deserialization_required=True
+    )
 
-    state_model1.set_implicit_objects_explicit()
-    state_model2.set_implicit_objects_explicit()
 
-    return state_model1, state_model2
+def _round_trip(state_model, target: Path, dynamics: bool):
+    serialize_state_model(
+        state_model=state_model, target_file_path=target, dynamics=dynamics
+    )
+    if dynamics:
+        return deserialize_state_model(
+            source_file_path=target, persistence_format="pkl", dynamics=True
+        )
+    return deserialize_state_model(
+        source_file_path=target, deserialization_required=True
+    )
 
 
-def _get_dynamic_state_models():
-    # import two models
-    state_model1 = deserialize_state_model(source_file_path="test_dynamic.pkl")  # ToDo: should be replaced ...
+def test_the_static_round_trip_keeps_the_number_of_objects(state_model, tmp_path):
+    reloaded = _round_trip(state_model, tmp_path / "model.xlsx", dynamics=False)
 
-    exporter = DynamicStateModelSerialization(state_model1)
-    exporter.export("test_dynamic1.pkl")
+    before = {
+        name: len(objects) for name, objects in _object_lists(state_model).items()
+    }
+    after = {name: len(objects) for name, objects in _object_lists(reloaded).items()}
 
-    state_model_dict = SerializedStateModel.load_from_pickle("test_dynamic1.pkl")
-    importer = DynamicStateModelDeserialization()
-    state_model2 = importer.get_state_model(state_model_dict)
+    assert after == before
 
-    state_model1.set_implicit_objects_explicit()
-    state_model2.set_implicit_objects_explicit()
 
-    return state_model1, state_model2
+def test_the_dynamic_round_trip_keeps_every_object(state_model, tmp_path):
+    reloaded = _round_trip(state_model, tmp_path / "model.pkl", dynamics=True)
+    reloaded_lists = _object_lists(reloaded)
 
+    for name, objects in _object_lists(state_model).items():
+        by_id = {
+            obj.identification: obj
+            for obj in reloaded_lists[name]
+            if isinstance(obj, DigitalTwinObject)
+        }
+        for obj in objects:
+            if isinstance(obj, DigitalTwinObject):
+                assert by_id[obj.identification].representation() == (
+                    obj.representation()
+                ), f"{name}: {obj.identification}"
 
-irrelevant_attributes = ["dt_objects_directory", "_objects_by_external_identification", "state_model_class_mapper",
-                         "processes_by_main_parts", "processes_by_main_resource"]
 
+@pytest.fixture
+def changeable_state_model():
+    return deserialize_state_model(
+        source_file_path=_T_SHIRT_XLSX, deserialization_required=True
+    )
 
-def t_static_model_equality():
-    state_model1, state_model2 = _get_state_models("STATIC")
 
-    # compare the equality of two state models
-    state_model1_dict = state_model1.__dict__
-    state_model2_dict = state_model2.__dict__
+# queries
 
-    for attribute in state_model1_dict:
-        if attribute in irrelevant_attributes:
-            continue
 
-        if state_model1_dict[attribute] is None:
-            assert state_model1_dict[attribute] == state_model2_dict[attribute]
+def test_an_object_is_found_by_its_identification(state_model):
+    work_station = state_model.get_work_stations()[0]
+    process = state_model.get_all_processes()[0]
 
-        elif isinstance(state_model1_dict[attribute], list):
-            if len(state_model1_dict[attribute]) != len(state_model2_dict[attribute]):
-                raise Exception("Length of lists are not equal")
+    assert state_model.get_object_by_id(work_station.identification) is work_station
+    assert state_model.get_object_by_id(process.identification) is process
 
-            state_model1_dict_attr_values_sorted = {value.get_static_model_id(): value
-                                                    for value in state_model1_dict[attribute]}
 
-            state_model2_dict_attr_values_sorted = {value.get_static_model_id(): value
-                                                    for value in state_model2_dict[attribute]}
+def test_an_unknown_identification_finds_no_object(state_model):
+    assert state_model.get_object_by_id(10**9) is None
+    assert state_model.get_object_by_id("no id") is None
 
-            for i in state_model1_dict_attr_values_sorted:
 
-                try:
-                    if isinstance(state_model1_dict_attr_values_sorted[i], DigitalTwinObject):
-                        assert (state_model1_dict_attr_values_sorted[i].representation() ==
-                                state_model2_dict_attr_values_sorted[i].representation())
+def test_an_object_is_found_by_its_external_identification(state_model):
+    work_station = state_model.get_work_stations()[0]
+    external_id = work_station.external_identifications["static_model"][0]
 
-                    else:
-                        assert (repr(state_model1_dict_attr_values_sorted[i]) ==
-                                repr(state_model2_dict_attr_values_sorted[i]))
+    assert state_model.get_object_by_external_identification(
+        external_id=external_id, class_name="WorkStation"
+    ) == [work_station]
+    assert (
+        state_model.get_object_by_external_identification(external_id=external_id) == []
+    )
 
-                except:
-                    print("List:", attribute)
 
+def test_objects_are_found_by_their_class_name(state_model):
+    assert state_model.get_objects_by_class_name("WorkStation") == (
+        state_model.get_work_stations()
+    )
 
-        elif isinstance(state_model1_dict[attribute], dict):
 
-            if len(state_model1_dict[attribute]) != len(state_model2_dict[attribute]):
-                raise Exception("Length of dicts are not equal")
+def test_all_resources_are_the_stationary_and_the_non_stationary_ones(state_model):
+    all_resources = state_model.get_all_resources()
 
-            elif len(state_model1_dict[attribute]) == 0:
-                continue
+    assert len(all_resources) == len(state_model.get_stationary_resources()) + len(
+        state_model.get_non_stationary_resources()
+    )
 
-            # check/compare only the values of the dict - assuming the keys are helpers
-            state_model1_dict_attr_values = reduce(concat, state_model1_dict[attribute].values())
-            state_model2_dict_attr_values = reduce(concat, state_model2_dict[attribute].values())
 
-            state_model1_dict_attr_values_sorted = {value.get_static_model_id(): value
-                                                    for value in state_model1_dict_attr_values}
-            state_model2_dict_attr_values_sorted = {value.get_static_model_id(): value
-                                                    for value in state_model2_dict_attr_values}
+def test_all_processes_are_the_processes_and_the_value_added_processes(state_model):
+    assert len(state_model.get_all_processes()) == len(
+        state_model.get_processes()
+    ) + len(state_model.get_value_added_processes())
 
-            broken = False
 
-            for i in state_model1_dict_attr_values_sorted:
-                try:
-                    if isinstance(state_model1_dict_attr_values_sorted[i], DigitalTwinObject):
+def test_resources_are_found_by_their_entity_type(state_model):
+    work_station = state_model.get_work_stations()[0]
+    entity_type = work_station.entity_type
 
-                        assert (state_model1_dict_attr_values_sorted[i].representation() ==
-                                state_model2_dict_attr_values_sorted[i].representation())
-
-                    else:
-                        assert (repr(state_model1_dict_attr_values_sorted[i]) ==
-                                repr(state_model2_dict_attr_values_sorted[i]))
-
-                except:
-                    for attribute_ in state_model1_dict_attr_values_sorted[i].__dict__:
-                        try:
-                            if isinstance(state_model1_dict_attr_values_sorted[i].__dict__[attribute_],
-                                          DigitalTwinObject):
-                                assert (state_model1_dict_attr_values_sorted[i].__dict__[attribute_].representation()
-                                        ==
-                                        state_model2_dict_attr_values_sorted[i].__dict__[attribute_].representation())
-                            else:
-                                assert (repr(state_model1_dict_attr_values_sorted[i].__dict__[attribute_]) ==
-                                        repr(state_model2_dict_attr_values_sorted[i].__dict__[attribute_]))
-                        except:
-                            print("Attribute:", attribute, attribute_)
-                            broken = True
-                            break
-                if broken:
-                    break
-
-        elif isinstance(state_model1_dict[attribute], np.ndarray):
-
-            for array_name in state_model1_dict[attribute].dtype.names:
-                list1 = state_model1_dict[attribute][array_name].tolist()
-                list2 = state_model2_dict[attribute][array_name].tolist()
-
-                if len(list1) != len(list2):
-                    raise Exception("Length of lists are not equal")
-
-                elif len(list1) == 0:
-                    continue
-
-                for i in range(len(list1)):
-
-                    try:
-                        if isinstance(list1[i], DigitalTwinObject):
-                            assert list1[i].representation() == list2[i].representation()
-
-                        else:
-                            assert repr(list1[i]) == repr(list2[i])
-
-                    except:
-                        print(attribute, array_name)
-
-                        if isinstance(list1[i], DigitalTwinObject):
-                            print(list1[i].representation())
-                            print(list2[i].representation())
-
-                        else:
-                            print(repr(list1[i]))
-                            print(repr(list2[i]))
-                        raise Exception("Value not equal", attribute, array_name)
-
-        elif isinstance(state_model1_dict[attribute], int):
-            assert repr(state_model1_dict[attribute]) == repr(state_model2_dict[attribute])
-
-        elif isinstance(state_model1_dict[attribute], m.Plant):
-            try:
-                assert state_model1_dict[attribute].represtation() == state_model2_dict[attribute].representation()
-            except:
-                print("Plant:", attribute)
-
-        else:
-            raise Exception(f"Type '{type(state_model1_dict[attribute])}' not supported for attribute '{attribute}'")
-
-
-def t_dynamic_model_equality():
-    state_model1, state_model2 = _get_state_models("DYNAMIC")
-
-    # compare the equality of two state models
-    state_model1_dict = state_model1.__dict__
-    state_model2_dict = state_model2.__dict__
-
-    for attribute in state_model1_dict:
-        if attribute in irrelevant_attributes:
-            continue
-
-        if state_model1_dict[attribute] is None:
-            assert state_model1_dict[attribute] == state_model2_dict[attribute]
-        elif isinstance(state_model1_dict[attribute], list):
-            if len(state_model1_dict[attribute]) != len(state_model2_dict[attribute]):
-                raise Exception("Length of lists are not equal")
-
-            state_model1_dict_attr_values_sorted = {value.identification: value
-                                                    for value in state_model1_dict[attribute]}
-            state_model2_dict_attr_values_sorted = {value.identification: value
-                                                    for value in state_model2_dict[attribute]}
-            for i in state_model1_dict_attr_values_sorted:
-                try:
-                    if isinstance(state_model1_dict_attr_values_sorted[i], DigitalTwinObject):
-                        assert (state_model1_dict_attr_values_sorted[i].representation() ==
-                                state_model2_dict_attr_values_sorted[i].representation())
-                    else:
-                        assert (repr(state_model1_dict_attr_values_sorted[i]) ==
-                                repr(state_model2_dict_attr_values_sorted[i]))
-                except:
-                    print("List:", attribute)
-
-        elif isinstance(state_model1_dict[attribute], dict):
-            if len(state_model1_dict[attribute]) != len(state_model2_dict[attribute]):
-                raise Exception("Length of dicts are not equal")
-            elif len(state_model1_dict[attribute]) == 0:
-                continue
-
-            # check/compare only the values of the dict - assuming the keys are helpers
-            state_model1_dict_attr_values = reduce(concat, state_model1_dict[attribute].values())
-            state_model2_dict_attr_values = reduce(concat, state_model2_dict[attribute].values())
-
-            state_model1_dict_attr_values_sorted = {value.identification: value
-                                                    for value in state_model1_dict_attr_values}
-            state_model2_dict_attr_values_sorted = {value.identification: value
-                                                    for value in state_model2_dict_attr_values}
-            broken = False
-            for i in state_model1_dict_attr_values_sorted:
-                try:
-                    if isinstance(
-                            state_model1_dict_attr_values_sorted[i], DigitalTwinObject):
-                        assert (state_model1_dict_attr_values_sorted[i].representation() ==
-                                state_model2_dict_attr_values_sorted[i].representation())
-                    else:
-                        assert (repr(state_model1_dict_attr_values_sorted[i]) ==
-                                repr(state_model2_dict_attr_values_sorted[i]))
-                except:
-                    for attribute_ in state_model1_dict_attr_values_sorted[i].__dict__:
-                        try:
-                            if isinstance(
-                                    state_model1_dict_attr_values_sorted[i].__dict__[attribute_], DigitalTwinObject):
-                                assert (state_model1_dict_attr_values_sorted[i].__dict__[attribute_].representation()
-                                        ==
-                                        state_model2_dict_attr_values_sorted[i].__dict__[attribute_].representation())
-                            else:
-                                assert (repr(state_model1_dict_attr_values_sorted[i].__dict__[attribute_]) ==
-                                        repr(state_model2_dict_attr_values_sorted[i].__dict__[attribute_]))
-                        except:
-                            print("Attribute:", attribute, attribute_)
-                            broken = True
-                            break
-                if broken:
-                    break
-
-        elif isinstance(state_model1_dict[attribute], np.ndarray):
-
-            for array_name in state_model1_dict[attribute].dtype.names:
-                list1 = state_model1_dict[attribute][array_name].tolist()
-                list2 = state_model2_dict[attribute][array_name].tolist()
-
-                if len(list1) != len(list2):
-                    raise Exception("Length of lists are not equal")
-                elif len(list1) == 0:
-                    continue
-
-                for i in range(len(list1)):
-                    try:
-                        if isinstance([i], DigitalTwinObject):
-                            assert list1[i].representation() == list2[i].representation()
-                        else:
-                            assert repr(list1[i]) == repr(list2[i])
-                    except:
-                        print(attribute, array_name)
-                        if isinstance(list1[i], DigitalTwinObject):
-                            print(list1[i].representation())
-                            print(list2[i].representation())
-                        else:
-                            print(repr(list1[i]))
-                            print(repr(list2[i]))
-                        # raise Exception("Value not equal", attribute, array_name)
-
-        elif isinstance(state_model1_dict[attribute], int):
-            assert repr(state_model1_dict[attribute]) == repr(state_model2_dict[attribute])
-        elif isinstance(state_model1_dict[attribute], m.Plant):
-            try:
-                assert state_model1_dict[attribute].representation() == state_model2_dict[attribute].representation()
-            except:
-                print("Plant:", attribute)
-                # print(state_model1_dict[attribute].representation())
-                # print(state_model2_dict[attribute].representation())
-        else:
-            raise Exception(f"Type '{type(state_model1_dict[attribute])}' not supported for attribute '{attribute}'")
-
-
-t_static_model_equality()
-# t_dynamic_model_equality()
-#  buffer stations - super entity type not set in the initial excel files (storage places only mapped to entity types)
-# number of entities stored also diverging/ maybe not counted
+    resources = state_model.get_all_resources_by_entity_types([entity_type])
+
+    assert work_station in resources[entity_type]
+
+
+def test_no_order_of_a_static_model_is_finished(state_model):
+    orders = state_model.get_orders()
+
+    assert orders
+    assert state_model.get_orders_not_finished() == list(orders)
+    assert state_model.get_number_of_orders_finished() == 0
+
+
+def test_the_first_unassigned_identification_is_above_every_object(state_model):
+    first_unassigned = state_model.get_first_unassigned_identification()
+
+    assert all(
+        resource.identification < first_unassigned
+        for resource in state_model.get_all_resources()
+    )
+
+
+# changes
+
+
+def test_a_part_is_added_once_and_deleted(changeable_state_model):
+    part_type = changeable_state_model.get_part_types()[0]
+    part = Part("added part", part_type)
+    before = len(changeable_state_model.get_parts())
+
+    changeable_state_model.add_part(part)
+    changeable_state_model.add_part(part)
+    assert len(changeable_state_model.get_parts()) == before + 1
+
+    changeable_state_model.delete_part(part)
+    assert len(changeable_state_model.get_parts()) == before
+
+
+def test_an_order_is_deleted_and_added_again(changeable_state_model):
+    order = changeable_state_model.get_orders()[0]
+    before = len(changeable_state_model.get_orders())
+
+    changeable_state_model.delete_order(order)
+    assert order not in list(changeable_state_model.get_orders())
+
+    changeable_state_model.add_order(order)
+    assert len(changeable_state_model.get_orders()) == before
+    assert changeable_state_model.get_orders()[-1] is order
+
+
+def test_a_duplicate_has_the_same_identifications_but_own_objects(state_model):
+    duplicate = state_model.duplicate()
+
+    def identifications(model):
+        return sorted(resource.identification for resource in model.get_all_resources())
+
+    assert identifications(duplicate) == identifications(state_model)
+    assert not any(
+        original is copied
+        for original in state_model.get_all_resources()
+        for copied in duplicate.get_all_resources()
+    )

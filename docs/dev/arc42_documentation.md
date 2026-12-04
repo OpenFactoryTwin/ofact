@@ -1006,10 +1006,86 @@ Eventuell weitere Spalten mit Übersetzungen, falls notwendig.
 Siehe [Glossar](https://docs.arc42.org/section-12/) in der
 online-Dokumentation (auf Englisch!).
 
-+-----------------------+-----------------------------------------------+
-| Begriff               | Definition                                    |
-+=======================+===============================================+
-| *\<Begriff-1>*        | *\<Definition-1>*                             |
-+-----------------------+-----------------------------------------------+
-| *\<Begriff-2*         | *\<Definition-2>*                             |
-+-----------------------+-----------------------------------------------+
+The terms follow the structure of the State Model (`ofact/twin/state_model/`).
+
+## State Model Foundations
+
+| Term | Definition |
+|---|---|
+| State Model (`StateModel`) | Describes a virtual "state" of the environment. Contains immaterial objects (orders, processes) as well as material objects with a physical counterpart on the shop floor (machines, etc.). Provides central access to all Digital Twin objects and answers high-level requests (e.g., "How many orders are currently in progress?"). |
+| Static State Model | State Model that only describes the state (without history or future planning). |
+| Dynamic State Model | Extends the Static State Model with historical and future changes (dynamics). The same object additionally holds the change history; comparable to Git commits, but also supports planned future attribute changes. |
+| Digital Twin Object (`DigitalTwinObject`) | Base class of all Digital Twin objects. Serializable (`Serializable`). |
+| Dynamic Digital Twin Object (`DynamicDigitalTwinObject`) | `DigitalTwinObject` with tracking of attribute changes (dynamics). |
+| Plant (`Plant`) | Root object representing the modeled plant/factory as a whole. |
+| Entity Type (`EntityType`) | Predefined type of an entity (e.g., resource or part type); basis for typing and storages. |
+
+## Entities
+
+| Term | Definition |
+|---|---|
+| Entity (`Entity`) | Physical object on the shop floor. Has an `EntityType`, a quality value between 0 (bad) and 1 (good), and may be situated in another resource. Umbrella term for Resources and Parts. |
+| Resource (`Resource`) | Entity that transforms/changes other entities. Has a Physical Body (position, length, width) and an Availability Plan for chronological scheduling of process executions. Abstract base class. |
+| Stationary Resource (`StationaryResource`) | Resource with a fixed position on the shop floor (workbench, machine, obstacle). Has an Efficiency Distribution (influences process lead time) and Entry-/Exit-Edge as start/arrival points for transport resources. |
+| Non-Stationary Resource (`NonStationaryResource`) | Resource that can move by itself (active) or be moved by other resources (passive). Uses speed instead of efficiency; manages energy capacity, energy level, energy consumption, and orientation. |
+| Active Moving Resource (`ActiveMovingResource`) | Non-stationary resource that moves by itself (AGVs, workers, forklifts). |
+| Passive Moving Resource (`PassiveMovingResource`) | Non-stationary resource transported by others (tools, boxes, pallets); cannot move on its own. |
+| Storage (`Storage`) | Stationary resource that holds/stores other entities. Accepts only entities of a single entity type (or super entity type); usable as part storage, AGV loading station, worker break room, etc. |
+| Warehouse (`Warehouse`) | Manages multiple storages, enabling storage of entities of different entity types (supermarket, shelves, etc.). |
+| Workstation (`WorkStation`) | Stationary resource that can hold different entity types (buffer station) and is primarily used to process parts or resources. |
+| Conveyor Belt (`ConveyorBelt`) | Stationary resource transporting entities from start to end (one storage each). Has flow direction, sorted queue, capacity, allowed entity types, conveyor length, and pitch. |
+| Physical Body (`PhysicalBody`) | Physical body of a resource with position, length, and width. |
+| Part (`Part`) | Entity that is consumed. Divided into products (delivered to customers, linked to an order) and processed parts (e.g., subparts). Can be part of another part or contain parts (removable or not). |
+| Part Type (`PartType`) | `EntityType` for parts. |
+
+## Sales
+
+| Term | Definition |
+|---|---|
+| Customer (`Customer`) | Customer who orders an individually configured product. |
+| Order (`Order`) | Core object in the sales area; linked to a product configured by the customer. Contains the Feature Pool. |
+| Feature Pool | Set of features chosen by the customer; specifies the (highly individual) product configuration. |
+| Feature (`Feature`) | Single characteristic of the product configuration; can break down in a Bill of Material into several parts processed in processes. |
+| Feature Cluster (`FeatureCluster`) | Grouping of features. |
+| Bill of Material (BOM) | Parts list. Not explicitly modeled as a class/attribute in the State Model, but derivable from the execution of all value-added processes of an order (considering the transformation) or from the completed part (parts contain a kind of BOM). |
+
+## Processes & Process Models
+
+| Term | Definition |
+|---|---|
+| Process (`Process`) | Defines possibilities and restrictions of its execution so that the Digital Twin progress stays consistent with possible real behavior. Described by Process Models (resource, transition, transformation, quality, time). |
+| Value Added Process (`ValueAddedProcess`) | Process mapped to a feature, with predecessor and successor (value-added) processes. |
+| Work Order (`WorkOrder`) | Maps the feature pool of an order to value-added processes; defines the processes to be executed. |
+| Priority Chart | Prioritized sequence resulting from the predecessor/successor relationships of the value-added processes per order; describes the possible sequences of processes a product must pass to be finished. |
+| Process Model (`DTModel`) | Umbrella term for the models describing a process's behavior (resource, transition, transformation, quality, time, resource failure). Abstract base class `DTModel` (`dt_models.py`). |
+| Resource Model (`ResourceModel`) | Set of Resource Groups; describes which resource combinations are able to execute the process. |
+| Resource Group (`ResourceGroup`) | Combination of different resources (incl. tools) required together to execute a process; alternative groups can execute the same process. |
+| Resource Failure Model (`ResourceFailureModel`) | DT model describing resource failure behavior. Evaluated by the `ResourceFailureController`. |
+| Transition Model (`TransitionModel`) | Describes spatial position changes or resource assignments via possible origins and destinations (e.g., part from box to shelf). |
+| Transport Transition | Transition between two stationary resources (e.g., picking stations) as origin and destination. |
+| Resource Assignment Transition | Transition between a transport resource and a (stationary) storage; special cases: incoming goods (source, origin empty) and customer delivery (sink, destination empty). |
+| Transformation Model (`TransformationModel`) | Describes how entities are transformed within the process, as a directed acyclic graph (DAG) of Entity Transformation Nodes. Only the root nodes are stored in the model. |
+| Entity Transformation Node (`EntityTransformationNode`) | Node in the transformation DAG with parent/children relations; contains entity type, required amount, transformation type, and input-output behavior. |
+| Input-Output Behavior | `EXIST` (part exists before and after the process unchanged), `CREATED` (part is created in the process), `DESTROYED` (part is destroyed at the end of the process, e.g., scrap). |
+| Transformation Type | `MAIN_ENTITY` (required to start the process if not created; leaves process unchanged/extended), `BLANK` (processed, entity type changes, attributes remain), `SUB_PART` (built into main entity, removable later), `INGREDIENT` (merges into main entity, not removable), `DISASSEMBLE`, `SUPPORT` (linking resource/part, e.g., AGV+product), `UNSUPPORT` (undo of SUPPORT). |
+| Quality Model (`QualityModel`) | Describes quality behavior during a Process Execution (e.g., in 30% of cases low quality). |
+| Process Time Model (`ProcessTimeModel`) | Describes the process-dependent lead time, i.e., how long an execution takes (e.g., 60 seconds). |
+| Static Model Controller (`StaticModelController`) | Base class of the controllers that evaluate/apply a process model (resource, process time, transition, quality, transformation, resource failure controller). |
+
+## Process Execution & Time
+
+| Term | Definition |
+|---|---|
+| Process Execution (PE) (`ProcessExecution`) | Capsules all dynamics of the system. State is either `planned` (future of the production) or `executed` (past). Stored centrally in the State Model; describes a batch of DT object attribute changes. |
+| Availability Plan (`AvailabilityPlan`) | Plan for chronological scheduling of process executions on a resource. Special form `AvailabilityPlanConveyorBelt` for conveyor belts. |
+| Work Calendar (`WorkCalender`) | Calendar object for modeling working and availability times. |
+
+## Serialization & Dynamics
+
+| Term | Definition |
+|---|---|
+| Serializable (`Serializable`) | Mixin/base class for (de-)serialization of State Model objects. |
+| Serialized State Model (`SerializedStateModel`) | Serialized representation of the entire State Model (persistence/export). |
+| Dynamic Attributes (`DynamicAttributes`) | History of attribute changes stored decentrally on each DT object. |
+| Dynamic Attribute Change Tracking (`DynamicAttributeChangeTracking`) | Mechanism for tracking attribute changes on DT objects via `AttributeChangeTracker` (`SingleObjectAttributeChangeTracker`, `ListAttributeChangeTracker`). |
+| Sensor (`Sensor`) | Sensor model object in the State Model. |

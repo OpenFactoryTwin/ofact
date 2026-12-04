@@ -34,8 +34,7 @@ import dill as pickle
 import numpy as np
 import pandas as pd
 
-available_pd_file_readers = {"csv": pd.read_csv,
-                             "xlsx": pd.read_excel}
+available_pd_file_readers = {"csv": pd.read_csv, "xlsx": pd.read_excel}
 
 
 def get_file_type(file_path):
@@ -43,7 +42,9 @@ def get_file_type(file_path):
         suffixes_file_path = file_path.suffixes
 
         if len(suffixes_file_path) != 1:
-            raise NotImplementedError(f"For the suffixes '{suffixes_file_path}' too many suffixes are given ...")
+            raise NotImplementedError(
+                f"For the suffixes '{suffixes_file_path}' too many suffixes are given ..."
+            )
 
         suffix = suffixes_file_path[0][1:]
 
@@ -56,9 +57,11 @@ def get_file_type(file_path):
 def get_pd_file_reader(file_path) -> Union[pd.read_csv, pd.read_excel]:
     suffix = get_file_type(file_path)
     if suffix not in available_pd_file_readers:
-        raise NotImplementedError(f"For the suffix '{suffix}' no reader is implemented ... \n"
-                                  f"Please choose one of the following file types: "
-                                  f"{list(available_pd_file_readers.keys())}")
+        raise NotImplementedError(
+            f"For the suffix '{suffix}' no reader is implemented ... \n"
+            f"Please choose one of the following file types: "
+            f"{list(available_pd_file_readers.keys())}"
+        )
 
     file_reader = available_pd_file_readers[suffix]
     return file_reader
@@ -71,14 +74,14 @@ def load_from_pickle(pickle_path):
     print("Platform name:", system_name)
 
     if system_name == "Windows":
-        with open(pickle_path, 'rb') as inp:
+        with open(pickle_path, "rb") as inp:
             loaded_object = pickle.load(inp)
 
     elif system_name == "Linux":
         windows_backup = pathlib.WindowsPath
         try:
             pathlib.WindowsPath = pathlib.PosixPath
-            with open(pickle_path, 'rb') as inp:
+            with open(pickle_path, "rb") as inp:
                 loaded_object = pickle.load(inp)
         finally:
             pathlib.WindowsPath = windows_backup
@@ -98,31 +101,32 @@ def convert_lst_of_lst_to_lst(lst_of_lst):
         return lst_of_lst
 
 
-def convert_to_datetime(input_: Union[datetime, np.datetime64, int, float, str]) -> datetime:
-    """Conversion to np.datetime64"""
-
+def convert_to_datetime(input_: datetime | np.datetime64 | str) -> datetime:
+    """Convert a supported time representation into a native datetime.datetime."""
     if isinstance(input_, datetime):
         return input_
-    elif isinstance(input_, np.datetime64):
-        biased_time = (input_ - np.datetime64('1970-01-01T00:00:00')) \
-                if input_ != np.datetime64('0001-01-01T00:00:00') else np.timedelta64(0, "s")
-        datetime_object = datetime.utcfromtimestamp(biased_time / np.timedelta64(1, 's'))
 
-        return datetime_object
-    elif isinstance(input_, int) or isinstance(input_, float):
+    if isinstance(input_, np.datetime64):
+        # Cast to microsecond resolution first: datetime cannot hold nanoseconds,
+        # and ns-resolution values raise OverflowError in NumPy 2.x.
+        # .item() then returns a native datetime.datetime.
+        return input_.astype("datetime64[us]").item()
+
+    if isinstance(input_, str):
+        return datetime.strptime(input_, "%Y-%m-%d %H:%M:%S.%f")
+
+    if isinstance(input_, (int, float)):
         raise NotImplementedError("More information like unit needed!", input_)
-        # return np.datetime64(input_)
-    elif isinstance(input_, str):
-        # for more than one time format see:
-        # https://stackoverflow.com/questions/23581128/how-to-format-date-string-via-multiple-formats-in-python
-        return datetime.strptime(input_, '%Y-%m-%d %H:%M:%S.%f')
-    elif input_ is None:
-        ValueError("None cannot be converted!")
 
-    raise ValueError("Format is not compatible!")
+    if input_ is None:
+        raise ValueError("None cannot be converted!")
+
+    raise ValueError(f"Format is not compatible: {type(input_)!r}")
 
 
-def convert_to_np_datetime(input_: np.datetime64 | int | float | datetime) -> np.datetime64:
+def convert_to_np_datetime(
+    input_: np.datetime64 | int | float | datetime,
+) -> np.datetime64:
     """Conversion to np.datetime64"""
     if isinstance(input_, np.datetime64):
         return input_
@@ -135,13 +139,15 @@ def convert_to_np_datetime(input_: np.datetime64 | int | float | datetime) -> np
     raise ValueError("Format is not compatible!")
 
 
-def convert_to_np_timedelta(input_: Union[np.timedelta64, int, float, timedelta]) -> np.timedelta64:
+def convert_to_np_timedelta(
+    input_: np.timedelta64 | int | float | timedelta,
+) -> np.timedelta64:
     """Conversion to np.timedelta64"""
     if isinstance(input_, np.timedelta64):
         return input_
-    elif isinstance(input_, int) or isinstance(input_, timedelta):
-        return np.timedelta64(input_, "s")
-    elif isinstance(input_, float):
+    if isinstance(input_, timedelta):
+        return np.timedelta64(int(input_.total_seconds()), "s")
+    if isinstance(input_, (int, float)):
         return np.timedelta64(int(input_), "s")
 
     raise ValueError("Format is not compatible!")
@@ -173,14 +179,18 @@ def handle_numerical_value(str_element: Union[str, float, int]):
         float_element = 0
         return float_element
 
-    if isinstance(str_element, float) or isinstance(str_element, int):  # note int is also allowed ...
+    if isinstance(str_element, float) or isinstance(
+        str_element, int
+    ):  # note int is also allowed ...
         return str_element
 
     float_element = None
 
     if "/" in str_element:
         str_elements = str_element.split("/")
-        float_element = handle_numerical_value(str_elements[0]) / handle_numerical_value(str_elements[1])
+        float_element = handle_numerical_value(
+            str_elements[0]
+        ) / handle_numerical_value(str_elements[1])
 
     elif isinstance(str_element, str):
         str_element = str_element.replace(",", ".")
@@ -212,10 +222,10 @@ def get_clean_attribute_name(attribute_name: str) -> str:
     attribute_name: cleaned attribute name
     """
 
-    if attribute_name[0] != '_':
+    if attribute_name[0] != "_":
         return attribute_name
 
     while True:
         attribute_name = attribute_name[1:]
-        if attribute_name[0] != '_':
+        if attribute_name[0] != "_":
             return attribute_name

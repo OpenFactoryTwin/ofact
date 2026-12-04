@@ -1,0 +1,33 @@
+# This file was developed with AI assistance.
+general:
+  Pipeline Building Blocks Path: ${ROOT_DIR}/ofact/env/data_integration/pipeline_building_blocks.yaml
+  Objects Collection: ObjectsCollection
+  Model Creation: StateModelCreation
+  State Model Update: StateModelUpdate
+  Process Model Update: ProcessModelUpdate
+  State Model Refinement: StateModelRefinement
+  Control Model Creation: null
+  Control Model Update: null
+  Validation and Verification: null
+data_sources:
+- source: executions
+  name space: static_model
+  Adapter: Excel
+  path: data/executions.xlsx
+  sequence: null
+  standardized data path: null
+  skiprows: null
+  Raw Preprocesssing: Process Mining
+  Standardization: EventLogStandardization
+  Preprocessing: Preprocessing
+- source: orders
+  name space: static_model
+  Adapter: Excel
+  path: data/orders.xlsx
+  sequence: null
+  standardized data path: null
+  skiprows: null
+  Raw Preprocesssing: Process Mining
+  Standardization: EventLogStandardization
+  Preprocessing: Preprocessing
+columns: []

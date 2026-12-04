@@ -2,6 +2,7 @@
 
 @last update: 21.08.2023
 """
+
 # Imports Part 1: Standard Imports
 from __future__ import annotations
 
@@ -15,18 +16,205 @@ from typing import TYPE_CHECKING, Tuple, Union
 # Imports Part 2: PIP Imports
 # Imports Part 3: Project Imports
 from ofact.twin.agent_control.information_desk import InformationServiceAgent
-from ofact.twin.agent_control.order import OrderDigitalTwinAgent, OrderPoolDigitalTwinAgent
+from ofact.twin.agent_control.order import (
+    OrderDigitalTwinAgent,
+    OrderPoolDigitalTwinAgent,
+)
 from ofact.twin.agent_control.resource import ResourceDigitalTwinAgent
 from ofact.twin.agent_control.scheduling_coordinator import SchedulingCoordinatorAgent
 from ofact.twin.state_model.helpers.helpers import convert_lst_of_lst_to_lst
 
 if TYPE_CHECKING:
     from ofact.env.environment import Environment
-    from ofact.twin.agent_control.helpers.communication_objects import CommunicationObject
+    from ofact.twin.agent_control.helpers.communication_objects import (
+        CommunicationObject,
+    )
     from ofact.twin.agent_control.basic import DigitalTwinAgent
 
 asyncio.PYTHONASYNCIODEBUG = 1  # ToDo: meaning?
 logger = logging.getLogger("AgentModel")
+
+
+class RoundManagement:
+    def __init__(
+        self,
+        round_management_lst: list[str],
+        responder_requester_agent_names: list[str],
+        responder_provider_agent_names: list[str],
+        max_round_cycles,
+    ):
+        self._round_management_lst = round_management_lst  # list of all agents
+        self._responder_requester_agent_names = responder_requester_agent_names
+        self._responder_provider_agent_names = responder_provider_agent_names
+
+        self.max_round_cycles = max_round_cycles
+
+        self.current_round_id = 1
+        self.current_round_cycle = 0
+
+        self.agent_callbacks = {}  # for synchronous round_management
+
+        self.skip_complete_round = []
+
+        self.wait_to_next_round = None
+
+        self.agents_round_dict = {}
+
+        self.started = asyncio.Event()
+
+    def update_initial(
+        self,
+        round_management_list,
+        responder_requester_agent_names,
+        responder_provider_agent_names,
+    ):
+        self._responder_requester_agent_names = responder_requester_agent_names
+        self._responder_provider_agent_names = responder_provider_agent_names
+
+        self._round_management_lst = round_management_list
+
+        round_ = self.get_current_round()
+        self.agents_round_dict[round_] = self._round_management_lst.copy()
+        self.agent_callbacks[round_] = asyncio.Event()
+
+    def start_simulation(self):
+        self.started.set()
+        self.started = None
+
+    def get_current_round(self):
+        current_round = (self.current_round_id, self.current_round_cycle)
+        return current_round
+
+    async def ready_for_next_round(self, agent_name, until_end=False):
+        """Used to sync the negotiation rounds
+        - set the response: all_requests_submitted (the first agent is responsible to start the waiting)"""
+        # print(datetime.now(), agent_name)
+        if self.started is not None:
+            await self.started.wait()
+
+        round_ = self.get_current_round()
+        if until_end:
+            if agent_name in self._responder_requester_agent_names:
+                self.skip_complete_round.append(agent_name)
+
+        if round_ not in self.agents_round_dict:
+            self.agents_round_dict[round_] = self._round_management_lst.copy()
+            if len(self.agents_round_dict) > 6:
+                first_key = next(iter(self.agents_round_dict))
+                self.agents_round_dict.pop(
+                    first_key
+                )  # ensure that the dict does not explode
+            self.agent_callbacks[round_] = asyncio.Event()
+
+        if agent_name in self.agents_round_dict[round_]:
+            self.agents_round_dict[round_].remove(agent_name)
+
+        if not self.agents_round_dict[round_]:
+            # arise
+            if (
+                set(self._responder_requester_agent_names)
+                == set(self.skip_complete_round)
+                and round_[-1] < self.max_round_cycles - 1
+            ):
+                self._arise_round_id_to_round_end()
+            else:
+                self._arise_round_id()
+
+            if not self.agent_callbacks[round_].is_set():
+                self.agent_callbacks[round_].set()
+                if len(self.agent_callbacks) > 6:
+                    first_key = next(iter(self.agent_callbacks))
+                    self.agent_callbacks.pop(
+                        first_key
+                    )  # ensure that the dict does not explode
+
+        await self.agent_callbacks[round_].wait()
+
+        end = True if round_[1] == self.max_round_cycles - 1 else False
+
+        return round_, end
+
+    def _arise_round_id(self):
+        """Arise the round id that is responsible for the synchronous progress"""
+
+        if self.current_round_cycle + 1 == self.max_round_cycles:
+            self.current_round_cycle = 0
+            self.current_round_id += 1
+            self.skip_complete_round = []
+
+        else:
+            self.current_round_cycle += 1
+        print("Arise round", self.get_current_round())
+        # print("Current round:", self.get_current_round())
+
+    def _arise_round_id_to_round_end(self):
+        print("Arise round to end")
+        if self.current_round_cycle == 2:
+            self.skip_complete_round = []
+            return
+
+        self.current_round_cycle = self.max_round_cycles - 1
+        self.skip_complete_round = []
+
+
+class Coordination:
+    def __init__(self, agents_amount):
+        self.participate_in_end_negotiation = {}
+        self.participate_not_in_end_negotiation = {}
+        self.agents_amount = agents_amount
+
+    def update_agents_amount(self, agents_amount):
+        self.agents_amount = agents_amount
+
+    def in_end_negotiation(self, round_, agent_name):
+        """Inform about the participation in the end round"""
+        self.participate_in_end_negotiation.setdefault(round_, set()).update(
+            {agent_name}
+        )
+
+        if len(self.participate_in_end_negotiation) > 1:
+            participants = self.participate_in_end_negotiation[round_]
+            self.participate_in_end_negotiation.clear()
+            self.participate_in_end_negotiation[round_] = participants
+        # print(get_debug_str("AgentModel", "") + f" Round: {round_}, {self.participate_in_end_negotiation[round_]}")
+
+    def not_in_end_negotiation(self, round_, agent_name):
+        """Inform about the participation in the end round"""
+        self.participate_not_in_end_negotiation.setdefault(round_, set()).update(
+            {agent_name}
+        )
+
+        if len(self.participate_not_in_end_negotiation) <= 1:
+            return
+
+        participants = self.participate_not_in_end_negotiation[round_]
+        self.participate_not_in_end_negotiation.clear()
+        self.participate_not_in_end_negotiation[round_] = participants
+
+    def coordination_requests_complete(self, agent_names: list):
+        """Request if all coordination snippets are provided to the coordinator"""
+
+        round_ = list(self.participate_in_end_negotiation.keys())[0]
+
+        if round_ in self.participate_not_in_end_negotiation:
+            participate_not_in_end_negotiation = (
+                self.participate_not_in_end_negotiation[round_]
+            )
+        else:
+            participate_not_in_end_negotiation = set()
+
+        if (
+            len(agent_names) == len(self.participate_in_end_negotiation[round_])
+            and len(
+                self.participate_in_end_negotiation[round_]
+                | participate_not_in_end_negotiation
+            )
+            == self.agents_amount
+        ):
+            return True
+
+        else:
+            return False
 
 
 class Agents:
@@ -51,11 +239,21 @@ class Agents:
         :attribute ORDER: a determined amount of orders should be started (normally ended would be better to understand)
         :attribute TIME_LIMIT: a timestamp, when the simulation should end
         """
+
         ORDER = "ORDER"
         TIME_LIMIT = "TIME_LIMIT"
 
-    def __init__(self, agents: dict = {}, source_agent: dict = {}, sink_agent: dict = {}, progress_tracker=None,
-                 simulation_end: tuple[Agents.SimulationEndTypes, str | int] = (SimulationEndTypes.ORDER, 10)):
+    def __init__(
+        self,
+        agents: dict = {},
+        source_agent: dict = {},
+        sink_agent: dict = {},
+        progress_tracker=None,
+        simulation_end: tuple[Agents.SimulationEndTypes, str | int] = (
+            SimulationEndTypes.ORDER,
+            10,
+        ),
+    ):
         """
         The agent model contains the agents and the stored_communication_objects.
         :param agents: a dict that map to each agent type the existing agents (respectively their parameters)
@@ -70,31 +268,26 @@ class Agents:
         # ensure the right sequence of agent instantiation
         self._agents: dict[DigitalTwinAgent.__class__, list[DigitalTwinAgent]] = agents
         self._agents_lst = [agent for agent_lst in self._agents for agent in agent_lst]
-        self._source_agent: dict[DigitalTwinAgent.__class__, list[DigitalTwinAgent]] = source_agent
-        self._sink_agent: dict[DigitalTwinAgent.__class__, list[DigitalTwinAgent]] = sink_agent
-        self.agents_amount = None
-        self.responder_requester_agent_names, self.responder_provider_agent_names = self.get_updated_responder_agents()
 
-        self._agent_name_agent_mapping: dict[str: DigitalTwinAgent] = {}
+        self._source_agent: dict[DigitalTwinAgent.__class__, list[DigitalTwinAgent]] = (
+            source_agent
+        )
+        self._sink_agent: dict[DigitalTwinAgent.__class__, list[DigitalTwinAgent]] = (
+            sink_agent
+        )
+
+        self.responder_requester_agent_names, self.responder_provider_agent_names = (
+            self.get_updated_responder_agents()
+        )
+
+        self._agent_name_agent_mapping: dict[str:DigitalTwinAgent] = {}
 
         self._stored_communication_objects: dict[int, CommunicationObject] = {}
-
-        self.current_round_id = 1
-        self._current_round_cycle = 0
-
-        round_ = self.get_current_round()
-        self.current_round_id_arisen = {}
-
-        self.agent_callbacks = {}  # for synchronous round_management
 
         self.skip_complete_round = []
 
         self.participate_in_end_negotiation = {}
         self.participate_not_in_end_negotiation = {}
-
-        self.scheduling_finished_wait = {}
-        self.request_for_coordination = None
-        self.scheduling_finished_subscribed = None
 
         self.possible_proposal_provider = {}
         self.wait_for_agent_planning_proposal_ended = {}
@@ -114,43 +307,78 @@ class Agents:
 
         self.progress_tracker = progress_tracker
 
-        self.simulation_end: Tuple[Agents.SimulationEndTypes, Union[str, object]] = simulation_end
+        self.simulation_end: Tuple[Agents.SimulationEndTypes, Union[str, object]] = (
+            simulation_end
+        )
 
         # central because of the  transport scheduler
         self.process_executions_projections = {}
 
         self.order_agent_as_access_point = None
+        self.round_management = RoundManagement(
+            None,
+            self.responder_requester_agent_names.copy(),
+            self.responder_provider_agent_names.copy(),
+            type(self).max_round_cycles,
+        )
+
+        self.coordination = Coordination(None)
+
+    async def ready_for_next_round(self, agent_name, until_end=False):
+        return await self.round_management.ready_for_next_round(agent_name, until_end)
+
+    async def ready_for_next_round_with_proposal(
+        self, agent_name, possible_proposal_providers, until_end=False
+    ):
+        round_ = self.round_management.get_current_round()
+        self.set_await_proposal(possible_proposal_providers, round_)
+        return await self.round_management.ready_for_next_round(agent_name, until_end)
+
+    def get_current_round(self):
+        return self.round_management.get_current_round()
 
     @property
     def current_round_cycle(self):
-        return self._current_round_cycle
+        return self.round_management.current_round_cycle
 
     @current_round_cycle.setter
     def current_round_cycle(self, current_round_cycle):
-        self._current_round_cycle = current_round_cycle
-
-    def get_current_round(self):
-        current_round = (self.current_round_id, self.current_round_cycle)
-        return current_round
+        self.round_management.current_round_cycle = current_round_cycle
 
     def get_current_time(self):
         if self.order_agent_as_access_point is None:
-            self.order_agent_as_access_point: OrderDigitalTwinAgent = self.get_agent_of_agent_type("Order")
+            self.order_agent_as_access_point: OrderDigitalTwinAgent = (
+                self.get_agent_of_agent_type("Order")
+            )
         try:
-            current_time = self.order_agent_as_access_point.change_handler.get_current_time()
+            current_time = (
+                self.order_agent_as_access_point.change_handler.get_current_time()
+            )
         except:
-            self.order_agent_as_access_point: OrderDigitalTwinAgent = self.get_agent_of_agent_type("Order")
-            current_time = self.order_agent_as_access_point.change_handler.get_current_time()
+            self.order_agent_as_access_point: OrderDigitalTwinAgent = (
+                self.get_agent_of_agent_type("Order")
+            )
+            current_time = (
+                self.order_agent_as_access_point.change_handler.get_current_time()
+            )
         return current_time
 
     def get_current_time64(self):
         if self.order_agent_as_access_point is None:
-            self.order_agent_as_access_point: OrderDigitalTwinAgent = self.get_agent_of_agent_type("Order")
+            self.order_agent_as_access_point: OrderDigitalTwinAgent = (
+                self.get_agent_of_agent_type("Order")
+            )
         try:
-            current_time64 = self.order_agent_as_access_point.change_handler.get_current_time64()
+            current_time64 = (
+                self.order_agent_as_access_point.change_handler.get_current_time64()
+            )
         except:
-            self.order_agent_as_access_point: OrderDigitalTwinAgent = self.get_agent_of_agent_type("Order")
-            current_time64 = self.order_agent_as_access_point.change_handler.get_current_time64()
+            self.order_agent_as_access_point: OrderDigitalTwinAgent = (
+                self.get_agent_of_agent_type("Order")
+            )
+            current_time64 = (
+                self.order_agent_as_access_point.change_handler.get_current_time64()
+            )
         return current_time64
 
     def add_xmpp_user_manager(self, xmpp_user_manager):
@@ -158,17 +386,37 @@ class Agents:
         self.xmpp_user_manager = xmpp_user_manager
 
     def update_initial(self, environment: Environment):
-        self.responder_requester_agent_names, self.responder_provider_agent_names = self.get_updated_responder_agents()
-        self._agent_name_agent_mapping = {agent.name: agent for agent_type, agent_lst in self._agents.items()
-                                          for agent in agent_lst}
+        self.responder_requester_agent_names, self.responder_provider_agent_names = (
+            self.get_updated_responder_agents()
+        )
+        self._agent_name_agent_mapping = {
+            agent.name: agent
+            for agent_type, agent_lst in self._agents.items()
+            for agent in agent_lst
+        }
 
-        round_ = self.get_current_round()
-        self.agent_callbacks[round_] = self._get_agent_callbacks()
+        round_management_lst = [
+            agent.name
+            for agent in self._agents_lst
+            if not (
+                issubclass(type(agent), SchedulingCoordinatorAgent)
+                or issubclass(type(agent), InformationServiceAgent)
+                or issubclass(type(agent), OrderPoolDigitalTwinAgent)
+            )
+        ]
+        self.round_management.update_initial(
+            round_management_lst,
+            self.responder_requester_agent_names,
+            self.responder_provider_agent_names,
+        )
 
         self._set_simulation_end(environment)
 
         if self.progress_tracker is not None:
             self.set_progress_tracker(self.progress_tracker)
+
+    def start_simulation(self):
+        self.round_management.start_simulation()
 
     def _set_simulation_end(self, environment: Environment):
         type_, param = self.simulation_end
@@ -220,32 +468,57 @@ class Agents:
         in the implementation the order agent start with the initiative and should therefore be initialized last
         :param new_agents: new_agents dict
         """
-        independent_agents = {agent_type: agent_lst for agent_type, agent_lst in new_agents.items()
-                              if "Order" not in agent_type.__name__}
-        dependent_agents = {agent_type: agent_lst for agent_type, agent_lst in new_agents.items()
-                            if "Order" in agent_type.__name__}
+        independent_agents = {
+            agent_type: agent_lst
+            for agent_type, agent_lst in new_agents.items()
+            if "Order" not in agent_type.__name__
+        }
+        dependent_agents = {
+            agent_type: agent_lst
+            for agent_type, agent_lst in new_agents.items()
+            if "Order" in agent_type.__name__
+        }
 
         # ensure the right sequence of agent instantiation
         self._agents = independent_agents | dependent_agents
-        self._agents_lst = [agent for agent_lst in list(self._agents.values()) for agent in agent_lst]
-        self._agent_name_agent_mapping = {agent.name: agent for agent_type, agent_lst in self._agents.items()
-                                          for agent in agent_lst}
+        self._agents_lst = [
+            agent for agent_lst in list(self._agents.values()) for agent in agent_lst
+        ]
+        self._agent_name_agent_mapping = {
+            agent.name: agent
+            for agent_type, agent_lst in self._agents.items()
+            for agent in agent_lst
+        }
 
-        self.responder_requester_agent_names, self.responder_provider_agent_names = self.get_updated_responder_agents()
+        self.responder_requester_agent_names, self.responder_provider_agent_names = (
+            self.get_updated_responder_agents()
+        )
 
-        self.agents_amount = len(self.responder_provider_agent_names)
+        self.coordination.update_agents_amount(len(self.responder_provider_agent_names))
 
     def get_updated_responder_agents(self):
-        responder_requester_agents = \
-            convert_lst_of_lst_to_lst([agent_lst for agent_type, agent_lst in self._agents.items()
-                                       if issubclass(agent_type, OrderDigitalTwinAgent)])
+        responder_requester_agents = convert_lst_of_lst_to_lst(
+            [
+                agent_lst
+                for agent_type, agent_lst in self._agents.items()
+                if issubclass(agent_type, OrderDigitalTwinAgent)
+            ]
+        )
 
-        responder_provider_agents = \
-            convert_lst_of_lst_to_lst([agent_lst for agent_type, agent_lst in self._agents.items()
-                                       if issubclass(agent_type, ResourceDigitalTwinAgent)])
+        responder_provider_agents = convert_lst_of_lst_to_lst(
+            [
+                agent_lst
+                for agent_type, agent_lst in self._agents.items()
+                if issubclass(agent_type, ResourceDigitalTwinAgent)
+            ]
+        )
 
-        responder_requester_agent_names = [agent.name for agent in responder_requester_agents]
-        responder_provider_agent_names = [agent.name for agent in responder_provider_agents]
+        responder_requester_agent_names = [
+            agent.name for agent in responder_requester_agents
+        ]
+        responder_provider_agent_names = [
+            agent.name for agent in responder_provider_agents
+        ]
 
         return responder_requester_agent_names, responder_provider_agent_names
 
@@ -268,157 +541,6 @@ class Agents:
         agent = self._agent_name_agent_mapping[agent_name]
         return agent
 
-    def arise_round_id(self):
-        """Arise the round id that is responsible for the synchronous progress"""
-
-        if self.current_round_cycle + 1 == type(self).max_round_cycles:
-            self.current_round_cycle = 0
-            self.current_round_id += 1
-            self.skip_complete_round = []
-
-            # if self.current_round_id in self.current_round_id_arisen:
-            #     if not self.current_round_id_arisen[self.current_round_id].done():
-            #         self.current_round_id_arisen[self.current_round_id].set_result(True)
-            #         if len(self.current_round_id_arisen) > 3:
-            #             self.current_round_id_arisen.pop(list(self.current_round_id_arisen.keys())[0])
-
-        else:
-            self.current_round_cycle += 1
-
-        # print("Current round:", self.get_current_round())
-
-    async def round_arisen(self, round_):
-        if round_ + 1 not in self.current_round_id_arisen:
-            self.current_round_id_arisen[round_ + 1] = asyncio.get_running_loop().create_future()
-
-        await self.current_round_id_arisen[round_ + 1]
-
-    def arise_round_id_to_round_end(self):
-        if self.current_round_cycle == 2:
-            return
-
-        if self.current_round_cycle == 0:
-            round_ = (self.current_round_id, 1)
-            if round_ in self.agent_callbacks:
-                self.agent_callbacks[round_] = {key: future_.set_result(None)
-                                                for key, future_ in self.agent_callbacks[round_].items()
-                                                if not future_.done()}
-
-        elif self.current_round_cycle == 1:
-            round_ = (self.current_round_id, 2)
-            if round_ in self.agent_callbacks:
-                self.agent_callbacks[round_] = {key: future_.set_result(None)
-                                                for key, future_ in self.agent_callbacks[round_].items()
-                                                if not future_.done()}
-        round_ = self.get_current_round()
-        new_round = (self.current_round_id, 2)
-        self.agent_callbacks[new_round] = self.agent_callbacks[round_]
-        if len(self.agent_callbacks.items()) > 6:
-            first_key = next(iter(self.agent_callbacks))
-            self.agent_callbacks.pop(first_key)
-        self.current_round_cycle = type(self).max_round_cycles - 1
-
-    async def ready_for_next_round(self, agent_name, until_end=False):
-        """Used to sync the negotiation rounds
-        - set the response: all_requests_submitted (the first agent is responsible to start the waiting)"""
-        round_ = self.get_current_round()
-
-        if round_ not in self.agent_callbacks:
-            self.arise_round_id()
-            round_ = self.get_current_round()
-            self.agent_callbacks[round_] = self._get_agent_callbacks()
-        self.agent_callbacks[round_] = {name: future_
-                                        for name, future_ in self.agent_callbacks[round_].items()
-                                        if not future_.done()}
-        current_agent_callbacks = self.agent_callbacks[round_]
-        pending = len(self.agent_callbacks[round_])
-        if until_end:
-            if agent_name not in self.skip_complete_round:
-                self.skip_complete_round.append(agent_name)
-
-        # start a new round
-        if not pending:
-            self.arise_round_id()
-
-            round_ = self.get_current_round()
-            self.agent_callbacks[round_] = self._get_agent_callbacks()
-
-            if self.wait_to_next_round is not None:
-                self.wait_to_next_round.set_result(None)
-                self.wait_to_next_round = None
-
-            round_ = self.get_current_round()
-            current_agent_callbacks = self.agent_callbacks[round_]
-
-        skip_complete_round = False
-        # if self already recorded - wait until the round is finished and start a new one
-        try:
-            current_agent_callbacks[agent_name].done()
-        except KeyError:
-            raise Exception(current_agent_callbacks, agent_name)
-        if current_agent_callbacks[agent_name].done():
-            #Jannik:This point is not reached
-            await self.wait_on_other_requesters(current_agent_callbacks=current_agent_callbacks)
-            round_, skip_complete_round = await self.ready_for_next_round(agent_name)
-            return round_, skip_complete_round
-        # record self as ready for the next round
-        current_agent_callbacks[agent_name].set_result(None)
-        # if the round is not finished - wait until the current round is finished and the next round can be started
-        self.agent_callbacks[round_] = {name: future_
-                                        for name, future_ in self.agent_callbacks[round_].items()
-                                        if not future_.done()}
-        pending = len(self.agent_callbacks[round_])
-        round_pending = pending and \
-                        list(current_agent_callbacks.values()) != []
-
-        if round_pending:
-            # print(f"not finished: {current_agent_callbacks}")
-            await self.wait_on_other_requesters(current_agent_callbacks=current_agent_callbacks)
-
-        if self.skip_complete_round:
-            if set(self.skip_complete_round) == set(self.responder_requester_agent_names):
-                skip_complete_round = True
-                self.arise_round_id_to_round_end()
-                round_ = self.get_current_round()
-
-        return round_, skip_complete_round
-
-    def _get_agent_callbacks(self):
-        if len(self.agent_callbacks.items()) > 6:
-            first_key = next(iter(self.agent_callbacks))
-            self.agent_callbacks.pop(first_key)
-
-        agent_callbacks = {agent.name: asyncio.get_running_loop().create_future()
-                           for agent in self._agents_lst
-                           if not (issubclass(type(agent), SchedulingCoordinatorAgent) or
-                                   issubclass(type(agent), InformationServiceAgent) or
-                                   issubclass(type(agent), OrderPoolDigitalTwinAgent))}
-
-        return agent_callbacks
-
-    async def wait_on_other_requesters(self, round_=None, current_agent_callbacks=None):
-        """Used to sync the negotiation rounds
-        - wait until all possible responders have submitted there planning (if wanted)"""
-        if current_agent_callbacks is None:
-            if round_ is None:
-                round_ = self.get_current_round()
-            current_agent_callbacks = self.agent_callbacks[round_]
-
-        pending = any([not future_.done() for future_ in list(current_agent_callbacks.values())]) and \
-                  list(current_agent_callbacks.values()) != []
-
-        if not pending and self.wait_to_next_round is None:  # first caller
-            loop = asyncio.get_running_loop()
-            self.wait_to_next_round = loop.create_future()
-        if not pending:
-            await self.wait_to_next_round
-        #print('bevor await loop')
-        for keys, callback_to_await in current_agent_callbacks.items():
-#            print(f'loop Agent: {keys}')
-            await callback_to_await
-        #print('after await loop')
-        return round_
-
     def set_await_transport_proposal(self, round_):
         """All first order call_for_proposal requester set an 'await'"""
 
@@ -429,25 +551,26 @@ class Agents:
         """All first order call_for_proposal requester set an 'await'"""
 
         if round_ not in self.possible_proposal_provider:
-            loop = asyncio.get_running_loop()
-            self.possible_proposal_provider[round_] = {"callback": loop.create_future()}
-
-        # if len(possible_proposal_providers[0]) == 1:
-        #     print(possible_proposal_providers)
-        #     import inspect
-        #     curframe = inspect.currentframe()
-        #     calframe = inspect.getouterframes(curframe, 2)
-        #     print(calframe[1][3])
-        #     raise Exception
+            self.possible_proposal_provider[round_] = {"callback": asyncio.Event()}
 
         for possible_proposal_provider in possible_proposal_providers:
             # print(round_, possible_proposal_provider)
-            if possible_proposal_provider not in self.possible_proposal_provider[round_]:
+            if (
+                possible_proposal_provider
+                not in self.possible_proposal_provider[round_]
+            ):
                 self.possible_proposal_provider[round_][possible_proposal_provider] = 1
 
-                if possible_proposal_provider in self.wait_for_agent_planning_proposal_ended:
-                    self.wait_for_agent_planning_proposal_ended[possible_proposal_provider].set_result(True)
-                    del self.wait_for_agent_planning_proposal_ended[possible_proposal_provider]
+                if (
+                    possible_proposal_provider
+                    in self.wait_for_agent_planning_proposal_ended
+                ):
+                    self.wait_for_agent_planning_proposal_ended[
+                        possible_proposal_provider
+                    ].set()
+                    del self.wait_for_agent_planning_proposal_ended[
+                        possible_proposal_provider
+                    ]
 
             else:
                 self.possible_proposal_provider[round_][possible_proposal_provider] += 1
@@ -455,8 +578,7 @@ class Agents:
     async def set_planning_proposal_ended(self, agent_name, round_):
         """All first order proposal responder respond to the 'await' from method set_await_proposal"""
         if agent_name not in self.possible_proposal_provider[round_]:
-            loop = asyncio.get_running_loop()
-            self.wait_for_agent_planning_proposal_ended[agent_name] = loop.create_future()
+            self.wait_for_agent_planning_proposal_ended[agent_name] = asyncio.Event()
             await self.wait_for_agent_planning_proposal_ended[agent_name]
 
         self.possible_proposal_provider[round_][agent_name] -= 1
@@ -466,10 +588,10 @@ class Agents:
 
     def set_planning_proposal_ended_eventually(self, round_):
         if len(self.possible_proposal_provider[round_]) == 1:
-            if self.possible_proposal_provider[round_]["callback"].done():
+            if self.possible_proposal_provider[round_]["callback"].is_set():
                 return
 
-            self.possible_proposal_provider[round_]["callback"].set_result(True)
+            self.possible_proposal_provider[round_]["callback"].set()
 
     async def get_planning_proposal_ended_status(self, round_):
         """Return the status - all_planning_proposals processed"""
@@ -477,62 +599,38 @@ class Agents:
         if round_ not in self.possible_proposal_provider:
             return True
 
-        await self.possible_proposal_provider[round_]["callback"]
+        await self.possible_proposal_provider[round_]["callback"].wait()
 
-        if self.possible_proposal_provider[round_]:  # reset it if no one else has done it
+        if self.possible_proposal_provider[
+            round_
+        ]:  # reset it if no one else has done it
             self.possible_proposal_provider[round_] = {}
         return True
 
     def in_end_negotiation(self, round_, agent_name):
         """Inform about the participation in the end round"""
-        self.participate_in_end_negotiation.setdefault(round_, set()).update({agent_name})
-
-        if len(self.participate_in_end_negotiation) > 1:
-            participants = self.participate_in_end_negotiation[round_]
-            self.participate_in_end_negotiation.clear()
-            self.participate_in_end_negotiation[round_] = participants
-        # print(get_debug_str("AgentModel", "") + f" Round: {round_}, {self.participate_in_end_negotiation[round_]}")
+        self.coordination.in_end_negotiation(round_, agent_name)
 
     def not_in_end_negotiation(self, round_, agent_name):
         """Inform about the participation in the end round"""
-        self.participate_not_in_end_negotiation.setdefault(round_,
-                                                           set()).update({agent_name})
-
-        if len(self.participate_not_in_end_negotiation) <= 1:
-            return
-
-        participants = self.participate_not_in_end_negotiation[round_]
-        self.participate_not_in_end_negotiation.clear()
-        self.participate_not_in_end_negotiation[round_] = participants
+        self.coordination.not_in_end_negotiation(round_, agent_name)
 
     def coordination_requests_complete(self, agent_names: list):
-        """Request if all coordination snippets are provided to the coordinator"""
-
-        round_ = list(self.participate_in_end_negotiation.keys())[0]
-
-        if round_ in self.participate_not_in_end_negotiation:
-            participate_not_in_end_negotiation = self.participate_not_in_end_negotiation[round_]
-        else:
-            participate_not_in_end_negotiation = set()
-
-        if len(agent_names) == len(self.participate_in_end_negotiation[round_]) and \
-                len(self.participate_in_end_negotiation[round_] | participate_not_in_end_negotiation) == \
-                self.agents_amount:
-            return True
-
-        else:
-            return False
+        return self.coordination.coordination_requests_complete(agent_names)
 
     def get_responder_agent_names(self):
         """Use Case: ChangeHandler want to know which agents should respond if a change occurs"""
 
-        responder_requester_agent_names, responder_provider_agent_names = \
-            self.responder_requester_agent_names, self.responder_provider_agent_names
-        self.agents_amount = len(responder_provider_agent_names)
+        responder_requester_agent_names, responder_provider_agent_names = (
+            self.responder_requester_agent_names,
+            self.responder_provider_agent_names,
+        )
+        self.coordination.update_agents_amount(len(responder_provider_agent_names))
         return responder_requester_agent_names, responder_provider_agent_names
 
-    def store_communication_object(self, communication_object: CommunicationObject) \
-            -> bool:
+    def store_communication_object(
+        self, communication_object: CommunicationObject
+    ) -> bool:
         """
         Stores the communication_object in the AgentModel. Therefore, other agents can access to the communication_object,
         if they have the identification_s.
@@ -540,8 +638,13 @@ class Agents:
         :return: True if the communication_object is successfully stored
         ToDo: Should be a ring memory buffer
         """
-        if communication_object.identification not in self._stored_communication_objects:
-            self._stored_communication_objects[communication_object.identification] = communication_object
+        if (
+            communication_object.identification
+            not in self._stored_communication_objects
+        ):
+            self._stored_communication_objects[communication_object.identification] = (
+                communication_object
+            )
         # else:
         # logger.debug(f"{datetime.now()} | [{str('Agents'):35}] "
         #              f"The communication_object with the ID: '{communication_object.identification}' "
@@ -549,7 +652,9 @@ class Agents:
 
         return True
 
-    def get_communication_object_by_id(self, identification: int) -> CommunicationObject | None:
+    def get_communication_object_by_id(
+        self, identification: int
+    ) -> CommunicationObject | None:
         """
         Search for the communication_object with the identification (input parameter) and return them.
         :param identification: identification of a communication_objects
@@ -563,65 +668,65 @@ class Agents:
 
         return communication_object
 
-    # future music - better way for message processing
-
-    async def send_msg(self, metadata_dict, msg):
-
-        self.msg_send.setdefault(metadata_dict, []).append(msg)
-
-        if metadata_dict in self.wait_on_callbacks:
-            self.wait_on_callbacks[metadata_dict].set_result(True)
-
-    async def receive_msg(self, metadata_dict_lst, agent_name):
-        """Check if somthing with the metadata is sent"""
-
-        for metadata_dict in metadata_dict_lst:
-            self.wait_on.setdefault(metadata_dict, []).append(agent_name)
-
-            if metadata_dict not in self.wait_on_callbacks:
-                self.wait_on_callbacks[metadata_dict] = asyncio.get_running_loop().create_future()
-
-        tasks = [asyncio.create_task(self.wait_on_callbacks[metadata_dict])
-                 for metadata_dict in metadata_dict_lst]
-
-        done_tasks, pending_tasks = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-
-        msg = self.msg_send[metadata_dict]
-        self.wait_on[metadata_dict].remove(agent_name)
-
     # #### end simulation ####
 
-    def check_out(self, agent_check_out):
+    async def check_out(self, agent_check_out):
         """Check out the order agent, because he has finished his orders"""
-        self.responder_requester_agent_names, self.responder_provider_agent_names = self.get_updated_responder_agents()
-        self.number_of_requester_agents_before = len(self.responder_requester_agent_names)
-
-        self._agents[agent_check_out.__class__] = \
-            [agent
-             for agent in self._agents[agent_check_out.__class__]
-             if agent != agent_check_out]
+        self._agents[agent_check_out.__class__] = [
+            agent
+            for agent in self._agents[agent_check_out.__class__]
+            if agent != agent_check_out
+        ]
         self._agents_lst.remove(agent_check_out)
 
-        self.responder_requester_agent_names, self.responder_provider_agent_names = self.get_updated_responder_agents()
-        futures = list(self.agent_callbacks.values())[-2:]
-        for future_dict in futures:
-            try:
-                if agent_check_out.name not in future_dict:
-                    continue
-                elif future_dict[agent_check_out.name] is None:
-                    continue
-                elif not future_dict[agent_check_out.name].done():
-                    future_dict[agent_check_out.name].set_result(True)
-            except:
-                pass
+        self.responder_requester_agent_names, self.responder_provider_agent_names = (
+            self.get_updated_responder_agents()
+        )
+        self.number_of_requester_agents_before = len(
+            self.responder_requester_agent_names
+        )
 
-        print(f"{datetime.now()} | [{'AgentModel':35}] {agent_check_out.name} checked out")
+        if agent_check_out.name in self.round_management._round_management_lst:
+            round_management_list = [
+                agent.name
+                for agent in self._agents_lst
+                if not (
+                    issubclass(type(agent), SchedulingCoordinatorAgent)
+                    or issubclass(type(agent), InformationServiceAgent)
+                    or issubclass(type(agent), OrderPoolDigitalTwinAgent)
+                )
+            ]
+
+            self.round_management._round_management_lst = round_management_list
+            self.round_management._responder_requester_agent_names = (
+                self.responder_requester_agent_names
+            )
+            self.round_management._responder_provider_agent_names = (
+                self.responder_provider_agent_names
+            )
+
+        events = list(self.round_management.agent_callbacks.values())[-2:]
+
+        for event in events:
+            if not event.is_set():
+                current_round_agent_names = (self.round_management.agents_round_dict)[
+                    self.round_management.get_current_round()
+                ]
+                if agent_check_out.name in current_round_agent_names:
+                    await self.ready_for_next_round(agent_check_out.name)
+
+        print(
+            f"{datetime.now()} | [{'AgentModel':35}] {agent_check_out.name} checked out"
+        )
 
     def check_simulation_end_conditions_occurred_(self):
 
         # other rules also 'thinkable'
         responder_requester_agent_names, _ = self.get_responder_agent_names()
-        if len(responder_requester_agent_names) < self.number_of_requester_agents_before:  # order agent checked out
+        if (
+            len(responder_requester_agent_names)
+            < self.number_of_requester_agents_before
+        ):  # order agent checked out
             # end of simulation
             return True
 
@@ -679,23 +784,39 @@ class StateAgents(Agents):
     These orders are initialized in the first step, done with this extension class.
     """
 
-    def __init__(self, agents: dict = {}, source_agent: dict = {}, sink_agent: dict = {}, progress_tracker=None,
-                 simulation_end: tuple[Agents.SimulationEndTypes, str | int] = (Agents.SimulationEndTypes.ORDER, 10)):
-        super().__init__(agents=agents, source_agent=source_agent, sink_agent=sink_agent,
-                         progress_tracker=progress_tracker, simulation_end=simulation_end)
+    def __init__(
+        self,
+        agents: dict = {},
+        source_agent: dict = {},
+        sink_agent: dict = {},
+        progress_tracker=None,
+        simulation_end: tuple[Agents.SimulationEndTypes, str | int] = (
+            Agents.SimulationEndTypes.ORDER,
+            10,
+        ),
+    ):
+        super().__init__(
+            agents=agents,
+            source_agent=source_agent,
+            sink_agent=sink_agent,
+            progress_tracker=progress_tracker,
+            simulation_end=simulation_end,
+        )
 
         self._initial_sync_callbacks = self._get_order_agent_callbacks()
 
     def _get_order_agent_callbacks(self):
-        order_agent_callbacks = {agent.name: asyncio.get_running_loop().create_future()
-                                 for agent in self._agents_lst
-                                 if issubclass(type(agent), OrderDigitalTwinAgent)}
+        order_agent_callbacks = {
+            agent.name: asyncio.Event()
+            for agent in self._agents_lst
+            if issubclass(type(agent), OrderDigitalTwinAgent)
+        }
 
         return order_agent_callbacks
 
     async def sync_initial(self, agent_name):
-        self._initial_sync_callbacks[agent_name].set_result(True)
+        self._initial_sync_callbacks[agent_name].set()
 
-        futures = list(self._initial_sync_callbacks.values())
-        await asyncio.wait(futures)
+        events = list(self._initial_sync_callbacks.values())
+        await asyncio.wait(events)
         await asyncio.sleep(2)

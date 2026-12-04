@@ -37,6 +37,18 @@
             "drop": ["_storage_places"]
         },
         {
+            "source": "resource_models",
+            "serialization_kind": "list",
+            "serialize_unique": true,
+            "classes": ["ResourceFailureModel"]
+        },
+        {
+            "source": "resource_controllers",
+            "serialization_kind": "list",
+            "serialize_unique": true,
+            "classes": ["ResourceFailureController"]
+        },
+        {
             "source": "parts",
             "serialization_kind": "dict_flatten",
             "serialize_unique": true,
@@ -74,11 +86,11 @@
             "classes": ["EntityTransformationNode"]
         },
         {
-            "source": "process_executions_plans",
+            "source": "availability_plans",
             "serialization_kind": "list",
             "serialize_unique": true,
             "drop": ["_work_calendar"],
-            "classes": ["ProcessExecutionPlan", "ProcessExecutionPlanConveyorBelt"]
+            "classes": ["AvailabilityPlan", "AvailabilityPlanConveyorBelt"]
         },
         {
             "source": "feature_clusters",

@@ -5,7 +5,9 @@ import pandas as pd
 from math import ceil
 
 
-def np_datetime64_to_datetime(np_datetime64_ns, round_ceil_microseconds=True) -> datetime:
+def np_datetime64_to_datetime(
+    np_datetime64_ns, round_ceil_microseconds=True
+) -> datetime:
     """Conversion of np.datetime64 to datetime object"""
 
     pandas_timestamp = pd.to_datetime(np_datetime64_ns, unit="ns")

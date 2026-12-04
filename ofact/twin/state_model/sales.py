@@ -30,13 +30,16 @@ from __future__ import annotations
 
 from copy import copy
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Optional, Union, Any
 
 # Imports Part 2: PIP Imports
 import numpy as np
 
 # Imports Part 3: Project Imports
-from ofact.twin.state_model.basic_elements import DigitalTwinObject, DynamicDigitalTwinObject
+from ofact.twin.state_model.basic_elements import (
+    DigitalTwinObject,
+    DynamicDigitalTwinObject,
+)
 from ofact.twin.state_model.entities import EntityType, Part, PartType
 from ofact.twin.state_model.helpers.helpers import convert_to_datetime
 from ofact.twin.state_model.probabilities import SingleValueDistribution
@@ -44,17 +47,22 @@ from ofact.twin.state_model.probabilities import SingleValueDistribution
 if TYPE_CHECKING:
     from ofact.twin.state_model.probabilities import ProbabilityDistribution
     from ofact.twin.state_model.processes import ProcessExecution
+else:
+    # Fallback to keep runtime import safe; py2puml still sees the names
+    ProbabilityDistribution = Any  # type: ignore
+    ProcessExecution = Any  # type: ignore
 
 
 class Customer(DigitalTwinObject):
-
-    def __init__(self,
-                 name: str,
-                 location: Optional[str] = None,
-                 e_mail_address: Optional[str] = None,
-                 identification: Optional[int] = None,
-                 external_identifications: Optional[dict[object, list[object]]] = None,
-                 domain_specific_attributes: Optional[dict[str, Optional[object]]] = None):
+    def __init__(
+        self,
+        name: str,
+        location: Optional[str] = None,
+        e_mail_address: Optional[str] = None,
+        identification: Optional[int] = None,
+        external_identifications: Optional[dict[object, list[object]]] = None,
+        domain_specific_attributes: Optional[dict[str, Optional[object]]] = None,
+    ):
         """
         Customers buy products.
 
@@ -64,8 +72,11 @@ class Customer(DigitalTwinObject):
         location: location of the customer, may be used to consolidate products with the same location
         e_mail_address: e-mail address from the customer
         """
-        super().__init__(identification=identification, external_identifications=external_identifications,
-                         domain_specific_attributes=domain_specific_attributes)
+        super().__init__(
+            identification=identification,
+            external_identifications=external_identifications,
+            domain_specific_attributes=domain_specific_attributes,
+        )
         self.name: str = name
         self.location: Optional[str] = location
         self.e_mail_address: Optional[str] = e_mail_address
@@ -93,29 +104,49 @@ class Customer(DigitalTwinObject):
         return completely_filled, not_completely_filled_attributes
 
     def __str__(self):
-        return (f"Customer with ID '{self.identification}' and name '{self.name}'; "
-                f"'{self.location}', '{self.e_mail_address}'")
+        return (
+            f"Customer with ID '{self.identification}' and name '{self.name}'; "
+            f"'{self.location}', '{self.e_mail_address}'"
+        )
 
 
 class FeatureCluster(DigitalTwinObject):
-
-    def __init__(self,
-                 name: str,
-                 product_class: Union[PartType, EntityType],
-                 identification: Optional[int] = None,
-                 external_identifications: Optional[dict[object, list[object]]] = None,
-                 domain_specific_attributes: Optional[dict[str, Optional[object]]] = None):
+    def __init__(
+        self,
+        name: str,
+        product_class: Union[PartType, EntityType],
+        identification: Optional[int] = None,
+        external_identifications: Optional[dict[object, list[object]]] = None,
+        domain_specific_attributes: Optional[dict[str, Optional[object]]] = None,
+    ):
         """
-        Feature cluster belongs to a product class and consists of mutual exclusive features.
-        For each cluster of a product class, one feature has to be selected to specify the product.
+        Feature cluster belongs to a product class and consists of mutually exclusive features.
+
+        For each cluster of a product class, one feature has to be selected to specify
+        the product.
 
         Parameters
         ----------
-        name: Name of the feature cluster
-        product_class: entity type that specifies the product
+        name : str
+            Name of the feature cluster.
+        product_class : PartType or EntityType
+            The entity type or part type of the (final) product this feature cluster
+            belongs to. Since a digital twin can have multiple finalized products, the
+            product class specifies to which finalized product this feature cluster belongs.
+            This should not be set to a component of a product.
+        identification : int, optional
+            Unique identification number for the feature cluster.
+        external_identifications : dict[object, list[object]], optional
+            External identifications of the entity type in other systems.
+        domain_specific_attributes : dict[str, object], optional
+            Additional domain-specific attributes for the feature cluster.
         """
-        super().__init__(identification=identification, external_identifications=external_identifications,
-                         domain_specific_attributes=domain_specific_attributes)
+
+        super().__init__(
+            identification=identification,
+            external_identifications=external_identifications,
+            domain_specific_attributes=domain_specific_attributes,
+        )
         self.name: str = name
         self.product_class: Union[PartType, EntityType] = product_class
 
@@ -125,48 +156,72 @@ class FeatureCluster(DigitalTwinObject):
         return feature_cluster_copy
 
     def __str__(self):
-        return (f"FeatureCluster with ID '{self.identification}' and name '{self.name}'; "
-                f"'{self.product_class}'")
+        return (
+            f"FeatureCluster with ID '{self.identification}' and name '{self.name}'; "
+            f"'{self.product_class}'"
+        )
 
 
 class Feature(DigitalTwinObject):
-
-    def __init__(self,
-                 name: str,
-                 feature_cluster: FeatureCluster,
-                 price: Optional[float] = 0.0,
-                 selection_probability_distribution: ProbabilityDistribution = SingleValueDistribution(1),
-                 is_not_chosen_option: bool = False,
-                 identification: Optional[int] = None,
-                 external_identifications: Optional[dict[object, list[object]]] = None,
-                 domain_specific_attributes: Optional[dict[str, Optional[object]]] = None):
+    def __init__(
+        self,
+        name: str,
+        feature_cluster: FeatureCluster,
+        price: Optional[float] = 0.0,
+        selection_probability_distribution: ProbabilityDistribution = SingleValueDistribution(
+            1
+        ),
+        is_not_chosen_option: bool = False,
+        identification: Optional[int] = None,
+        external_identifications: Optional[dict[object, list[object]]] = None,
+        domain_specific_attributes: Optional[dict[str, Optional[object]]] = None,
+    ):
         """
-        Feature is a selectable feature for a product class in an order
+        Feature is a selectable feature for a product class in an order.
 
         Parameters
         ----------
-        name: Name of the feature cluster
-        is_not_chosen_option: True if the feature is not chosen (chosen if no process is associated with the feature)
-        feature_cluster: the corresponding feature cluster
-        price: the market price of the feature, sum of all feature prices is the product price
-        selection_probability_distribution: the probability that the feature is chosen
-        - for product configurator the probability should be sum up to one over all possible features of
-        a feature cluster
-        - for shopping basket the probability is represented by probability_distribution, because 0 to n elements
-        of a feature could be chosen, represented by the selection_probability_distribution
+        name : str
+            Name of the feature.
+        feature_cluster : FeatureCluster
+            The corresponding feature cluster this feature belongs to.
+        price : float, optional
+            The market price of the feature. The sum of all feature prices is the
+            product price.
+        selection_probability_distribution : ProbabilityDistribution, optional
+            The probability distribution describing how likely the feature is chosen.
+            For a product configurator, probabilities should sum to one over all possible
+            features of a feature cluster.
+            For a shopping basket, the probability represents how many customers are
+            expected to select this feature.
+        is_not_chosen_option : bool, optional
+            True if the feature is not chosen (no process is associated with the feature).
+        identification : int, optional
+            Unique identification number for the feature.
+        external_identifications : dict[object, list[object]], optional
+            External identifications of the entity type in other systems.
+        domain_specific_attributes : dict[str, object], optional
+            Additional domain-specific attributes for the feature.
         """
-        super().__init__(identification=identification, external_identifications=external_identifications,
-                         domain_specific_attributes=domain_specific_attributes)
+        super().__init__(
+            identification=identification,
+            external_identifications=external_identifications,
+            domain_specific_attributes=domain_specific_attributes,
+        )
         self.name: str = name
         self.is_not_chosen_option: bool = is_not_chosen_option
         self.feature_cluster: FeatureCluster = feature_cluster
         self.price: Optional[float] = price
-        self.selection_probability_distribution: ProbabilityDistribution = selection_probability_distribution
+        self.selection_probability_distribution: ProbabilityDistribution = (
+            selection_probability_distribution
+        )
 
     def __str__(self):
-        return (f"Feature with ID '{self.identification}' and name '{self.name}'; "
-                f"'{self.is_not_chosen_option}', '{self.feature_cluster}', '{self.price}', "
-                f"'{self.selection_probability_distribution}'")
+        return (
+            f"Feature with ID '{self.identification}' and name '{self.name}'; "
+            f"'{self.is_not_chosen_option}', '{self.feature_cluster}', '{self.price}', "
+            f"'{self.selection_probability_distribution}'"
+        )
 
     def copy(self):
         feature_copy = super(Feature, self).copy()
@@ -180,7 +235,9 @@ class Feature(DigitalTwinObject):
         the expected selection probability from the selection_probability distribution,
         which is equal or higher as zero
         """
-        expected_selection_probability = self.selection_probability_distribution.get_expected_value()
+        expected_selection_probability = (
+            self.selection_probability_distribution.get_expected_value()
+        )
         return expected_selection_probability
 
     def get_selection_probability(self):
@@ -190,7 +247,9 @@ class Feature(DigitalTwinObject):
         a selection probability sampled from the selection_probability distribution,
         which is equal or higher as zero
         """
-        selection_probability = self.selection_probability_distribution.get_random_number()
+        selection_probability = (
+            self.selection_probability_distribution.get_random_number()
+        )
         selection_probability_non_negative = max(0, selection_probability)
         return selection_probability_non_negative
 
@@ -204,81 +263,109 @@ class Feature(DigitalTwinObject):
 
 
 class Order(DynamicDigitalTwinObject):
-
-    def __init__(self,
-                 identifier: Optional[str] = None,
-                 product_classes: list[Union[EntityType, PartType]] = None,
-                 features_requested: Optional[list[Feature]] = None,
-                 customer: Optional[Customer] = None,
-                 order_date: Optional[Union[int, datetime]] = None,
-                 release_date_planned: Optional[Union[int, datetime]] = None,
-                 release_date_actual: Optional[Union[int, datetime]] = None,
-                 start_time_planned: Optional[Union[int, datetime]] = None,
-                 start_time_actual: Optional[Union[int, datetime]] = None,
-                 end_time_planned: Optional[Union[int, datetime]] = None,
-                 end_time_actual: Optional[Union[int, datetime]] = None,
-                 delivery_date_requested: Optional[Union[int, datetime]] = None,
-                 delivery_date_planned: Optional[Union[int, datetime]] = None,
-                 delivery_date_actual: Optional[Union[int, datetime]] = None,
-                 urgent: Optional[int] = None,
-                 features_completed: Optional[list[Feature]] = None,
-                 products: list[Part] = None,
-                 price: Optional[float] = 0,
-                 identification: Optional[int] = None,
-                 process_execution: Optional[ProcessExecution] = None,
-                 current_time: datetime = datetime(1970, 1, 1),
-                 external_identifications: Optional[dict[object, list[object]]] = None,
-                 domain_specific_attributes: Optional[dict[str, Optional[object]]] = None):
+    def __init__(
+        self,
+        identifier: Optional[str] = None,
+        product_classes: list[Union[EntityType, PartType]] = None,
+        features_requested: Optional[list[Feature]] = None,
+        customer: Optional[Customer] = None,
+        order_date: Optional[Union[int, datetime]] = None,
+        release_date_planned: Optional[Union[int, datetime]] = None,
+        release_date_actual: Optional[Union[int, datetime]] = None,
+        start_time_planned: Optional[Union[int, datetime]] = None,
+        start_time_actual: Optional[Union[int, datetime]] = None,
+        end_time_planned: Optional[Union[int, datetime]] = None,
+        end_time_actual: Optional[Union[int, datetime]] = None,
+        delivery_date_requested: Optional[Union[int, datetime]] = None,
+        delivery_date_planned: Optional[Union[int, datetime]] = None,
+        delivery_date_actual: Optional[Union[int, datetime]] = None,
+        urgent: Optional[int] = None,
+        features_completed: Optional[list[Feature]] = None,
+        products: list[Part] = None,
+        price: Optional[float] = 0,
+        identification: Optional[int] = None,
+        process_execution: Optional[ProcessExecution] = None,
+        current_time: datetime = datetime(1970, 1, 1),
+        external_identifications: Optional[dict[object, list[object]]] = None,
+        domain_specific_attributes: Optional[dict[str, Optional[object]]] = None,
+    ):
         """
         (Sales-)Order is an order from a customer.
-        The order object is associated with a specific product (part),
-        specified by the product_class (entity_type/ part_type).
-        In addition, some datetime values are provided, that describe the time chronological progress of the order.
+
+        The order object is associated with a specific product (part), specified by the
+        product_class (entity_type/part_type). Several datetime values describe the
+        chronological progress of the order.
 
         Parameters
         ----------
-        identifier: next to the identification that is digital twin model intern,
-        the identifier is used as external identifier for the order (in general, the order ID should be more
-        human readable, since the identifier is displayed on the analytics dashboard)
-        product_classes: list of part or entity types that specifies the products processed by the order
-        ToDo: set or complete list (including doubling)
-        In the most cases, there is only one product_class per order e.g., a car or a bicycle part to be assembled.
-        However, it could be also a stocking order, where more than one part type is stocked in a warehouse.
-        features_requested: features requested by the customer (one per each feature cluster)
-        features_completed: features of teh requested feature that have already been completed in production
-        customer: Customer who bought the product
-        products: A list physical products as concrete parts
-        In the most cases, there is only one product per order e.g., a car or a bicycle assembled.
-        However, it could be also a stocking order, where more than one part is stocked in a warehouse.
-        urgent: normally a bool value (0: not urgent; 1: urgent),
-        with values higher 1 can be used for more urgent orders
+        identifier : str, optional
+            External identifier for the order (human-readable, e.g., order ID for the
+            analytics dashboard).
+        product_classes : list of EntityType or PartType, optional
+            List of part or entity types that specify the products processed by the order.
+            Usually only one product_class per order, but can be multiple for stocking orders.
+        features_requested : list of Feature, optional
+            Features requested by the customer (one per each feature cluster).
+        customer : Customer, optional
+            Customer who bought the product.
+        order_date : int or datetime, optional
+            Datetime when the product was ordered.
+        release_date_planned : int or datetime, optional
+            Planned datetime when the order should be released to process.
+        release_date_actual : int or datetime, optional
+            Actual datetime when the order was released to process.
+        start_time_planned : int or datetime, optional
+            Planned datetime when the order should be started to process.
+        start_time_actual : int or datetime, optional
+            Actual datetime when the order started to process.
+        end_time_planned : int or datetime, optional
+            Planned datetime when the order should be finished.
+        end_time_actual : int or datetime, optional
+            Actual datetime when the order finished.
+        delivery_date_requested : int or datetime, optional
+            Requested delivery date from the customer (should match planned if possible).
+        delivery_date_planned : int or datetime, optional
+            Planned delivery date.
+        delivery_date_actual : int or datetime, optional
+            Actual delivery date.
+        urgent : int, optional
+            Urgency flag (0: not urgent; 1: urgent; >1: more urgent).
+        features_completed : list of Feature, optional
+            Features of the requested features that have already been completed in production.
+        products : list of Part, optional
+            List of physical products as concrete parts. Usually one product per order,
+            but can be multiple for stocking orders.
+        price : float, optional
+            Market price of the order; sum of all feature prices is the product price.
+        identification : int, optional
+            Internal identification for the digital twin model.
+        process_execution : ProcessExecution, optional
+            Process execution associated with the order.
+        current_time : datetime, optional
+            Current time (default: 1970-01-01).
+        external_identifications : dict[object, list[object]], optional
+            External identifications of the order in other systems.
+        domain_specific_attributes : dict[str, object], optional
+            Additional domain-specific attributes for the order.
 
-        order_date: Datetime in seconds the product was ordered
-        release_date_planned: Datetime the order should be released to process (planned)
-        release_date_actual: Datetime the order was released to process (actual)
-        start_time_planned: Datetime the order should be started to process (planned)
-        start_time_actual: Datetime the order started to process (actual)
-        end_time_planned: Datetime the order should be finished to process (planned)
-        end_time_actual: Datetime the order finished to process (actual)
-        delivery_date_requested: requested delivery date from the customer
-        (should be the same as the planned one, if possible)
-        delivery_date_planned: planned delivery date
-        delivery_date_actual: actual delivery date
-
-        price: the market price of the feature, sum of all feature prices is the product price
-
-        attribute feature_process_execution_match: match the process_executions with the features of the order.
-        process_executions used for the order but cannot be mapped directly to a feature are mapped
-        to the feature "None".
-        this allows determining the progress of the order in a more detailed way.
+        Notes
+        -----
+        The attribute `feature_process_execution_match` matches process_executions with
+        the features of the order. Process_executions not directly mapped to a feature
+        are mapped to the feature ``None``. This allows determining the progress of the
+        order in a more detailed way.
         """
         if features_completed is None:
             features_completed = []
         self.features_completed: list[Feature] = features_completed
 
-        super().__init__(identification=identification, process_execution=process_execution, current_time=current_time,
-                         external_identifications=external_identifications,
-                         domain_specific_attributes=domain_specific_attributes)
+        super().__init__(
+            identification=identification,
+            process_execution=process_execution,
+            current_time=current_time,
+            external_identifications=external_identifications,
+            domain_specific_attributes=domain_specific_attributes,
+        )
         self.identifier = identifier
 
         if product_classes is None:
@@ -305,68 +392,72 @@ class Order(DynamicDigitalTwinObject):
         # order date
         if isinstance(order_date, str):
             order_date = convert_to_datetime(order_date)
-        self.order_date: Optional[int, datetime] = order_date
+        self.order_date: Optional[int | datetime] = order_date
 
         # release date
         if isinstance(release_date_planned, str):
             release_date_planned = convert_to_datetime(release_date_planned)
-        self.release_date_planned: Optional[int, datetime] = release_date_planned
+        self.release_date_planned: Optional[int | datetime] = release_date_planned
 
         if isinstance(release_date_actual, str):
             release_date_actual = convert_to_datetime(release_date_actual)
-        self.release_date_actual: Optional[int, datetime] = release_date_actual
+        self.release_date_actual: Optional[int | datetime] = release_date_actual
 
         # start time
         if isinstance(start_time_planned, str):
             start_time_planned = convert_to_datetime(start_time_planned)
-        self.start_time_planned: Optional[int, datetime] = start_time_planned
+        self.start_time_planned: Optional[int | datetime] = start_time_planned
 
         # Note: actual should be derivable from the first process execution
         # should be set when the first process_execution is completed
         if isinstance(start_time_actual, str):
             start_time_actual = convert_to_datetime(start_time_actual)
-        self.start_time_actual: Optional[int, datetime] = start_time_actual
+        self.start_time_actual: Optional[int | datetime] = start_time_actual
 
         # end time
         if isinstance(end_time_planned, str):
             end_time_planned = convert_to_datetime(end_time_planned)
-        self.end_time_planned: Optional[int, datetime] = end_time_planned
+        self.end_time_planned: Optional[int | datetime] = end_time_planned
 
         # Note: actual should be derivable from the last process execution
         # should be set when all features are completed
         if isinstance(end_time_actual, str):
             end_time_actual = convert_to_datetime(end_time_actual)
-        self.end_time_actual: Optional[int, datetime] = end_time_actual
+        self.end_time_actual: Optional[int | datetime] = end_time_actual
 
         # delivery date
         if isinstance(delivery_date_requested, str):
             delivery_date_requested = convert_to_datetime(delivery_date_requested)
-        self.delivery_date_requested: Optional[int, datetime] = delivery_date_requested
+        self.delivery_date_requested: Optional[int | datetime] = delivery_date_requested
 
         if isinstance(delivery_date_planned, str):
             delivery_date_planned = convert_to_datetime(delivery_date_planned)
-        self.delivery_date_planned: Optional[int, datetime] = delivery_date_planned
+        self.delivery_date_planned: Optional[int | datetime] = delivery_date_planned
 
         if isinstance(delivery_date_actual, str):
             delivery_date_actual = convert_to_datetime(delivery_date_actual)
-        self.delivery_date_actual: Optional[int, datetime] = delivery_date_actual
+        self.delivery_date_actual: Optional[int | datetime] = delivery_date_actual
 
         # run time variable
-        self.feature_process_execution_match: dict[Feature: list[ProcessExecution]] = {}
+        self.feature_process_execution_match: dict[Feature, list[ProcessExecution]] = {}
 
     def __str__(self):
-        return (f"Order with ID '{self.identification}' from customer '{self.get_customer_name()}'; "
-                f"'{self.price}', '{self.get_product_names()}', '{self.get_product_class_names()}', "
-                f"'{self.get_feature_requested_names()}', '{self.get_feature_completed_names()}', "
-                f"'{self.order_date}', '{self.release_date_actual}', '{self.delivery_date_requested}', "
-                f"'{self.delivery_date_planned}', '{self.delivery_date_actual}', '{self.urgent}', "
-                f"'{self.feature_process_execution_match}'")
+        return (
+            f"Order with ID '{self.identification}' from customer '{self.get_customer_name()}'; "
+            f"'{self.price}', '{self.get_product_names()}', '{self.get_product_class_names()}', "
+            f"'{self.get_feature_requested_names()}', '{self.get_feature_completed_names()}', "
+            f"'{self.order_date}', '{self.release_date_actual}', '{self.delivery_date_requested}', "
+            f"'{self.delivery_date_planned}', '{self.delivery_date_actual}', '{self.urgent}', "
+            f"'{self.feature_process_execution_match}'"
+        )
 
     def copy(self):
         order_copy: Order = super(Order, self).copy()
         order_copy.features_completed = order_copy.features_completed.copy()
         order_copy.features_requested = order_copy.features_requested.copy()
-        order_copy.feature_process_execution_match = order_copy.feature_process_execution_match.copy()
+        order_copy.feature_process_execution_match = (
+            order_copy.feature_process_execution_match.copy()
+        )
 
         return order_copy
 
@@ -395,24 +486,22 @@ class Order(DynamicDigitalTwinObject):
                 progress_status = 0
 
         else:
-            progress_status = ((number_features_completed + 1e-9) /
-                               (number_features_requested + number_features_completed + 1e-9))
+            progress_status = (number_features_completed + 1e-9) / (
+                number_features_requested + number_features_completed + 1e-9
+            )
 
         return progress_status
 
     def get_feature_requested_names(self):
-        return [feature.name
-                for feature in self.features_requested]
+        return [feature.name for feature in self.features_requested]
 
     def get_feature_completed_names(self):
-        feature_completed_names = [feature.name
-                                   for feature in self.features_completed]
+        feature_completed_names = [feature.name for feature in self.features_completed]
         return feature_completed_names
 
     def get_product_names(self):
         """Names of the products already processed in the order"""
-        product_names = [product.name
-                         for product in self.products]
+        product_names = [product.name for product in self.products]
 
         return product_names
 
@@ -425,8 +514,9 @@ class Order(DynamicDigitalTwinObject):
 
     def get_product_class_names(self):
         """Names of the product classes to be processed in the order"""
-        product_class_names = [product_class.name
-                               for product_class in self.product_classes]
+        product_class_names = [
+            product_class.name for product_class in self.product_classes
+        ]
 
         return product_class_names
 
@@ -437,18 +527,22 @@ class Order(DynamicDigitalTwinObject):
         if None in process_executions_dict:
             process_executions_dict.pop(None)
         value_added_process_executions_nested = list(process_executions_dict.values())
-        value_added_process_executions_completed = [process_execution
-                                                    for process_execution_lst in value_added_process_executions_nested
-                                                    for process_execution in process_execution_lst]
+        value_added_process_executions_completed = [
+            process_execution
+            for process_execution_lst in value_added_process_executions_nested
+            for process_execution in process_execution_lst
+        ]
 
         return value_added_process_executions_completed
 
     def get_process_executions(self):
         """Returns the process_executions associated with the order"""
         process_executions_nested = list(self.feature_process_execution_match.values())
-        process_executions_completed = [process_execution
-                                        for process_execution_lst in process_executions_nested
-                                        for process_execution in process_execution_lst]
+        process_executions_completed = [
+            process_execution
+            for process_execution_lst in process_executions_nested
+            for process_execution in process_execution_lst
+        ]
 
         return process_executions_completed
 
@@ -456,9 +550,13 @@ class Order(DynamicDigitalTwinObject):
         """Sort the process executions according their time stamps (executed start time stamp)"""
         process_executions = self.get_process_executions()
 
-        process_executions_sorted = sorted(process_executions,
-                                           key=lambda process_execution: (process_execution.executed_start_time,
-                                                                          process_execution.get_process_lead_time()))
+        process_executions_sorted = sorted(
+            process_executions,
+            key=lambda process_execution: (
+                process_execution.executed_start_time,
+                process_execution.get_process_lead_time(),
+            ),
+        )
 
         return process_executions_sorted
 
@@ -468,14 +566,20 @@ class Order(DynamicDigitalTwinObject):
         The other features are marked as done.
         """
 
-        features_with_value_added_processes = [feature
-                                               for feature in self.features_requested
-                                               if not feature.is_not_chosen_option]
-        features_without_value_added_processes = [feature
-                                                  for feature in self.features_requested
-                                                  if feature.is_not_chosen_option]
+        features_with_value_added_processes = [
+            feature
+            for feature in self.features_requested
+            if not feature.is_not_chosen_option
+        ]
+        features_without_value_added_processes = [
+            feature
+            for feature in self.features_requested
+            if feature.is_not_chosen_option
+        ]
 
-        self.mark_features_without_value_added_processes_as_done(features_without_value_added_processes)
+        self.mark_features_without_value_added_processes_as_done(
+            features_without_value_added_processes
+        )
 
         return features_with_value_added_processes
 
@@ -503,20 +607,27 @@ class Order(DynamicDigitalTwinObject):
         delivery_date_actual: The delivery date actual of the order
         """
         if self.features_requested:
-            print(f"Warning: The order {self.identifier} is completed, but not all features have been completed")
+            print(
+                f"Warning: The order {self.identifier} is completed, but not all features have been completed"
+            )
 
         if delivery_date_actual is None:
             delivery_date_actual = datetime.now()
 
-        self.end_time_actual = delivery_date_actual  # ToDo: is the differentiation relevant?
+        self.end_time_actual = (
+            delivery_date_actual  # ToDo: is the differentiation relevant?
+        )
         self.delivery_date_actual = delivery_date_actual
 
     def add_process_execution(self, process_execution: ProcessExecution):
         """Add a process_execution that is associated with the order"""
-        self.feature_process_execution_match.setdefault(None,
-                                                        []).append(process_execution)
+        self.feature_process_execution_match.setdefault(None, []).append(
+            process_execution
+        )
 
-    def mark_features_without_value_added_processes_as_done(self, features_without_value_added_processes):
+    def mark_features_without_value_added_processes_as_done(
+        self, features_without_value_added_processes
+    ):
         """
         Used to mark features in the current_order as done which do not need any value_added_process.
         For example, the features no_ring describes only that no ring is chosen.
@@ -525,12 +636,11 @@ class Order(DynamicDigitalTwinObject):
         ----------
         features_without_value_added_processes: a list of features that did not have any value_added_processes
         """
-        self.features_requested = \
-            [feature_requested
-             for feature_requested in self.features_requested
-             if feature_requested not in features_without_value_added_processes]
-        for feature_without_value_added_process in features_without_value_added_processes:
-            self.complete_feature(feature_without_value_added_process)
+        self.features_requested = [
+            feature_requested
+            for feature_requested in self.features_requested
+            if feature_requested not in features_without_value_added_processes
+        ]
 
     def remove_feature(self, feature: Feature):
         """
@@ -544,9 +654,12 @@ class Order(DynamicDigitalTwinObject):
         if feature in self.features_requested:
             self.features_requested.remove(feature)
 
-    def complete_feature(self, feature_completed: Feature,
-                         process_executions: Optional[list[ProcessExecution] | ProcessExecution] = None,
-                         sequence_already_ensured: bool = False):
+    def complete_feature(
+        self,
+        feature_completed: Feature,
+        process_executions: Optional[list[ProcessExecution] | ProcessExecution] = None,
+        sequence_already_ensured: bool = False,
+    ):
         """
         Complete the feature based on all process_executions that are responsible for the feature completion
 
@@ -563,39 +676,58 @@ class Order(DynamicDigitalTwinObject):
             process_executions = [process_executions]
         process_executions: list[ProcessExecution]
 
-        feature_founded = [feature_requested
-                           for feature_requested in self.features_requested
-                           if feature_requested.identification == feature_completed.identification]
+        feature_founded = [
+            feature_requested
+            for feature_requested in self.features_requested
+            if feature_requested.identification == feature_completed.identification
+        ]
 
         # exceptions
-        if len(feature_founded) == 0:
-            feature_already_completed = [feature for feature in self.features_completed
-                                         if feature.identification == feature_completed.identification]
+        if len(feature_founded) == 0 and not feature_completed.is_not_chosen_option:
+            feature_already_completed = [
+                feature
+                for feature in self.features_completed
+                if feature.identification == feature_completed.identification
+            ]
             if not len(feature_already_completed) > 0:
-                raise ValueError(f"[{self.__class__.__name__}] complete_feature from the order '{self.identification}' "
-                                 f"/ '{self.external_identifications}' cannot be conducted "
-                                 f"because the feature '{feature_completed.name}' is not requested")
+                raise ValueError(
+                    f"[{self.__class__.__name__}] complete_feature from the order '{self.identification}' "
+                    f"/ '{self.external_identifications}' cannot be conducted "
+                    f"because the feature '{feature_completed.name}' is not requested"
+                )
 
         # complete feature
-        feature = feature_founded[0]
-        self.features_requested.remove(feature)
+        self.features_requested.remove(feature_completed)
         # .append leads to a not understandable behavior
         # because copy is related to the list - the feature remains the same object
-        self.features_completed = copy(self.features_completed) + [feature]
-        self.match_feature_process_executions(feature, process_executions)
+        self.features_completed = copy(self.features_completed) + [feature_completed]
 
         # update the dynamic attribute
         if process_executions:
+            self.match_feature_process_executions(feature_completed, process_executions)
             # find the last process_execution
-            last_process_execution_idx = np.argmax([process_execution.executed_end_time
-                                                    for process_execution in process_executions])
-            current_time = process_executions[last_process_execution_idx].get_latest_available_time_stamp()
-            self.update_attributes(process_execution=process_executions[last_process_execution_idx],
-                                   current_time=current_time,
-                                   features_completed=feature, sequence_already_ensured=sequence_already_ensured,
-                                   change_type="ADD")
+            last_process_execution_idx = np.argmax(
+                [
+                    process_execution.executed_end_time
+                    for process_execution in process_executions
+                ]
+            )
+            current_time = process_executions[
+                last_process_execution_idx
+            ].get_latest_available_time_stamp()
+            self.update_attributes(
+                process_execution=process_executions[last_process_execution_idx],
+                current_time=current_time,
+                features_completed=feature_completed,
+                sequence_already_ensured=sequence_already_ensured,
+                change_type="ADD",
+            )
 
-    def update_feature(self, feature: Feature, process_executions: Optional[list[ProcessExecution]] = None):
+    def update_feature(
+        self,
+        feature: Feature,
+        process_executions: Optional[list[ProcessExecution]] = None,
+    ):
         """
         Complete the feature based on all process_executions that are responsible for the feature completion
 
@@ -640,8 +772,10 @@ class Order(DynamicDigitalTwinObject):
                 self.products.append(part)
                 return
 
-        raise ValueError(f"[{self.__class__.__name__}] add_product cannot be conducted "
-                             f"because the part has a wrong entity_type")
+        raise ValueError(
+            f"[{self.__class__.__name__}] add_product cannot be conducted "
+            f"because the part has a wrong entity_type"
+        )
 
     def add_delivery_date_actual(self, delivery_date):
         """Add the delivery_date_actual"""
@@ -649,24 +783,31 @@ class Order(DynamicDigitalTwinObject):
         if not self.features_requested:
             self.delivery_date_actual = delivery_date
         else:
-            raise ValueError(f"[{self.__class__.__name__}] add_delivery_date_actual cannot be conducted "
-                             f"because not all features_requested are executed")
+            raise ValueError(
+                f"[{self.__class__.__name__}] add_delivery_date_actual cannot be conducted "
+                f"because not all features_requested are executed"
+            )
 
-    def match_feature_process_executions(self, feature: Feature, process_executions: list[ProcessExecution]):
+    def match_feature_process_executions(
+        self, feature: Feature, process_executions: list[ProcessExecution]
+    ):
         """Map a new process_execution to the feature (needed for the kpi calculation)"""
         # ToDo: the order request more than one equal feature - the assignment of the process_executions
         #  to the right feature is currently not implemented, which means: all process_executions
         #  of different features (which are equal) are mapped to the same feature
         if not self.feature_process_execution_match:
             if len(process_executions) > 1:
-                process_execution = sorted(process_executions,
-                                           key=lambda process_execution: process_execution.executed_start_time)[0]
+                process_execution = sorted(
+                    process_executions,
+                    key=lambda process_execution: process_execution.executed_start_time,
+                )[0]
             else:
                 process_execution = process_executions[0]
             self.start_time_actual = process_execution.executed_start_time
 
-        self.feature_process_execution_match.setdefault(feature,
-                                                        []).extend(process_executions)
+        self.feature_process_execution_match.setdefault(feature, []).extend(
+            process_executions
+        )
 
     def get_lead_time(self):
         if self.delivery_date_actual is None or self.release_date_actual is None:
@@ -724,13 +865,24 @@ class Order(DynamicDigitalTwinObject):
             not_completely_filled_attributes.append("features_requested")
         if not isinstance(self.features_completed, list):
             not_completely_filled_attributes.append("features_completed")
-        if not (isinstance(self.order_date, datetime) or isinstance(self.order_date, int)):
+        if not (
+            isinstance(self.order_date, datetime) or isinstance(self.order_date, int)
+        ):
             not_completely_filled_attributes.append("order_date")
-        if not (isinstance(self.delivery_date_requested, datetime) or isinstance(self.delivery_date_requested, int)):
+        if not (
+            isinstance(self.delivery_date_requested, datetime)
+            or isinstance(self.delivery_date_requested, int)
+        ):
             not_completely_filled_attributes.append("delivery_date_requested")
-        if not (isinstance(self.delivery_date_planned, datetime) or isinstance(self.delivery_date_planned, int)):
+        if not (
+            isinstance(self.delivery_date_planned, datetime)
+            or isinstance(self.delivery_date_planned, int)
+        ):
             not_completely_filled_attributes.append("delivery_date_planned")
-        if not (isinstance(self.delivery_date_actual, datetime) or isinstance(self.delivery_date_actual, int)):
+        if not (
+            isinstance(self.delivery_date_actual, datetime)
+            or isinstance(self.delivery_date_actual, int)
+        ):
             not_completely_filled_attributes.append("delivery_date_actual")
 
         if not_completely_filled_attributes:

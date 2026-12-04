@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026
+# This file was developed with AI assistance.
+#
+# Agent model of the board game factory (agent control version 2, schema ADR 0035),
+# referenced from models/scenarios/board_game.yaml. Same resources per agent as the
+# version 1 model board_game.xlsx.
+order_pool:
+  name: order_pool_agent
+resource_agents:
+- name: work_station_agent
+  resources:
+  - packaging_station_ws
+  - assembly_station_board_storage_s
+  - assembly_station_pieces_storage_s
+  - assembly_station_box_storage_s
+  - assembly_station_worker_storage_s
+  - staff_amr
+- name: storage_agent
+  resources:
+  - warehouse_w

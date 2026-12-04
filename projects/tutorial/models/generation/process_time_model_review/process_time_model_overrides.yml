@@ -1,0 +1,1299 @@
+proposal:
+  _transport_access_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 20.0
+    evidence:
+      executions: 6
+      mean: 20.0
+      std: 0.0
+      min: 20.0
+      max: 20.0
+      outlier_ratio: 0.0
+  _Surly_Long_Haul_Trucker_Rahmenkit_loading_warehouse_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 1.0
+    evidence:
+      executions: 11
+      mean: 1.0
+      std: 0.0
+      min: 1.0
+      max: 1.0
+      outlier_ratio: 0.0
+  _bicycle_frame_male_city_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 55.0
+    evidence:
+      executions: 11
+      mean: 55.0
+      std: 0.0
+      min: 55.0
+      max: 55.0
+      outlier_ratio: 0.0
+  _main_part_transport_p_vap name:
+    model_type: AdvancedModel
+    parameters:
+      value: 26.433735
+    evidence:
+      executions: 332
+      mean: 26.434
+      std: 8.723
+      min: 20.0
+      max: 45.0
+      outlier_ratio: 0.0
+  _suspension_suspension_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 106.0
+    evidence:
+      executions: 3
+      mean: 106.0
+      std: 0.0
+      min: 106.0
+      max: 106.0
+      outlier_ratio: 0.0
+  _baggage_carrier_male_city_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 124.0
+    evidence:
+      executions: 11
+      mean: 124.0
+      std: 0.0
+      min: 124.0
+      max: 124.0
+      outlier_ratio: 0.0
+  _paint_white_metallic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 402.0
+    evidence:
+      executions: 5
+      mean: 402.0
+      std: 0.0
+      min: 402.0
+      max: 402.0
+      outlier_ratio: 0.0
+  _Ortler_Bricktown_S_Damen_loading_warehouse_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 1.0
+    evidence:
+      executions: 1
+      mean: 1.0
+      std: 0.0
+      min: 1.0
+      max: 1.0
+      outlier_ratio: 0.0
+  _Radon_Scart_Light_Lady_loading_warehouse_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 1.0
+    evidence:
+      executions: 1
+      mean: 1.0
+      std: 0.0
+      min: 1.0
+      max: 1.0
+      outlier_ratio: 0.0
+  _bicycle_frame_female_trekking_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 32.0
+    evidence:
+      executions: 1
+      mean: 32.0
+      std: 0.0
+      min: 32.0
+      max: 32.0
+      outlier_ratio: 0.0
+  _bicycle_frame_female_city_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 54.0
+    evidence:
+      executions: 1
+      mean: 54.0
+      std: 0.0
+      min: 54.0
+      max: 54.0
+      outlier_ratio: 0.0
+  _suspension_suspension_terrain_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 129.0
+    evidence:
+      executions: 5
+      mean: 129.0
+      std: 0.0
+      min: 129.0
+      max: 129.0
+      outlier_ratio: 0.0
+  _baggage_carrier_female_city_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 121.0
+    evidence:
+      executions: 1
+      mean: 121.0
+      std: 0.0
+      min: 121.0
+      max: 121.0
+      outlier_ratio: 0.0
+  _baggage_carrier_female_trekking_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 108.0
+    evidence:
+      executions: 1
+      mean: 108.0
+      std: 0.0
+      min: 108.0
+      max: 108.0
+      outlier_ratio: 0.0
+  _suspension_suspension_trekking_comfort_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 124.0
+    evidence:
+      executions: 4
+      mean: 124.0
+      std: 0.0
+      min: 124.0
+      max: 124.0
+      outlier_ratio: 0.0
+  _paint_red_metallic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 409.0
+    evidence:
+      executions: 6
+      mean: 409.0
+      std: 0.0
+      min: 409.0
+      max: 409.0
+      outlier_ratio: 0.0
+  _brake_disc_disc_brakes_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 62.0
+    evidence:
+      executions: 13
+      mean: 62.0
+      std: 0.0
+      min: 62.0
+      max: 62.0
+      outlier_ratio: 0.0
+  _foot_pedal_gear_shift_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 106.0
+    evidence:
+      executions: 7
+      mean: 106.0
+      std: 0.0
+      min: 106.0
+      max: 106.0
+      outlier_ratio: 0.0
+  _handlebars_handlebar_racing_bike_without_ring_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 91.0
+    evidence:
+      executions: 4
+      mean: 91.0
+      std: 0.0
+      min: 91.0
+      max: 91.0
+      outlier_ratio: 0.0
+  _rear_wheel_rim_rims_terrain_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 64.0
+    evidence:
+      executions: 6
+      mean: 64.0
+      std: 0.0
+      min: 64.0
+      max: 64.0
+      outlier_ratio: 0.0
+  _Giant_Trinity_Advanced_Pro_Time_Trial_loading_warehouse_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 1.0
+    evidence:
+      executions: 2
+      mean: 1.0
+      std: 0.0
+      min: 1.0
+      max: 1.0
+      outlier_ratio: 0.0
+  _bicycle_frame_racing_bike_junior_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 1.0
+    evidence:
+      executions: 2
+      mean: 1.0
+      std: 0.0
+      min: 1.0
+      max: 1.0
+      outlier_ratio: 0.0
+  _rear_wheel_tire_wheel_trekking_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 110.0
+    evidence:
+      executions: 2
+      mean: 110.0
+      std: 0.0
+      min: 110.0
+      max: 110.0
+      outlier_ratio: 0.0
+  _handlebars_handlebar_comfort_with_sport_ring_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 89.0
+    evidence:
+      executions: 6
+      mean: 89.0
+      std: 0.0
+      min: 89.0
+      max: 89.0
+      outlier_ratio: 0.0
+  _suspension_suspension_terrain_extrem_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 111.0
+    evidence:
+      executions: 7
+      mean: 111.0
+      std: 0.0
+      min: 111.0
+      max: 111.0
+      outlier_ratio: 0.0
+  _brake_disc_disc_brakes_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 56.0
+    evidence:
+      executions: 3
+      mean: 56.0
+      std: 0.0
+      min: 56.0
+      max: 56.0
+      outlier_ratio: 0.0
+  _lighting_system_lightning_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 122.0
+    evidence:
+      executions: 4
+      mean: 122.0
+      std: 0.0
+      min: 122.0
+      max: 122.0
+      outlier_ratio: 0.0
+  _lighting_system_battery_lightning_comfort_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 109.0
+    evidence:
+      executions: 1
+      mean: 109.0
+      std: 0.0
+      min: 109.0
+      max: 109.0
+      outlier_ratio: 0.0
+  _rear_wheel_rim_rims_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 68.0
+    evidence:
+      executions: 2
+      mean: 68.0
+      std: 0.0
+      min: 68.0
+      max: 68.0
+      outlier_ratio: 0.0
+  _saddle_saddle_junior_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 73.0
+    evidence:
+      executions: 10
+      mean: 73.0
+      std: 0.0
+      min: 73.0
+      max: 73.0
+      outlier_ratio: 0.0
+  _front_wheel_rim_rims_terrain_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 118.0
+    evidence:
+      executions: 9
+      mean: 118.0
+      std: 0.0
+      min: 118.0
+      max: 118.0
+      outlier_ratio: 0.0
+  _front_wheel_rim_rims_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 125.0
+    evidence:
+      executions: 2
+      mean: 125.0
+      std: 0.0
+      min: 125.0
+      max: 125.0
+      outlier_ratio: 0.0
+  _trigger_switch_gear_shift_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 90.0
+    evidence:
+      executions: 7
+      mean: 90.0
+      std: 0.0
+      min: 90.0
+      max: 90.0
+      outlier_ratio: 0.0
+  _paint_blue_metallic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 401.0
+    evidence:
+      executions: 9
+      mean: 401.0
+      std: 0.0
+      min: 401.0
+      max: 401.0
+      outlier_ratio: 0.0
+  _brake_lever_disc_brakes_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 191.0
+    evidence:
+      executions: 13
+      mean: 191.0
+      std: 0.0
+      min: 191.0
+      max: 191.0
+      outlier_ratio: 0.0
+  _front_wheel_tire_wheel_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 80.0
+    evidence:
+      executions: 8
+      mean: 80.0
+      std: 0.0
+      min: 80.0
+      max: 80.0
+      outlier_ratio: 0.0
+  _grips/handlebar_tape_handlebar_comfort_with_sport_ring_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 64.0
+    evidence:
+      executions: 6
+      mean: 64.0
+      std: 0.0
+      min: 64.0
+      max: 64.0
+      outlier_ratio: 0.0
+  _brake_disc_rim_brakes_trekking_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 62.0
+    evidence:
+      executions: 2
+      mean: 62.0
+      std: 0.0
+      min: 62.0
+      max: 62.0
+      outlier_ratio: 0.0
+  _pedals_pedale_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 59.0
+    evidence:
+      executions: 5
+      mean: 59.0
+      std: 0.0
+      min: 59.0
+      max: 59.0
+      outlier_ratio: 0.0
+  _pedals_pedale_comfort_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 66.0
+    evidence:
+      executions: 3
+      mean: 66.0
+      std: 0.0
+      min: 66.0
+      max: 66.0
+      outlier_ratio: 0.0
+  _rear_wheel_rim_rims_terrain_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 57.0
+    evidence:
+      executions: 9
+      mean: 57.0
+      std: 0.0
+      min: 57.0
+      max: 57.0
+      outlier_ratio: 0.0
+  _saddle_saddle_trekking_female_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 61.0
+    evidence:
+      executions: 1
+      mean: 61.0
+      std: 0.0
+      min: 61.0
+      max: 61.0
+      outlier_ratio: 0.0
+  _brake_lever_disc_brakes_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 175.0
+    evidence:
+      executions: 3
+      mean: 175.0
+      std: 0.0
+      min: 175.0
+      max: 175.0
+      outlier_ratio: 0.0
+  _rear_wheel_tire_wheel_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 88.0
+    evidence:
+      executions: 8
+      mean: 88.0
+      std: 0.0
+      min: 88.0
+      max: 88.0
+      outlier_ratio: 0.0
+  _saddle_saddle_racing_bike_female_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 57.0
+    evidence:
+      executions: 5
+      mean: 57.0
+      std: 0.0
+      min: 57.0
+      max: 57.0
+      outlier_ratio: 0.0
+  _ring_handlebar_comfort_with_sport_ring_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 21.0
+    evidence:
+      executions: 6
+      mean: 21.0
+      std: 0.0
+      min: 21.0
+      max: 21.0
+      outlier_ratio: 0.0
+  _rear_mudguard_male_city_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 160.0
+    evidence:
+      executions: 10
+      mean: 160.0
+      std: 0.0
+      min: 160.0
+      max: 160.0
+      outlier_ratio: 0.0
+  _lighting_system_no_lightning_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 45.0
+    evidence:
+      executions: 10
+      mean: 45.0
+      std: 0.0
+      min: 45.0
+      max: 45.0
+      outlier_ratio: 0.0
+  _cassette/sprocket_gear_shift_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 37.0
+    evidence:
+      executions: 7
+      mean: 37.0
+      std: 0.0
+      min: 37.0
+      max: 37.0
+      outlier_ratio: 0.0
+  _rear_wheel_tire_wheel_terrain_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 90.0
+    evidence:
+      executions: 1
+      mean: 90.0
+      std: 0.0
+      min: 90.0
+      max: 90.0
+      outlier_ratio: 0.0
+  _foot_pedal_gear_shift_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 127.0
+    evidence:
+      executions: 8
+      mean: 127.0
+      std: 0.0
+      min: 127.0
+      max: 127.0
+      outlier_ratio: 0.0
+  _rear_mudguard_female_trekking_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 144.0
+    evidence:
+      executions: 1
+      mean: 144.0
+      std: 0.0
+      min: 144.0
+      max: 144.0
+      outlier_ratio: 0.0
+  _trigger_switch_gear_shift_terrain_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 80.0
+    evidence:
+      executions: 2
+      mean: 80.0
+      std: 0.0
+      min: 80.0
+      max: 80.0
+      outlier_ratio: 0.0
+  _front_wheel_tire_wheel_terrain_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 74.0
+    evidence:
+      executions: 1
+      mean: 74.0
+      std: 0.0
+      min: 74.0
+      max: 74.0
+      outlier_ratio: 0.0
+  _swingarm_gear_shift_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 87.0
+    evidence:
+      executions: 7
+      mean: 87.0
+      std: 0.0
+      min: 87.0
+      max: 87.0
+      outlier_ratio: 0.0
+  _rear_mudguard_female_city_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 154.0
+    evidence:
+      executions: 1
+      mean: 154.0
+      std: 0.0
+      min: 154.0
+      max: 154.0
+      outlier_ratio: 0.0
+  _chain_gear_shift_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 39.0
+    evidence:
+      executions: 7
+      mean: 39.0
+      std: 0.0
+      min: 39.0
+      max: 39.0
+      outlier_ratio: 0.0
+  _handlebars_handlebar_standard_with_horns_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 76.0
+    evidence:
+      executions: 4
+      mean: 76.0
+      std: 0.0
+      min: 76.0
+      max: 76.0
+      outlier_ratio: 0.0
+  _saddle_saddle_racing_bike_male_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 46.0
+    evidence:
+      executions: 3
+      mean: 46.0
+      std: 0.0
+      min: 46.0
+      max: 46.0
+      outlier_ratio: 0.0
+  _front_mudguard_male_city_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 115.0
+    evidence:
+      executions: 9
+      mean: 115.0
+      std: 0.0
+      min: 115.0
+      max: 115.0
+      outlier_ratio: 0.0
+  _front_mudguard_female_city_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 116.0
+    evidence:
+      executions: 1
+      mean: 116.0
+      std: 0.0
+      min: 116.0
+      max: 116.0
+      outlier_ratio: 0.0
+  _trigger_switch_gear_shift_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 84.0
+    evidence:
+      executions: 8
+      mean: 84.0
+      std: 0.0
+      min: 84.0
+      max: 84.0
+      outlier_ratio: 0.0
+  _front_wheel_rim_rims_terrain_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 61.0
+    evidence:
+      executions: 6
+      mean: 61.0
+      std: 0.0
+      min: 61.0
+      max: 61.0
+      outlier_ratio: 0.0
+  _cassette/sprocket_gear_shift_terrain_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 31.0
+    evidence:
+      executions: 2
+      mean: 31.0
+      std: 0.0
+      min: 31.0
+      max: 31.0
+      outlier_ratio: 0.0
+  _cassette/sprocket_gear_shift_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 25.0
+    evidence:
+      executions: 8
+      mean: 25.0
+      std: 0.0
+      min: 25.0
+      max: 25.0
+      outlier_ratio: 0.0
+  _foot_pedal_gear_shift_terrain_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 129.0
+    evidence:
+      executions: 2
+      mean: 129.0
+      std: 0.0
+      min: 129.0
+      max: 129.0
+      outlier_ratio: 0.0
+  _front_wheel_tire_wheel_trekking_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 94.0
+    evidence:
+      executions: 2
+      mean: 94.0
+      std: 0.0
+      min: 94.0
+      max: 94.0
+      outlier_ratio: 0.0
+  _swingarm_gear_shift_terrain_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 94.0
+    evidence:
+      executions: 2
+      mean: 94.0
+      std: 0.0
+      min: 94.0
+      max: 94.0
+      outlier_ratio: 0.0
+  _grips/handlebar_tape_handlebar_racing_bike_without_ring_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 50.0
+    evidence:
+      executions: 4
+      mean: 50.0
+      std: 0.0
+      min: 50.0
+      max: 50.0
+      outlier_ratio: 0.0
+  _chain_gear_shift_terrain_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 38.0
+    evidence:
+      executions: 2
+      mean: 38.0
+      std: 0.0
+      min: 38.0
+      max: 38.0
+      outlier_ratio: 0.0
+  _pedals_pedale_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 72.0
+    evidence:
+      executions: 8
+      mean: 72.0
+      std: 0.0
+      min: 72.0
+      max: 72.0
+      outlier_ratio: 0.0
+  _main_part_unloading_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 1.0
+    evidence:
+      executions: 18
+      mean: 1.0
+      std: 0.0
+      min: 1.0
+      max: 1.0
+      outlier_ratio: 0.0
+  _brake_lever_rim_brakes_trekking_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 180.0
+    evidence:
+      executions: 2
+      mean: 180.0
+      std: 0.0
+      min: 180.0
+      max: 180.0
+      outlier_ratio: 0.0
+  _customer_delivery_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 10.0
+    evidence:
+      executions: 18
+      mean: 10.0
+      std: 0.0
+      min: 10.0
+      max: 10.0
+      outlier_ratio: 0.0
+  _chain_guard_gear_shift_terrain_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 20.0
+    evidence:
+      executions: 2
+      mean: 20.0
+      std: 0.0
+      min: 20.0
+      max: 20.0
+      outlier_ratio: 0.0
+  _lighting_system_dynamo_lightning_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 122.0
+    evidence:
+      executions: 2
+      mean: 122.0
+      std: 0.0
+      min: 122.0
+      max: 122.0
+      outlier_ratio: 0.0
+  _suspension_suspension_trekking_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 123.0
+    evidence:
+      executions: 1
+      mean: 123.0
+      std: 0.0
+      min: 123.0
+      max: 123.0
+      outlier_ratio: 0.0
+  _ring_handlebar_standard_with_horns_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 21.0
+    evidence:
+      executions: 4
+      mean: 21.0
+      std: 0.0
+      min: 21.0
+      max: 21.0
+      outlier_ratio: 0.0
+  _front_mudguard_female_trekking_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 111.0
+    evidence:
+      executions: 1
+      mean: 111.0
+      std: 0.0
+      min: 111.0
+      max: 111.0
+      outlier_ratio: 0.0
+  _Focus_Raven_8_7_loading_warehouse_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 1.0
+    evidence:
+      executions: 5
+      mean: 1.0
+      std: 0.0
+      min: 1.0
+      max: 1.0
+      outlier_ratio: 0.0
+  _bicycle_frame_female_trekking_carbon_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 61.0
+    evidence:
+      executions: 5
+      mean: 61.0
+      std: 0.0
+      min: 61.0
+      max: 61.0
+      outlier_ratio: 0.0
+  _baggage_carrier_female_trekking_carbon_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 132.0
+    evidence:
+      executions: 5
+      mean: 132.0
+      std: 0.0
+      min: 132.0
+      max: 132.0
+      outlier_ratio: 0.0
+  _grips/handlebar_tape_handlebar_standard_with_horns_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 63.0
+    evidence:
+      executions: 4
+      mean: 63.0
+      std: 0.0
+      min: 63.0
+      max: 63.0
+      outlier_ratio: 0.0
+  _swingarm_gear_shift_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 78.0
+    evidence:
+      executions: 8
+      mean: 78.0
+      std: 0.0
+      min: 78.0
+      max: 78.0
+      outlier_ratio: 0.0
+  _chain_gear_shift_racing_bike_pro_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 64.0
+    evidence:
+      executions: 8
+      mean: 64.0
+      std: 0.0
+      min: 64.0
+      max: 64.0
+      outlier_ratio: 0.0
+  _handlebars_handlebar_Retro_with_horn_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 94.0
+    evidence:
+      executions: 4
+      mean: 94.0
+      std: 0.0
+      min: 94.0
+      max: 94.0
+      outlier_ratio: 0.0
+  _brake_disc_rim_brakes_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 58.0
+    evidence:
+      executions: 1
+      mean: 58.0
+      std: 0.0
+      min: 58.0
+      max: 58.0
+      outlier_ratio: 0.0
+  _rear_wheel_tire_wheel_racing_bike_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 75.0
+    evidence:
+      executions: 4
+      mean: 75.0
+      std: 0.0
+      min: 75.0
+      max: 75.0
+      outlier_ratio: 0.0
+  _front_wheel_tire_wheel_racing_bike_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 91.0
+    evidence:
+      executions: 4
+      mean: 91.0
+      std: 0.0
+      min: 91.0
+      max: 91.0
+      outlier_ratio: 0.0
+  _lighting_system_battery_lightning_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 94.0
+    evidence:
+      executions: 2
+      mean: 94.0
+      std: 0.0
+      min: 94.0
+      max: 94.0
+      outlier_ratio: 0.0
+  _brake_lever_rim_brakes_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 191.0
+    evidence:
+      executions: 1
+      mean: 191.0
+      std: 0.0
+      min: 191.0
+      max: 191.0
+      outlier_ratio: 0.0
+  _rear_mudguard_female_trekking_carbon_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 148.0
+    evidence:
+      executions: 5
+      mean: 148.0
+      std: 0.0
+      min: 148.0
+      max: 148.0
+      outlier_ratio: 0.0
+  _ring_handlebar_Retro_with_horn_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 25.0
+    evidence:
+      executions: 4
+      mean: 25.0
+      std: 0.0
+      min: 25.0
+      max: 25.0
+      outlier_ratio: 0.0
+  _grips/handlebar_tape_handlebar_Retro_with_horn_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 77.0
+    evidence:
+      executions: 4
+      mean: 77.0
+      std: 0.0
+      min: 77.0
+      max: 77.0
+      outlier_ratio: 0.0
+  _front_mudguard_female_trekking_carbon_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 135.0
+    evidence:
+      executions: 5
+      mean: 135.0
+      std: 0.0
+      min: 135.0
+      max: 135.0
+      outlier_ratio: 0.0
+  _front_wheel_rim_rims_racing_bike_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 73.0
+    evidence:
+      executions: 1
+      mean: 73.0
+      std: 0.0
+      min: 73.0
+      max: 73.0
+      outlier_ratio: 0.0
+  _handlebars_handlebar_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 92.0
+    evidence:
+      executions: 1
+      mean: 92.0
+      std: 0.0
+      min: 92.0
+      max: 92.0
+      outlier_ratio: 0.0
+  _pedals_pedale_trekking_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 57.0
+    evidence:
+      executions: 1
+      mean: 57.0
+      std: 0.0
+      min: 57.0
+      max: 57.0
+      outlier_ratio: 0.0
+  _rear_wheel_rim_rims_racing_bike_standard_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 48.0
+    evidence:
+      executions: 1
+      mean: 48.0
+      std: 0.0
+      min: 48.0
+      max: 48.0
+      outlier_ratio: 0.0
+  _ring_handlebar_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 53.0
+    evidence:
+      executions: 1
+      mean: 53.0
+      std: 0.0
+      min: 53.0
+      max: 53.0
+      outlier_ratio: 0.0
+  _grips/handlebar_tape_handlebar_racing_bike_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 57.0
+    evidence:
+      executions: 1
+      mean: 57.0
+      std: 0.0
+      min: 57.0
+      max: 57.0
+      outlier_ratio: 0.0
+  _rear_wheel_tire_wheel_sport_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 92.0
+    evidence:
+      executions: 4
+      mean: 92.0
+      std: 0.0
+      min: 92.0
+      max: 92.0
+      outlier_ratio: 0.0
+  _front_wheel_tire_wheel_sport_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 73.0
+    evidence:
+      executions: 4
+      mean: 73.0
+      std: 0.0
+      min: 73.0
+      max: 73.0
+      outlier_ratio: 0.0
+  _pedals_pedale_sport_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 45.0
+    evidence:
+      executions: 2
+      mean: 45.0
+      std: 0.0
+      min: 45.0
+      max: 45.0
+      outlier_ratio: 0.0
+  _foot_pedal_gear_shift_standard_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 133.0
+    evidence:
+      executions: 1
+      mean: 133.0
+      std: 0.0
+      min: 133.0
+      max: 133.0
+      outlier_ratio: 0.0
+  _rear_wheel_rim_rims_trekking_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 59.0
+    evidence:
+      executions: 1
+      mean: 59.0
+      std: 0.0
+      min: 59.0
+      max: 59.0
+      outlier_ratio: 0.0
+  _cassette/sprocket_gear_shift_standard_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 39.0
+    evidence:
+      executions: 1
+      mean: 39.0
+      std: 0.0
+      min: 39.0
+      max: 39.0
+      outlier_ratio: 0.0
+  _swingarm_gear_shift_standard_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 101.0
+    evidence:
+      executions: 1
+      mean: 101.0
+      std: 0.0
+      min: 101.0
+      max: 101.0
+      outlier_ratio: 0.0
+  _front_wheel_rim_rims_trekking_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 62.0
+    evidence:
+      executions: 1
+      mean: 62.0
+      std: 0.0
+      min: 62.0
+      max: 62.0
+      outlier_ratio: 0.0
+  _trigger_switch_gear_shift_standard_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 77.0
+    evidence:
+      executions: 1
+      mean: 77.0
+      std: 0.0
+      min: 77.0
+      max: 77.0
+      outlier_ratio: 0.0
+  _chain_gear_shift_standard_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 54.0
+    evidence:
+      executions: 1
+      mean: 54.0
+      std: 0.0
+      min: 54.0
+      max: 54.0
+      outlier_ratio: 0.0
+  _chain_guard_gear_shift_standard_electric_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 33.0
+    evidence:
+      executions: 1
+      mean: 33.0
+      std: 0.0
+      min: 33.0
+      max: 33.0
+      outlier_ratio: 0.0
+  _foot_pedal_gear_shift_terrain_mechanic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 112.0
+    evidence:
+      executions: 1
+      mean: 112.0
+      std: 0.0
+      min: 112.0
+      max: 112.0
+      outlier_ratio: 0.0
+  _trigger_switch_gear_shift_terrain_mechanic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 97.0
+    evidence:
+      executions: 1
+      mean: 97.0
+      std: 0.0
+      min: 97.0
+      max: 97.0
+      outlier_ratio: 0.0
+  _cassette/sprocket_gear_shift_terrain_mechanic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 33.0
+    evidence:
+      executions: 1
+      mean: 33.0
+      std: 0.0
+      min: 33.0
+      max: 33.0
+      outlier_ratio: 0.0
+  _swingarm_gear_shift_terrain_mechanic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 84.0
+    evidence:
+      executions: 1
+      mean: 84.0
+      std: 0.0
+      min: 84.0
+      max: 84.0
+      outlier_ratio: 0.0
+  _chain_gear_shift_terrain_mechanic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 53.0
+    evidence:
+      executions: 1
+      mean: 53.0
+      std: 0.0
+      min: 53.0
+      max: 53.0
+      outlier_ratio: 0.0
+  _chain_guard_gear_shift_terrain_mechanic_pp_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 43.0
+    evidence:
+      executions: 1
+      mean: 43.0
+      std: 0.0
+      min: 43.0
+      max: 43.0
+      outlier_ratio: 0.0

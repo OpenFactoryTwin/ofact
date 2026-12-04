@@ -11,6 +11,7 @@ License for the specific language governing permissions and limitations
 under the License.
 
 SPDX-License-Identifier: Apache-2.0
+This file was developed with AI assistance.
 #############################################################
 
 Encapsulates all kins of distributions, that return a random number. All Distribution has tbe
@@ -38,14 +39,11 @@ from ofact.twin.state_model.serialization import Serializable
 
 
 class ProbabilityDistribution(Serializable, metaclass=ABCMeta):
-
     def __init__(self):
         pass
 
     @abstractmethod
-    def get_random_number(self,
-                          weight=None,
-                          negative_values_allowed: bool = False):
+    def get_random_number(self, weight=None, negative_values_allowed: bool = False):
         pass
 
     def get_expected_value(self):
@@ -71,16 +69,16 @@ class ProbabilityDistribution(Serializable, metaclass=ABCMeta):
 
     def representation(self):
         """The representation of the object is unambiguous"""
-        items = ("%s = %r" % (k, v)
-                 for k, v in self.__dict__.items())
-        object_representation = "<%s: {%s}>" % (self.__class__.__name__, ', '.join(items))
+        items = ("%s = %r" % (k, v) for k, v in self.__dict__.items())
+        object_representation = "<%s: {%s}>" % (
+            self.__class__.__name__,
+            ", ".join(items),
+        )
         return object_representation
 
 
 class SingleValueDistribution(ProbabilityDistribution):
-
-    def __init__(self,
-                 value: float):
+    def __init__(self, value: float):
         super().__init__()
         if not isinstance(value, float):
             try:
@@ -95,8 +93,7 @@ class SingleValueDistribution(ProbabilityDistribution):
 
         return single_value_distribution_copy
 
-    def get_random_number(self, weight=None,
-                          negative_values_allowed: bool = False):
+    def get_random_number(self, weight=None, negative_values_allowed: bool = False):
         if negative_values_allowed:
             return self.value
         elif self.value > 0.0:
@@ -118,11 +115,12 @@ class SingleValueDistribution(ProbabilityDistribution):
 
 
 class BernoulliDistribution(ProbabilityDistribution):
-
-    def __init__(self,
-                 probability: float,
-                 not_successful_value: float = 0.0,
-                 successful_value: float = 1.0):
+    def __init__(
+        self,
+        probability: float,
+        not_successful_value: float = 0.0,
+        successful_value: float = 1.0,
+    ):
         super().__init__()
         self.probability: float = probability  # probability for a not successful value
         self.not_successful_value: float = not_successful_value
@@ -150,25 +148,33 @@ class BernoulliDistribution(ProbabilityDistribution):
         else:
             return 0
 
+    def get_expected_value(self) -> float:
+        """Return the mean of the two values, weighted as the sampling draws them."""
+        return (
+            self.probability * self.successful_value
+            + (1 - self.probability) * self.not_successful_value
+        )
+
     @classmethod
     def get_parameters(cls) -> dict[str, object]:
-        parameters = {"probability": float,
-                      "not_successful_value": float,
-                      "successful_value": float}
+        parameters = {
+            "probability": float,
+            "not_successful_value": float,
+            "successful_value": float,
+        }
         return parameters
 
     def get_parameters_with_values(self) -> dict[str, object]:
-        parameters = {"probability": self.probability,
-                      "not_successful_value": self.not_successful_value,
-                      "successful_value": self.successful_value}
+        parameters = {
+            "probability": self.probability,
+            "not_successful_value": self.not_successful_value,
+            "successful_value": self.successful_value,
+        }
         return parameters
 
 
 class NormalDistribution(ProbabilityDistribution):
-
-    def __init__(self,
-                 mue: float,
-                 sigma: float = 1):
+    def __init__(self, mue: float, sigma: float = 1):
         super().__init__()
         self.mue = mue
 
@@ -199,11 +205,9 @@ class NormalDistribution(ProbabilityDistribution):
 
     @classmethod
     def get_parameters(cls) -> dict[str, object]:
-        parameters = {"mue": float,
-                      "sigma": float}
+        parameters = {"mue": float, "sigma": float}
         return parameters
 
     def get_parameters_with_values(self) -> dict[str, object]:
-        parameters = {"mue": self.mue,
-                      "sigma": self.sigma}
+        parameters = {"mue": self.mue, "sigma": self.sigma}
         return parameters

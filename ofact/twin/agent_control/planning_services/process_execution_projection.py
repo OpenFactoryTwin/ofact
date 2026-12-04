@@ -12,8 +12,14 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 # Imports Part 3: Project Imports
-from ofact.twin.state_model.entities import (Warehouse, Storage, NonStationaryResource,
-                                             WorkStation, ConveyorBelt, StationaryResource)
+from ofact.twin.state_model.entities import (
+    Warehouse,
+    Storage,
+    NonStationaryResource,
+    WorkStation,
+    ConveyorBelt,
+    StationaryResource,
+)
 from ofact.twin.state_model.processes import ProcessExecution
 
 if TYPE_CHECKING:
@@ -21,23 +27,35 @@ if TYPE_CHECKING:
 
 
 class ProcessExecutionsProjection:
-
     def __init__(self, resource):
         """
         The projection into the future is based on planned process_executions_components which determine the future behaviour
         :param resource: The projection object which is focussed
         """
-        if not (isinstance(resource, Warehouse) or isinstance(resource, Storage) or
-                isinstance(resource, NonStationaryResource) or isinstance(resource, WorkStation) or
-                isinstance(resource, ConveyorBelt)):
+        if not (
+            isinstance(resource, Warehouse)
+            or isinstance(resource, Storage)
+            or isinstance(resource, NonStationaryResource)
+            or isinstance(resource, WorkStation)
+            or isinstance(resource, ConveyorBelt)
+        ):
             raise NotImplementedError
 
         self.resource = resource
-        self.process_executions = np.array([], dtype=np.dtype([('timestamps', 'datetime64[s]'),
-                                                               ('duration', 'timedelta64[s]'),
-                                                               ('process_executions', 'object')]))
+        self.process_executions = np.array(
+            [],
+            dtype=np.dtype(
+                [
+                    ("timestamps", "datetime64[s]"),
+                    ("duration", "timedelta64[s]"),
+                    ("process_executions", "object"),
+                ]
+            ),
+        )
 
-    def add_planned_process_execution(self, planned_process_execution: ProcessExecution):
+    def add_planned_process_execution(
+        self, planned_process_execution: ProcessExecution
+    ):
         """Add planned process_executions_component to project their future impact for example for
         the available capacity of an entity"""
 
@@ -55,31 +73,46 @@ class ProcessExecutionsProjection:
 
         timestamp_ = planned_process_execution.executed_start_time
         time_duration = planned_process_execution.get_process_lead_time()
-        self.process_executions = \
-            np.insert(self.process_executions, [0],
-                      [(timestamp_, time_duration, planned_process_execution)], axis=0)
+        self.process_executions = np.insert(
+            self.process_executions,
+            [0],
+            [(timestamp_, time_duration, planned_process_execution)],
+            axis=0,
+        )
 
         # to ensure that the processes that have time are noted first, the duration is also considered
-        self.process_executions = self.process_executions[self.process_executions[["timestamps", "duration"]].argsort()]
+        self.process_executions = self.process_executions[
+            self.process_executions[["timestamps", "duration"]].argsort()
+        ]
 
-    def remove_planned_process_executions(self, process_executions_to_remove: list[ProcessExecution]):
+    def remove_planned_process_executions(
+        self, process_executions_to_remove: list[ProcessExecution]
+    ):
         """Remove a list of process_executions_components because they lost their relevance for projections.
         Reasons can be rejections of proposals or actual_process_executions take place"""
         removed = False
         for process_execution_to_remove in process_executions_to_remove:
-            idx = np.where(process_execution_to_remove ==
-                           self.process_executions["process_executions"])
+            idx = np.where(
+                process_execution_to_remove
+                == self.process_executions["process_executions"]
+            )
 
             if idx[0].size:
-                self.process_executions = np.delete(self.process_executions, obj=idx, axis=0)
+                self.process_executions = np.delete(
+                    self.process_executions, obj=idx, axis=0
+                )
                 removed = True
                 # print(self.resource, "ProcessExecution Removed")
 
         # if not removed:
         #     pass
 
-    def get_free_storage_capacities_at(self, entity_types: list[EntityType], at: datetime,
-                                       duration: timedelta | None = None):
+    def get_free_storage_capacities_at(
+        self,
+        entity_types: list[EntityType],
+        at: datetime,
+        duration: timedelta | None = None,
+    ):
         """Get the capacity for a specific 'entity_type' 'at' a specific datetime"""
         if at is None:
             raise ValueError("Projection not possible")
@@ -99,24 +132,41 @@ class ProcessExecutionsProjection:
                 break  # ToDo: consider duration
 
             # query if resource is the origin or the destination
-            if process_execution.origin.identification != process_execution.destination.identification:
+            if (
+                process_execution.origin.identification
+                != process_execution.destination.identification
+            ):
                 # did not remain in the same resource
-                for entity_type_process_execution in process_execution.get_main_entity_types():
+                for (
+                    entity_type_process_execution
+                ) in process_execution.get_main_entity_types():
                     for entity_type in entity_types:
-                        if entity_type.check_entity_type_match(entity_type_process_execution):
-                            if self.resource.identification == process_execution.origin.identification:
+                        if entity_type.check_entity_type_match(
+                            entity_type_process_execution
+                        ):
+                            if (
+                                self.resource.identification
+                                == process_execution.origin.identification
+                            ):
                                 entry_exit_abs[entity_type] -= 1
-                            elif self.resource.identification == process_execution.destination.identification:
+                            elif (
+                                self.resource.identification
+                                == process_execution.destination.identification
+                            ):
                                 entry_exit_abs[entity_type] += 1
 
         if already_executed_process_executions:
             self.remove_planned_process_executions(already_executed_process_executions)
 
-        available_capacities_now = {entity_type: self.resource.get_available_capacity_entity_type(entity_type)
-                                    for entity_type in entity_types}
+        available_capacities_now = {
+            entity_type: self.resource.get_available_capacity_entity_type(entity_type)
+            for entity_type in entity_types
+        }
 
-        capacities_at = {entity_type: available_capacities_now[entity_type] + single_entry_exit_abs
-                         for entity_type, single_entry_exit_abs in entry_exit_abs.items()}
+        capacities_at = {
+            entity_type: available_capacities_now[entity_type] + single_entry_exit_abs
+            for entity_type, single_entry_exit_abs in entry_exit_abs.items()
+        }
 
         return capacities_at
 
@@ -127,8 +177,13 @@ class ProcessExecutionsProjection:
         if filter_[0].shape[0]:
             index = filter_[0][-1]
 
-            if isinstance(self.process_executions["process_executions"][index].destination, StationaryResource):
-                resource = self.process_executions["process_executions"][index].destination
+            if isinstance(
+                self.process_executions["process_executions"][index].destination,
+                StationaryResource,
+            ):
+                resource = self.process_executions["process_executions"][
+                    index
+                ].destination
 
             else:
                 resource = self.process_executions["process_executions"][index].origin
@@ -137,8 +192,12 @@ class ProcessExecutionsProjection:
 
         return resource.get_position()
 
-    def get_positions_time_periods(self, start_time: datetime | None, end_time: datetime | None,
-                                   time_slot_duration_restriction=None):
+    def get_positions_time_periods(
+        self,
+        start_time: datetime | None,
+        end_time: datetime | None,
+        time_slot_duration_restriction=None,
+    ):
         """
         Determine the positions of the resource (self) in a time_period (additional mapping positions and
         free time periods/ unplanned time)
@@ -161,54 +220,81 @@ class ProcessExecutionsProjection:
         if index_start is not None and index_end is not None:
             resource_positions = []
             consider_first_origin = False
-            process_execution = self.process_executions["process_executions"][index_start]
+            process_execution = self.process_executions["process_executions"][
+                index_start
+            ]
             if start_time is None or end_time is None:
                 consider_first_origin = True
             elif process_execution.executed_time <= end_time:
                 consider_first_origin = True
             if consider_first_origin:
-                resource_positions.append(((None, process_execution.executed_start_time),
-                                           process_execution.origin.get_position()))
+                resource_positions.append(
+                    (
+                        (None, process_execution.executed_start_time),
+                        process_execution.origin.get_position(),
+                    )
+                )
                 # ToDo: time_slot_duration_restriction should be used if #current_time available
 
-            first_process_execution = self.process_executions["process_executions"][index_start]
+            first_process_execution = self.process_executions["process_executions"][
+                index_start
+            ]
             while index_start <= index_end:
                 index_start += 1
 
-                if index_start > index_end or index_end > len(self.process_executions["process_executions"]):
+                if index_start > index_end or index_end > len(
+                    self.process_executions["process_executions"]
+                ):
                     break
 
-                second_process_execution = self.process_executions["process_executions"][index_start]
+                second_process_execution = self.process_executions[
+                    "process_executions"
+                ][index_start]
 
                 slot_relevant = True
                 if time_slot_duration_restriction:
-                    real_time_slot = \
-                        second_process_execution.executed_start_time - first_process_execution.executed_end_time
+                    real_time_slot = (
+                        second_process_execution.executed_start_time
+                        - first_process_execution.executed_end_time
+                    )
 
                     if not (real_time_slot >= time_slot_duration_restriction):
                         # non-stationary resources change their positions -
                         # therefore, the current positions are not usable
                         slot_relevant = False
-                    if isinstance(first_process_execution.destination, NonStationaryResource):
+                    if isinstance(
+                        first_process_execution.destination, NonStationaryResource
+                    ):
                         slot_relevant = False
 
                 if slot_relevant:
                     resource_positions.append(
-                        ((first_process_execution.executed_end_time,
-                          second_process_execution.executed_start_time),
-                         first_process_execution.destination.get_position()))
+                        (
+                            (
+                                first_process_execution.executed_end_time,
+                                second_process_execution.executed_start_time,
+                            ),
+                            first_process_execution.destination.get_position(),
+                        )
+                    )
 
                 first_process_execution = second_process_execution
 
         else:
-            resource_positions = [((start_time, end_time), self.resource.get_position())]
+            resource_positions = [
+                ((start_time, end_time), self.resource.get_position())
+            ]
 
         resource_positions_unique = list(set(resource_positions))
 
         return resource_positions_unique
 
-    def get_positions_within_time_period(self, start_time: datetime | None, end_time: datetime | None,
-                                         time_slot_duration_restriction=None):
+    def get_positions_within_time_period(
+        self,
+        start_time: datetime | None,
+        end_time: datetime | None,
+        time_slot_duration_restriction=None,
+    ):
         """
         Determine the positions of the resource (self) in a time_period
         :param start_time: the start_time of the time_period
@@ -217,7 +303,9 @@ class ProcessExecutionsProjection:
         Used to filter the positions to possible start positions for a process_execution afterwards
         """
 
-        positions_time_periods = self.get_positions_time_periods(start_time, end_time, time_slot_duration_restriction)
+        positions_time_periods = self.get_positions_time_periods(
+            start_time, end_time, time_slot_duration_restriction
+        )
         # take always the second element of each tuple in the list
         return list(list(zip(*positions_time_periods))[1])
 

@@ -1,0 +1,13 @@
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+torch>=2.3
+openpyxl>=3.1
+joblib>=1.4
+pytest>=8.2
+httpx>=0.27
+jupyter>=1.0
+lightgbm>=4.0
+plotly>=5.24
+requests>=2.32
+

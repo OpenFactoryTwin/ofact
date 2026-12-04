@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026
+# This file was developed with AI assistance.
+#
+# t_shirt scenario for agent_control_v2 (schema: ADR 0021).
+# Read with: ScenarioConfig.from_file("t_shirt_v2.yaml")
+
+version: 1
+
+scenario:
+  name: t_shirt
+  state_model: ../state/t_shirt_factory.xlsx
+  start: 2025-07-04T07:00:00
+  end: {all_orders_finished: true}  # like v1: the run ends when the orders are done (T-0126)
+  tick: 1s
+
+runtime:
+  time_provider: in_process
+  transport: in_process
+
+profile: fast
+
+release:
+  # event: no polling; woken by completion reports, new orders, proposals and the
+  # next planned start; a cycle capped by max_simultaneously_released continues in
+  # the same tick until the WIP is full (2026-11-02). periodic polls every tick
+  trigger: {mode: event}
+  # v2 OrderAgents report completion; the StateModel order is not written by agents
+  criterion: {type: CONWIP, target_con_wip: 4, wip_measure: ACTIVE_ORDER_AGENTS}
+  priority: {strategy: urgency, descending: true}
+  execution: {max_simultaneously_released: 1}
+  init: {seed_orders: true, reconstruct_wip: true}
+
+order_agent:
+  retry_budget: 2
+  retry_shift: 1min
+
+engine:
+  start_mode: pull_forward
+  max_delay: null  # wait for every delay, no failure by delay (user 2026-11-01)
+  failure_policy: advance
+
+agents:
+  order_pool:
+    name: order_pool_agent
+  resource_agents:
+    - name: screen_printer_agent
+      resources: [screen_printer_ws]
+    - name: dtg_printer_agent
+      resources: [dtg_printer_ws]
+    - name: warehouse_agent
+      resources: [main_warehouse_w]
+    # one ResourceAgent per carrier (an agent may also hold a pool, ADR 0023)
+    - name: main_part_agv0_agent
+      resources: [main_part_agv0_nsr]
+    - name: main_part_agv1_agent
+      resources: [main_part_agv1_nsr]
+    - name: main_part_agv2_agent
+      resources: [main_part_agv2_nsr]
+    - name: main_part_agv3_agent
+      resources: [main_part_agv3_nsr]
+    - name: main_part_agv4_agent
+      resources: [main_part_agv4_nsr]
+    - name: main_part_agv5_agent
+      resources: [main_part_agv5_nsr]
+    - name: individual_part_agv0_agent
+      resources: [individual_part_agv0_nsr]
+    - name: individual_part_agv1_agent
+      resources: [individual_part_agv1_nsr]
+    - name: individual_part_agv2_agent
+      resources: [individual_part_agv2_nsr]
+    - name: individual_part_agv3_agent
+      resources: [individual_part_agv3_nsr]
+    - name: individual_part_agv4_agent
+      resources: [individual_part_agv4_nsr]
+    - name: individual_part_agv5_agent
+      resources: [individual_part_agv5_nsr]

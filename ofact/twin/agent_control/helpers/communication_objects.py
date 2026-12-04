@@ -3,6 +3,7 @@ The communication_object is used for the communication of greater objects.
 To avoid the serializing - only the object identification_s is communicated as reference and the object is stored in
 the agents_model
 """
+
 from copy import copy, deepcopy
 from typing import TYPE_CHECKING, List
 
@@ -34,7 +35,6 @@ class CommunicationObject:
 
 
 class ObjectCO(CommunicationObject):
-
     def __init__(self, content_object, identification=None):
         super(ObjectCO, self).__init__(identification=identification)
         self.content_object = content_object
@@ -44,7 +44,6 @@ class ObjectCO(CommunicationObject):
 
 
 class ListCO(CommunicationObject):
-
     def __init__(self, content_list: list, identification=None):
         super(ListCO, self).__init__(identification=identification)
         self.content_list: list = content_list
@@ -54,7 +53,6 @@ class ListCO(CommunicationObject):
 
 
 class DictCO(CommunicationObject):
-
     def __init__(self, content_dict: dict, identification=None):
         super(DictCO, self).__init__(identification=identification)
         self.content_dict: dict = content_dict
@@ -66,7 +64,12 @@ class DictCO(CommunicationObject):
 class CoordinationCO(CommunicationObject):
     """Used to request the central coordination of some scheduling objects"""
 
-    def __init__(self, process_executions_components: list, resources_preferences: dict, identification=None):
+    def __init__(
+        self,
+        process_executions_components: list,
+        resources_preferences: dict,
+        identification=None,
+    ):
         super(CoordinationCO, self).__init__(identification=identification)
         self.process_executions_components: list = process_executions_components
         self.resources_preferences: dict = resources_preferences
@@ -77,7 +80,6 @@ class CoordinationCO(CommunicationObject):
 
 
 class AvailabilityInformationCO(CommunicationObject):
-
     def __init__(self, processes, start_time_stamp, round, identification=None):
         super(AvailabilityInformationCO, self).__init__(identification=identification)
         self.processes: List = processes
@@ -90,13 +92,23 @@ class AvailabilityInformationCO(CommunicationObject):
 
 
 class TransportScheduleCO(CommunicationObject):
-
-    def __init__(self,  start_time_begin_64, transport_process_executions, support_resource, identification=None):
+    def __init__(
+        self,
+        start_time_begin_64,
+        transport_process_executions,
+        support_resource,
+        identification=None,
+    ):
         super(TransportScheduleCO, self).__init__(identification=identification)
         self.transport_process_executions: List = transport_process_executions
         self.support_resource = support_resource
         self.start_time_begin_64 = start_time_begin_64
 
     def get_msg_content(self):
-        msg_content = (self.identification, self.transport_process_executions, self.support_resource, self.start_time_begin_64)
+        msg_content = (
+            self.identification,
+            self.transport_process_executions,
+            self.support_resource,
+            self.start_time_begin_64,
+        )
         return msg_content

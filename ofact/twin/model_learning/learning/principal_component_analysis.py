@@ -14,8 +14,12 @@ import torch
 from sklearn.decomposition import PCA
 
 
-def get_pca(input_data: torch.tensor, n_components: int, pca: Optional[PCA] = None, print_per_component=False) -> \
-        [PCA, torch.tensor]:
+def get_pca(
+    input_data: torch.tensor,
+    n_components: int,
+    pca: Optional[PCA] = None,
+    print_per_component=False,
+) -> [PCA, torch.tensor]:
     """
     The Principal Component Analysis (PCA) is used to raise the variance in the dimensions of the data.
     This is done to simplify the procedure of learning the model.
@@ -33,7 +37,9 @@ def get_pca(input_data: torch.tensor, n_components: int, pca: Optional[PCA] = No
     fitted_pca = torch.tensor(fitted_pca)
 
     exp_variance = torch.tensor(pca.explained_variance_ratio_)
-    print(f"Total variance explained: {torch.sum(exp_variance):.5} ({n_components} dimensions)")
+    print(
+        f"Total variance explained: {torch.sum(exp_variance):.5} ({n_components} dimensions)"
+    )
     if print_per_component:
         print(f"\nPer component: {exp_variance}")
 

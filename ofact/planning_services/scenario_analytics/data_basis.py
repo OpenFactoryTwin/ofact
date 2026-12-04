@@ -11,6 +11,7 @@ License for the specific language governing permissions and limitations
 under the License.
 
 SPDX-License-Identifier: Apache-2.0
+This file was developed with AI assistance.
 #############################################################
 
 The file contains the data-basis for the kpi calculation/ scenario analytics.
@@ -28,7 +29,6 @@ classes:
 # Imports Part 1: Standard Imports
 from __future__ import annotations
 
-import datetime
 import warnings
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional
@@ -52,13 +52,14 @@ if TYPE_CHECKING:
 # Module-Specific Constants
 MEMOIZATION_MAX = 20000
 # Ignore Feature Warnings from pandas modul
-warnings.simplefilter(action='ignore', category=FutureWarning)
+warnings.simplefilter(action="ignore", category=FutureWarning)
 
 
 no_part_id = 9999995
 no_customer_id = 9999997
 no_feature_id = 9999998
 no_order_id = 9999999
+
 
 def _get_id(object_):
     """
@@ -140,31 +141,35 @@ def _get_order_df(order: Order):
     or_row = np.empty(10, dtype=object)
 
     if order.products:
-        order_products = [_get_id(product)
-                          for product in order.products]
+        order_products = [_get_id(product) for product in order.products]
         order_product = order_products[0]
     else:
         order_product = np.nan
 
     if order.product_classes:
-        order_product_classes = [_get_id(product_class)
-                                 for product_class in order.product_classes]
+        order_product_classes = [
+            _get_id(product_class) for product_class in order.product_classes
+        ]
         order_product_class = order_product_classes[0]
     else:
         order_product_class = np.nan
 
-    or_row[0:10] = np.array([_get_id(order),  # "Order ID"
-                             customer_name,  # "Order Name"
-                             order.get_identifier(),  # Order Identifier
-                             # order.get_progress_status(),
-                             order.release_date_actual,  # "Release Date"
-                             order.delivery_date_planned,  # "Delivery Date Planned"
-                             order.delivery_date_actual,  # "Delivery Date Actual"
-                             customer_id,  # "Customer ID"
-                             customer_name,  # "Customer Name"
-                             order_product,  # "Product ID"
-                             order_product_class],  # "Product Entity Type ID"
-                            dtype=object)
+    or_row[0:10] = np.array(
+        [
+            _get_id(order),  # "Order ID"
+            customer_name,  # "Order Name"
+            order.get_identifier(),  # Order Identifier
+            # order.get_progress_status(),
+            order.release_date_actual,  # "Release Date"
+            order.delivery_date_planned,  # "Delivery Date Planned"
+            order.delivery_date_actual,  # "Delivery Date Actual"
+            customer_id,  # "Customer ID"
+            customer_name,  # "Customer Name"
+            order_product,  # "Product ID"
+            order_product_class,
+        ],  # "Product Entity Type ID"
+        dtype=object,
+    )
 
     return or_row
 
@@ -178,31 +183,37 @@ def _get_process_execution_row(process_execution: ProcessExecution):
     process_execution: the process_execution object that provides his process-specific attributes
     """
 
-    pe_row = \
-        np.array([_get_id(process_execution),  # "Process Execution ID"
-                  _get_enum(process_execution.event_type),  # "Event Type"
-                  process_execution.executed_start_time,  # "Start Time"
-                  process_execution.executed_end_time,  # "End Time"
-                  _get_id(process_execution.process),  # "Process ID":
-                  process_execution.process.name,  # "Process Name":
-                  process_execution.process.__class__.__name__,  # "Process Type":
-                  _get_process_group(process_execution.process),  # Process Category:
-                  process_execution.resulting_quality,  # "Resulting Quality":
-                  _get_id(process_execution.main_resource),  # "Main Resource ID"
-                  _get_id(process_execution.origin),  # "Origin ID":
-                  _get_id(process_execution.destination),  # "Destination ID":
-                  _get_id(process_execution.order),  # "Order ID":
-                  process_execution.source_application,  # "Source"
-                  _get_id(process_execution.connected_process_execution)],  # "Connected Process Execution ID"
-                 dtype=object)
+    pe_row = np.array(
+        [
+            _get_id(process_execution),  # "Process Execution ID"
+            _get_enum(process_execution.event_type),  # "Event Type"
+            process_execution.executed_start_time,  # "Start Time"
+            process_execution.executed_end_time,  # "End Time"
+            _get_id(process_execution.process),  # "Process ID":
+            process_execution.process.name,  # "Process Name":
+            process_execution.process.__class__.__name__,  # "Process Type":
+            _get_process_group(process_execution.process),  # Process Category:
+            process_execution.resulting_quality,  # "Resulting Quality":
+            _get_id(process_execution.main_resource),  # "Main Resource ID"
+            _get_id(process_execution.origin),  # "Origin ID":
+            _get_id(process_execution.destination),  # "Destination ID":
+            _get_id(process_execution.order),  # "Order ID":
+            process_execution.source_application,  # "Source"
+            _get_id(process_execution.connected_process_execution),
+        ],  # "Connected Process Execution ID"
+        dtype=object,
+    )
 
     # process (execution) df
     return pe_row
 
 
-def _get_process_execution_part_row(process_execution: ProcessExecution,
-                                    part_transformation_node_tuple: (tuple[Part, EntityTransformationNode] |
-                                                                     tuple[Part,] | np.nan)):
+def _get_process_execution_part_row(
+    process_execution: ProcessExecution,
+    part_transformation_node_tuple: (
+        tuple[Part, EntityTransformationNode] | tuple[Part,] | np.nan
+    ),
+):
     """
     Define for each part_transformation_node_tuple of the process execution a single row in the dataframe
 
@@ -212,13 +223,17 @@ def _get_process_execution_part_row(process_execution: ProcessExecution,
     part_transformation_node_tuple: the part tuple that provides his specific attributes
     """
     if part_transformation_node_tuple != part_transformation_node_tuple:
-        pa_pe_row = np.array([_get_id(process_execution),  # "Process Execution ID"
-                              no_part_id,  # "Part Involved ID"
-                              "Kein Teil",  # "Part Involved Name":
-                              np.nan,  # "Part Transformation Node ID"
-                              no_part_id,  # "Entity Type ID"
-                              "Kein Teil"],  # "Entity Type Name"
-                             dtype=object)
+        pa_pe_row = np.array(
+            [
+                _get_id(process_execution),  # "Process Execution ID"
+                no_part_id,  # "Part Involved ID"
+                "Kein Teil",  # "Part Involved Name":
+                np.nan,  # "Part Transformation Node ID"
+                no_part_id,  # "Entity Type ID"
+                "Kein Teil",
+            ],  # "Entity Type Name"
+            dtype=object,
+        )
         return pa_pe_row
     part = part_transformation_node_tuple[0]
     if len(part_transformation_node_tuple) == 1:
@@ -226,16 +241,23 @@ def _get_process_execution_part_row(process_execution: ProcessExecution,
     else:
         part_transformation_node_id = _get_id(part_transformation_node_tuple[1])
 
-    pa_pe_row = np.array([_get_id(process_execution),  # "Process Execution ID"
-                          _get_id(part),  # "Part Involved ID"
-                          part.name,  # "Part Involved Name":
-                          part_transformation_node_id,  # "Part Transformation Node ID"
-                          _get_id(part.entity_type),  # "Entity Type ID"
-                          part.entity_type.name], dtype=object)  # "Entity Type Name"
+    pa_pe_row = np.array(
+        [
+            _get_id(process_execution),  # "Process Execution ID"
+            _get_id(part),  # "Part Involved ID"
+            part.name,  # "Part Involved Name":
+            part_transformation_node_id,  # "Part Transformation Node ID"
+            _get_id(part.entity_type),  # "Entity Type ID"
+            part.entity_type.name,
+        ],
+        dtype=object,
+    )  # "Entity Type Name"
     return pa_pe_row
 
 
-def _get_process_execution_resource_row(process_execution: ProcessExecution, resource: Resource):
+def _get_process_execution_resource_row(
+    process_execution: ProcessExecution, resource: Resource
+):
     """
     Define for each resource of the process execution a single row in the dataframe
 
@@ -245,44 +267,59 @@ def _get_process_execution_resource_row(process_execution: ProcessExecution, res
     resource: the resource object that provides his specific attributes
     """
 
-    re_pe_row = np.array([_get_id(process_execution),  # "Process Execution ID":
-                          _get_id(resource),  # "Resource Used ID"
-                          resource.name,  # "Resource Used Name"
-                          resource.__class__.__name__,  # "Resource Type"
-                          _get_id(resource.situated_in)],  # "Superior Resource Used ID"
-                         dtype=object)
+    re_pe_row = np.array(
+        [
+            _get_id(process_execution),  # "Process Execution ID":
+            _get_id(resource),  # "Resource Used ID"
+            resource.name,  # "Resource Used Name"
+            resource.__class__.__name__,  # "Resource Type"
+            _get_id(resource.situated_in),
+        ],  # "Superior Resource Used ID"
+        dtype=object,
+    )
 
     return re_pe_row
 
 
-def get_inventory_resources(resources: list[Storage | ConveyorBelt],
-                            process_execution_process_execution_id_mapper: dict[int, ProcessExecution]):
+def get_inventory_resources(
+    resources: list[Storage | ConveyorBelt],
+    process_execution_process_execution_id_mapper: dict[int, ProcessExecution],
+):
     timestamp_min = datetime(1900, 1, 1)
     timestamp_max = datetime(2099, 12, 31)
 
     inventory_rows = []
     for resource in resources:
-
         storage_resource_id = _get_id(resource)
         superior_storage_resource_id = _get_id(resource.situated_in)
 
-        incoming_and_outgoing_entities_history = resource.get_incoming_and_outgoing_entities_history(timestamp_min,
-                                                                                                     timestamp_max)
+        incoming_and_outgoing_entities_history = (
+            resource.get_incoming_and_outgoing_entities_history(
+                timestamp_min, timestamp_max
+            )
+        )
 
         def _process_row(stored_entity_row):
             process_execution_id = stored_entity_row["ProcessExecution"]
 
             if process_execution_id in process_execution_process_execution_id_mapper:
-                process_execution = process_execution_process_execution_id_mapper[process_execution_id]
+                process_execution = process_execution_process_execution_id_mapper[
+                    process_execution_id
+                ]
             elif process_execution_id == "INITIAL" or process_execution_id is None:
                 process_execution_id = np.nan
                 process_execution = None  # initial setting
             else:
                 return None  # process execution is not relevant
 
-            event_type = process_execution.event_type.name if process_execution else np.nan
-            timestamp = np.datetime64(stored_entity_row["Timestamp"], "ns") if stored_entity_row["Timestamp"] \
+            event_type = (
+                process_execution.event_type.name if process_execution else np.nan
+            )
+            timestamp = (
+                np.datetime64(stored_entity_row["Timestamp"], "ns")
+                if stored_entity_row["Timestamp"]
                 else np.nan
+            )
             quantity = stored_entity_row["ChangeType"]
 
             if isinstance(stored_entity_row["Value"], Part):
@@ -294,27 +331,33 @@ def get_inventory_resources(resources: list[Storage | ConveyorBelt],
                 part_type_id = np.nan
                 resource_id = _get_id(stored_entity_row["Value"])
 
-            row = [process_execution_id,  # "Process Execution ID"
-                   event_type,  # "Event Type"
-                   storage_resource_id,  # "Storage Resource ID"
-                   superior_storage_resource_id,  # "Superior Storage Resource ID"
-                   part_id,  # "Part ID"
-                   part_type_id,  # "Part Type ID"
-                   resource_id,  # "Resource ID"
-                   timestamp,  # "Timestamp"
-                   quantity  # "Quantity"
-                   ]
+            row = [
+                process_execution_id,  # "Process Execution ID"
+                event_type,  # "Event Type"
+                storage_resource_id,  # "Storage Resource ID"
+                superior_storage_resource_id,  # "Superior Storage Resource ID"
+                part_id,  # "Part ID"
+                part_type_id,  # "Part Type ID"
+                resource_id,  # "Resource ID"
+                timestamp,  # "Timestamp"
+                quantity,  # "Quantity"
+            ]
 
             return row
 
-        inventory_entries_resource = incoming_and_outgoing_entities_history.apply(_process_row,
-                                                                                  axis=1).dropna().tolist()
+        inventory_entries_resource = (
+            incoming_and_outgoing_entities_history.apply(_process_row, axis=1)
+            .dropna()
+            .tolist()
+        )
         inventory_rows.extend(inventory_entries_resource)
 
     return inventory_rows
 
 
-def _get_process_execution_order_row(process_execution: ProcessExecution, orders: list[Order]):
+def _get_process_execution_order_row(
+    process_execution: ProcessExecution, orders: list[Order]
+):
     """
     Define for the order of the process execution a single row in the dataframe
 
@@ -327,7 +370,9 @@ def _get_process_execution_order_row(process_execution: ProcessExecution, orders
     if process_execution.order is not None:
         order = process_execution.order
     else:
-        return _get_process_execution_order_not_assignable_row(process_execution, orders)
+        return _get_process_execution_order_not_assignable_row(
+            process_execution, orders
+        )
 
     for feature_, pe_list in order.feature_process_execution_match.items():
         if feature_ is not None:
@@ -337,9 +382,10 @@ def _get_process_execution_order_row(process_execution: ProcessExecution, orders
             feature_id = no_feature_id
             feature_name = "No feature assignable"
 
-        if (process_execution in pe_list or
-                process_execution.connected_process_execution in pe_list):
-
+        if (
+            process_execution in pe_list
+            or process_execution.connected_process_execution in pe_list
+        ):
             customer_name = order.get_customer_name()
             if customer_name is None:
                 order_name = "Unknown"
@@ -350,22 +396,28 @@ def _get_process_execution_order_row(process_execution: ProcessExecution, orders
             else:
                 order_name = customer_name
 
-            or_pe_row = np.array([_get_id(process_execution),  # "Process Execution ID"
-                                  _get_id(order),  # "Order ID"
-                                  order_name,  # "Order Name"
-                                  order.get_identifier(),  # Order Identifier
-                                  feature_id,  # "Feature Requested ID"
-                                  feature_name,  # "Feature Requested Name"
-                                  _get_id(order.customer),  # "Customer ID"
-                                  order_name], dtype=object)  # "Customer Name"
+            or_pe_row = np.array(
+                [
+                    _get_id(process_execution),  # "Process Execution ID"
+                    _get_id(order),  # "Order ID"
+                    order_name,  # "Order Name"
+                    order.get_identifier(),  # Order Identifier
+                    feature_id,  # "Feature Requested ID"
+                    feature_name,  # "Feature Requested Name"
+                    _get_id(order.customer),  # "Customer ID"
+                    order_name,
+                ],
+                dtype=object,
+            )  # "Customer Name"
 
             return or_pe_row
 
     return _get_process_execution_order_not_assignable_row(process_execution, orders)
 
 
-def _get_process_execution_order_not_assignable_row(process_execution: ProcessExecution,
-                                                    orders: list[Order]):
+def _get_process_execution_order_not_assignable_row(
+    process_execution: ProcessExecution, orders: list[Order]
+):
     """
     Define a row for the order process execution relation ...
 
@@ -378,37 +430,46 @@ def _get_process_execution_order_not_assignable_row(process_execution: ProcessEx
     # handle not assignable process_executions_components
     order = _get_order_for_process_execution(process_execution, orders)
     if order is not None:
-
         order_name = order.get_customer_name()
         if order_name != order_name or order_name is None:
             order_name = "Unknown"
 
-        or_pe_row = np.array([_get_id(process_execution),  # "Process Execution ID"
-                              _get_id(order),  # "Order ID"
-                              order_name,  # "Order Name"
-                              order.get_identifier(),
-                              no_feature_id,  # "Feature Requested ID"
-                              "No feature assignable",  # "Feature Requested Name"
-                              _get_id(order.customer),  # "Customer ID"
-                              order_name], dtype=object)  # "Customer Name"
+        or_pe_row = np.array(
+            [
+                _get_id(process_execution),  # "Process Execution ID"
+                _get_id(order),  # "Order ID"
+                order_name,  # "Order Name"
+                order.get_identifier(),
+                no_feature_id,  # "Feature Requested ID"
+                "No feature assignable",  # "Feature Requested Name"
+                _get_id(order.customer),  # "Customer ID"
+                order_name,
+            ],
+            dtype=object,
+        )  # "Customer Name"
     else:
-        or_pe_row = np.array([_get_id(process_execution),  # "Process Execution ID"
-                              no_order_id,  # "Order ID"
-                              "Intern",  # "Order Name"
-                              no_order_id,  # Order Identifier
-                              no_feature_id,  # "Feature Requested ID"
-                              "No feature assignable",  # "Feature Requested Name"
-                              no_customer_id,  # "Customer ID"
-                              "Intern"],  # "Customer Name"
-                             dtype=object)
+        or_pe_row = np.array(
+            [
+                _get_id(process_execution),  # "Process Execution ID"
+                no_order_id,  # "Order ID"
+                "Intern",  # "Order Name"
+                no_order_id,  # Order Identifier
+                no_feature_id,  # "Feature Requested ID"
+                "No feature assignable",  # "Feature Requested Name"
+                no_customer_id,  # "Customer ID"
+                "Intern",
+            ],  # "Customer Name"
+            dtype=object,
+        )
 
         print(f"Order not found for process: {process_execution.get_process_name()}")
 
     return or_pe_row
 
 
-def _get_order_for_process_execution(process_execution: ProcessExecution, orders: list[Order]) -> (
-        Optional[Order]):
+def _get_order_for_process_execution(
+    process_execution: ProcessExecution, orders: list[Order]
+) -> Optional[Order]:
     """
     Define a row for the order process execution relation ...
 
@@ -443,23 +504,26 @@ def _get_dummy_process_execution_row(order):
     order: the order without any process execution
     """
 
-    pe_row = \
-        np.array([1000000,  # "Process Execution ID"
-                  np.nan,  # "Event Type"
-                  np.nan,  # "Start Time"
-                  np.nan,  # "End Time"
-                  np.nan,  # "Process ID":
-                  np.nan,  # "Process Name":
-                  np.nan,  # "Process Type":
-                  np.nan,  # Process Category:
-                  np.nan,  # "Resulting Quality":
-                  np.nan,  # "Main Resource ID"
-                  np.nan,  # "Origin ID":
-                  np.nan,  # "Destination ID":
-                  _get_id(order),  # "Order ID":
-                  np.nan,  # "Source"
-                  np.nan],  # "Connected Process Execution ID"
-                 dtype=object)
+    pe_row = np.array(
+        [
+            1000000,  # "Process Execution ID"
+            np.nan,  # "Event Type"
+            np.nan,  # "Start Time"
+            np.nan,  # "End Time"
+            np.nan,  # "Process ID":
+            np.nan,  # "Process Name":
+            np.nan,  # "Process Type":
+            np.nan,  # Process Category:
+            np.nan,  # "Resulting Quality":
+            np.nan,  # "Main Resource ID"
+            np.nan,  # "Origin ID":
+            np.nan,  # "Destination ID":
+            _get_id(order),  # "Order ID":
+            np.nan,  # "Source"
+            np.nan,
+        ],  # "Connected Process Execution ID"
+        dtype=object,
+    )
 
     return pe_row
 
@@ -473,7 +537,7 @@ v_get_order_df = np.vectorize(_get_order_df)
 
 
 def _get_updated_df(old_df, new_rows, columns, drop_duplicates_subset: list[str]):
-    """Update the dataframe """
+    """Update the dataframe"""
 
     if not new_rows.any():
         return old_df
@@ -499,93 +563,156 @@ class ScenarioAnalyticsDataBase:
     # ToDo: Name Mapper df ??
 
     process_execution_df_default = pd.DataFrame(
-        {"Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
-         "Event Type": pd.Series([], dtype=np.dtype("str")),
-         "Start Time": pd.Series([], dtype=np.dtype('datetime64[ns]')),
-         "End Time": pd.Series([], dtype=np.dtype('datetime64[ns]')),
-         "Process ID": pd.Series([], dtype=np.dtype("int32")),
-         "Process Name": pd.Series([], dtype=np.dtype("str")),
-         "Process Type": pd.Series([], dtype=np.dtype("str")),
-         "Process Category": pd.Series([], dtype=np.dtype('str')),
-         "Resulting Quality": pd.Series([], dtype=np.dtype("float")),
-         "Main Resource ID": pd.Series([], dtype=np.dtype("int32")),
-         "Origin ID": pd.Series([], dtype=np.dtype("int32")),
-         "Destination ID": pd.Series([], dtype=np.dtype("int32")),
-         "Order ID": pd.Series([], dtype=np.dtype("int32")),
-         "Source": pd.Series([], dtype=np.dtype("str")),
-         "Connected Process Execution ID": pd.Series([], dtype=np.dtype("int32"))}
+        {
+            "Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
+            "Event Type": pd.Series([], dtype=np.dtype("str")),
+            "Start Time": pd.Series([], dtype=np.dtype("datetime64[ns]")),
+            "End Time": pd.Series([], dtype=np.dtype("datetime64[ns]")),
+            "Process ID": pd.Series([], dtype=np.dtype("int32")),
+            "Process Name": pd.Series([], dtype=np.dtype("str")),
+            "Process Type": pd.Series([], dtype=np.dtype("str")),
+            "Process Category": pd.Series([], dtype=np.dtype("str")),
+            "Resulting Quality": pd.Series([], dtype=np.dtype("float")),
+            "Main Resource ID": pd.Series([], dtype=np.dtype("int32")),
+            "Origin ID": pd.Series([], dtype=np.dtype("int32")),
+            "Destination ID": pd.Series([], dtype=np.dtype("int32")),
+            "Order ID": pd.Series([], dtype=np.dtype("int32")),
+            "Source": pd.Series([], dtype=np.dtype("str")),
+            "Connected Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
+        }
     )
     process_execution_part_df_default = pd.DataFrame(
-        {"Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
-         "Part Involved ID": pd.Series([], dtype=np.dtype("int32")),
-         "Part Involved Name": pd.Series([], dtype=np.dtype("str")),
-         "Part Transformation Node ID": pd.Series([], dtype=np.dtype("int32")),
-         "Entity Type ID": pd.Series([], dtype=np.dtype("int32")),
-         "Entity Type Name": pd.Series([], dtype=np.dtype("str"))}
+        {
+            "Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
+            "Part Involved ID": pd.Series([], dtype=np.dtype("int32")),
+            "Part Involved Name": pd.Series([], dtype=np.dtype("str")),
+            "Part Transformation Node ID": pd.Series([], dtype=np.dtype("int32")),
+            "Entity Type ID": pd.Series([], dtype=np.dtype("int32")),
+            "Entity Type Name": pd.Series([], dtype=np.dtype("str")),
+        }
     )
     process_execution_resource_df_default = pd.DataFrame(
-        {"Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
-         "Resource Used ID": pd.Series([], dtype=np.dtype("int32")),
-         "Resource Used Name": pd.Series([], dtype=np.dtype("str")),
-         "Resource Type": pd.Series([], dtype=np.dtype("str")),
-         "Superior Resource Used ID": pd.Series([], dtype=np.dtype("int32"))}
+        {
+            "Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
+            "Resource Used ID": pd.Series([], dtype=np.dtype("int32")),
+            "Resource Used Name": pd.Series([], dtype=np.dtype("str")),
+            "Resource Type": pd.Series([], dtype=np.dtype("str")),
+            "Superior Resource Used ID": pd.Series([], dtype=np.dtype("int32")),
+        }
     )
     process_execution_order_df_default = pd.DataFrame(
-        {"Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
-         "Order ID": pd.Series([], dtype=np.dtype("int32")),
-         "Order Name": pd.Series([], dtype=np.dtype("str")),
-         "Order Identifier": pd.Series([], dtype=np.dtype("str")),
-         "Feature Requested ID": pd.Series([], dtype=np.dtype("int32")),
-         "Feature Requested Name": pd.Series([], dtype=np.dtype("str")),
-         "Customer ID": pd.Series([], dtype=np.dtype("int32")),
-         "Customer Name": pd.Series([], dtype=np.dtype("str"))}
+        {
+            "Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
+            "Order ID": pd.Series([], dtype=np.dtype("int32")),
+            "Order Name": pd.Series([], dtype=np.dtype("str")),
+            "Order Identifier": pd.Series([], dtype=np.dtype("str")),
+            "Feature Requested ID": pd.Series([], dtype=np.dtype("int32")),
+            "Feature Requested Name": pd.Series([], dtype=np.dtype("str")),
+            "Customer ID": pd.Series([], dtype=np.dtype("int32")),
+            "Customer Name": pd.Series([], dtype=np.dtype("str")),
+        }
     )
     inventory_df_default = pd.DataFrame(
-        {"Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
-         "Event Type": pd.Series([], dtype=np.dtype("str")),
-         "Storage Resource ID": pd.Series([], dtype=np.dtype("int32")),
-         "Superior Storage Resource ID": pd.Series([], dtype=np.dtype("int32")),
-         "Part ID": pd.Series([], dtype=np.dtype("int32")),
-         "Part Type ID": pd.Series([], dtype=np.dtype("int32")),
-         "Resource ID": pd.Series([], dtype=np.dtype("int32")),
-         "Timestamp": pd.Series([], dtype=np.dtype('datetime64[ns]')),
-         "Quantity": pd.Series([], dtype=np.dtype("int32"))}
+        {
+            "Process Execution ID": pd.Series([], dtype=np.dtype("int32")),
+            "Event Type": pd.Series([], dtype=np.dtype("str")),
+            "Storage Resource ID": pd.Series([], dtype=np.dtype("int32")),
+            "Superior Storage Resource ID": pd.Series([], dtype=np.dtype("int32")),
+            "Part ID": pd.Series([], dtype=np.dtype("int32")),
+            "Part Type ID": pd.Series([], dtype=np.dtype("int32")),
+            "Resource ID": pd.Series([], dtype=np.dtype("int32")),
+            "Timestamp": pd.Series([], dtype=np.dtype("datetime64[ns]")),
+            "Quantity": pd.Series([], dtype=np.dtype("int32")),
+        }
     )
     order_df_default = pd.DataFrame(
-        {"Order ID": pd.Series([], dtype=np.dtype("int32")),
-         "Order Name": pd.Series([], dtype=np.dtype("str")),
-         "Order Identifier": pd.Series([], dtype=np.dtype("str")),
-         # "Order Progress": pd.Series([], dtype=np.dtype("int32")),
-         "Release Date": pd.Series([], dtype=np.dtype('datetime64[ns]')),
-         "Delivery Date Planned": pd.Series([], dtype=np.dtype('datetime64[ns]')),
-         "Delivery Date Actual": pd.Series([], dtype=np.dtype('datetime64[ns]')),
-         "Customer ID": pd.Series([], dtype=np.dtype("int32")),
-         "Customer Name": pd.Series([], dtype=np.dtype("str")),
-         "Product ID": pd.Series([], dtype=np.dtype("int32")),
-         "Product Entity Type ID": pd.Series([], dtype=np.dtype("int32"))}
+        {
+            "Order ID": pd.Series([], dtype=np.dtype("int32")),
+            "Order Name": pd.Series([], dtype=np.dtype("str")),
+            "Order Identifier": pd.Series([], dtype=np.dtype("str")),
+            # "Order Progress": pd.Series([], dtype=np.dtype("int32")),
+            "Release Date": pd.Series([], dtype=np.dtype("datetime64[ns]")),
+            "Delivery Date Planned": pd.Series([], dtype=np.dtype("datetime64[ns]")),
+            "Delivery Date Actual": pd.Series([], dtype=np.dtype("datetime64[ns]")),
+            "Customer ID": pd.Series([], dtype=np.dtype("int32")),
+            "Customer Name": pd.Series([], dtype=np.dtype("str")),
+            "Product ID": pd.Series([], dtype=np.dtype("int32")),
+            "Product Entity Type ID": pd.Series([], dtype=np.dtype("int32")),
+        }
     )
 
-    process_execution_df_columns = ["Process Execution ID", "Event Type", "Start Time", "End Time", "Process ID",
-                                    "Process Name", "Process Type", "Process Category", "Resulting Quality",
-                                    "Main Resource ID", "Origin ID", "Destination ID", "Order ID", "Source",
-                                    "Connected Process Execution ID"]
-    process_execution_part_df_columns = ["Process Execution ID", "Part Involved ID", "Part Involved Name",
-                                         "Part Transformation Node ID", "Entity Type ID", "Entity Type Name"]
-    process_execution_resource_df_columns = ["Process Execution ID", "Resource Used ID", "Resource Used Name",
-                                             "Resource Type", "Superior Resource Used ID"]
-    process_execution_order_df_columns = ["Process Execution ID", "Order ID", "Order Name", "Order Identifier",
-                                          "Feature Requested ID", "Feature Requested Name",
-                                          "Customer ID", "Customer Name"]
-    inventory_df_columns = ["Process Execution ID", "Event Type", "Storage Resource ID", "Superior Storage Resource ID",
-                            "Part ID", "Part Type ID", "Resource ID", "Timestamp", "Quantity"]
-    order_df_columns = ["Order ID", "Order Name", "Order Identifier",  # "Order Progress",
-                        "Release Date", "Delivery Date Planned", "Delivery Date Actual",
-                        "Customer ID", "Customer Name", "Product ID", "Product Entity Type ID"]
+    process_execution_df_columns = [
+        "Process Execution ID",
+        "Event Type",
+        "Start Time",
+        "End Time",
+        "Process ID",
+        "Process Name",
+        "Process Type",
+        "Process Category",
+        "Resulting Quality",
+        "Main Resource ID",
+        "Origin ID",
+        "Destination ID",
+        "Order ID",
+        "Source",
+        "Connected Process Execution ID",
+    ]
+    process_execution_part_df_columns = [
+        "Process Execution ID",
+        "Part Involved ID",
+        "Part Involved Name",
+        "Part Transformation Node ID",
+        "Entity Type ID",
+        "Entity Type Name",
+    ]
+    process_execution_resource_df_columns = [
+        "Process Execution ID",
+        "Resource Used ID",
+        "Resource Used Name",
+        "Resource Type",
+        "Superior Resource Used ID",
+    ]
+    process_execution_order_df_columns = [
+        "Process Execution ID",
+        "Order ID",
+        "Order Name",
+        "Order Identifier",
+        "Feature Requested ID",
+        "Feature Requested Name",
+        "Customer ID",
+        "Customer Name",
+    ]
+    inventory_df_columns = [
+        "Process Execution ID",
+        "Event Type",
+        "Storage Resource ID",
+        "Superior Storage Resource ID",
+        "Part ID",
+        "Part Type ID",
+        "Resource ID",
+        "Timestamp",
+        "Quantity",
+    ]
+    order_df_columns = [
+        "Order ID",
+        "Order Name",
+        "Order Identifier",  # "Order Progress",
+        "Release Date",
+        "Delivery Date Planned",
+        "Delivery Date Actual",
+        "Customer ID",
+        "Customer Name",
+        "Product ID",
+        "Product Entity Type ID",
+    ]
 
-    reference_value_mapper = [("Order ID", "Order Identifier"),
-                              ("Entity Type ID", "Entity Type Name"),
-                              ("Process ID", "Process Name"),
-                              ("Resource Used ID", "Resource Used Name")]
+    reference_value_mapper = [
+        ("Order ID", "Order Identifier"),
+        ("Entity Type ID", "Entity Type Name"),
+        ("Process ID", "Process Name"),
+        ("Resource Used ID", "Resource Used Name"),
+    ]
 
     def __init__(self, state_model: StateModel):
         """
@@ -604,9 +731,15 @@ class ScenarioAnalyticsDataBase:
 
         # initialize the data frames ...
         self.process_execution_df = type(self).process_execution_df_default.copy()
-        self.process_execution_part_df = type(self).process_execution_part_df_default.copy()
-        self.process_execution_resource_df = type(self).process_execution_resource_df_default.copy()
-        self.process_execution_order_df = type(self).process_execution_order_df_default.copy()
+        self.process_execution_part_df = type(
+            self
+        ).process_execution_part_df_default.copy()
+        self.process_execution_resource_df = type(
+            self
+        ).process_execution_resource_df_default.copy()
+        self.process_execution_order_df = type(
+            self
+        ).process_execution_order_df_default.copy()
         self.inventory_df = type(self).inventory_df_default.copy()
         self.order_df = type(self).order_df_default.copy()
 
@@ -614,11 +747,12 @@ class ScenarioAnalyticsDataBase:
         # self.digital_twin_pl_df = pl.DataFrame()
         self.lead_time_dfs = {}  # managed from the kpi calc
 
-        self.v_get_process_execution_order_row = np.vectorize(self._get_process_execution_order_row)
+        self.v_get_process_execution_order_row = np.vectorize(
+            self._get_process_execution_order_row
+        )
 
         self.last_update = datetime(1970, 1, 1)
         if self._state_model is not None:
-
             dynamics_available = self._state_model.get_process_executions_list()
             if dynamics_available:
                 self.update_data()
@@ -636,9 +770,15 @@ class ScenarioAnalyticsDataBase:
 
         if self._state_model is None:
             self.process_execution_df = type(self).process_execution_df_default.copy()
-            self.process_execution_part_df = type(self).process_execution_part_df_default.copy()
-            self.process_execution_resource_df = type(self).process_execution_resource_df_default.copy()
-            self.process_execution_order_df = type(self).process_execution_order_df_default.copy()
+            self.process_execution_part_df = type(
+                self
+            ).process_execution_part_df_default.copy()
+            self.process_execution_resource_df = type(
+                self
+            ).process_execution_resource_df_default.copy()
+            self.process_execution_order_df = type(
+                self
+            ).process_execution_order_df_default.copy()
             self.order_df = type(self).order_df_default.copy()
             self.inventory_df = type(self).inventory_df_default.copy()
             self.update_digital_twin_df()
@@ -647,21 +787,28 @@ class ScenarioAnalyticsDataBase:
 
         update_process_executions = self._state_model.get_process_executions_list()
         self._orders: list[Order] = self._state_model.get_orders()
-        self._inventory_resources: list[Storage | ConveyorBelt] = (self._state_model.get_storages() +
-                                                                   self._state_model.get_conveyor_belts())
+        self._inventory_resources: list[Storage | ConveyorBelt] = (
+            self._state_model.get_storages() + self._state_model.get_conveyor_belts()
+        )
 
         if not update_process_executions:
             return False
 
-        pe_rows, pa_pe_rows, re_pe_rows, or_pe_rows, or_rows, in_rows = self._get_rows(update_process_executions)
-        self._merge_rows_into_dfs(pe_rows, pa_pe_rows, re_pe_rows, or_pe_rows, or_rows, in_rows)
+        pe_rows, pa_pe_rows, re_pe_rows, or_pe_rows, or_rows, in_rows = self._get_rows(
+            update_process_executions
+        )
+        self._merge_rows_into_dfs(
+            pe_rows, pa_pe_rows, re_pe_rows, or_pe_rows, or_rows, in_rows
+        )
 
         pe_rows_dummy = self.get_dummy_rows()
         if pe_rows_dummy is not None:
-            self.process_execution_df = _get_updated_df(old_df=self.process_execution_df,
-                                                        new_rows=pe_rows_dummy,
-                                                        columns=type(self).process_execution_df_columns,
-                                                        drop_duplicates_subset=["Process Execution ID", "Order ID"])
+            self.process_execution_df = _get_updated_df(
+                old_df=self.process_execution_df,
+                new_rows=pe_rows_dummy,
+                columns=type(self).process_execution_df_columns,
+                drop_duplicates_subset=["Process Execution ID", "Order ID"],
+            )
 
         # set working variable back
         self.update_digital_twin_df()
@@ -682,23 +829,30 @@ class ScenarioAnalyticsDataBase:
         pe_rows = v_get_process_execution_row(update_process_executions)
         pe_rows = np.vstack(pe_rows)
 
-        pa_pe_full = [(process_execution, part_transformation_node_tuple)
-                          for process_execution in update_process_executions
-                          for part_transformation_node_tuple in process_execution.parts_involved]
-        pa_pe_null = [(process_execution, np.nan)
-                      for process_execution in update_process_executions
-                      if not process_execution.parts_involved]
+        pa_pe_full = [
+            (process_execution, part_transformation_node_tuple)
+            for process_execution in update_process_executions
+            for part_transformation_node_tuple in process_execution.parts_involved
+        ]
+        pa_pe_null = [
+            (process_execution, np.nan)
+            for process_execution in update_process_executions
+            if not process_execution.parts_involved
+        ]
 
-        pa_pe = np.array(pa_pe_full + pa_pe_null,
-                         dtype=object)
+        pa_pe = np.array(pa_pe_full + pa_pe_null, dtype=object)
         pa_pe_rows = v_get_process_execution_part_row(pa_pe[:, 0], pa_pe[:, 1])
         pa_pe_rows = np.vstack(pa_pe_rows)
         pa_pe_rows = pa_pe_rows[~np.isnan(np.array(pa_pe_rows[:, 0], dtype=float))]
 
-        pe_re = np.array([(process_execution, resource_transformation_node_tuple[0])
-                          for process_execution in update_process_executions
-                          for resource_transformation_node_tuple in process_execution.resources_used],
-                         dtype=object)
+        pe_re = np.array(
+            [
+                (process_execution, resource_transformation_node_tuple[0])
+                for process_execution in update_process_executions
+                for resource_transformation_node_tuple in process_execution.resources_used
+            ],
+            dtype=object,
+        )
 
         re_pe_rows = v_get_process_execution_resource_row(pe_re[:, 0], pe_re[:, 1])
         re_pe_rows = np.vstack(re_pe_rows)
@@ -709,11 +863,17 @@ class ScenarioAnalyticsDataBase:
         or_rows = v_get_order_df(self._orders)
         or_rows = np.vstack(or_rows)
 
-        process_execution_process_execution_id_mapper = {process_execution.identification: process_execution
-                                                         for process_execution in update_process_executions}
+        process_execution_process_execution_id_mapper = {
+            process_execution.identification: process_execution
+            for process_execution in update_process_executions
+        }
         if self._inventory_resources:
-            in_rows = np.array(get_inventory_resources(self._inventory_resources,
-                                                       process_execution_process_execution_id_mapper))
+            in_rows = np.array(
+                get_inventory_resources(
+                    self._inventory_resources,
+                    process_execution_process_execution_id_mapper,
+                )
+            )
         else:
             in_rows = np.array([])
 
@@ -742,7 +902,9 @@ class ScenarioAnalyticsDataBase:
 
         return pe_rows
 
-    def _merge_rows_into_dfs(self, pe_rows, pa_pe_rows, re_pe_rows, or_pe_rows, or_rows, in_rows):
+    def _merge_rows_into_dfs(
+        self, pe_rows, pa_pe_rows, re_pe_rows, or_pe_rows, or_rows, in_rows
+    ):
         """
         Merge the rows into the dfs
         Consider the existing entries and overwrite them if already existing
@@ -756,37 +918,51 @@ class ScenarioAnalyticsDataBase:
         or_rows: order rows
         in_rows: inventory rows
         """
-        self.process_execution_df = _get_updated_df(old_df=self.process_execution_df,
-                                                    new_rows=pe_rows,
-                                                    columns=type(self).process_execution_df_columns,
-                                                    drop_duplicates_subset=["Process Execution ID"])
-        self.process_execution_part_df = (
-            _get_updated_df(old_df=self.process_execution_part_df,
-                            new_rows=pa_pe_rows,
-                            columns=type(self).process_execution_part_df_columns,
-                            drop_duplicates_subset=["Process Execution ID", "Part Involved ID"]))
-        self.process_execution_resource_df = (
-            _get_updated_df(old_df=self.process_execution_resource_df,
-                            new_rows=re_pe_rows,
-                            columns=type(self).process_execution_resource_df_columns,
-                            drop_duplicates_subset=["Process Execution ID", "Resource Used ID"]))
+        self.process_execution_df = _get_updated_df(
+            old_df=self.process_execution_df,
+            new_rows=pe_rows,
+            columns=type(self).process_execution_df_columns,
+            drop_duplicates_subset=["Process Execution ID"],
+        )
+        self.process_execution_part_df = _get_updated_df(
+            old_df=self.process_execution_part_df,
+            new_rows=pa_pe_rows,
+            columns=type(self).process_execution_part_df_columns,
+            drop_duplicates_subset=["Process Execution ID", "Part Involved ID"],
+        )
+        self.process_execution_resource_df = _get_updated_df(
+            old_df=self.process_execution_resource_df,
+            new_rows=re_pe_rows,
+            columns=type(self).process_execution_resource_df_columns,
+            drop_duplicates_subset=["Process Execution ID", "Resource Used ID"],
+        )
 
-        self.process_execution_order_df = (
-            _get_updated_df(old_df=self.process_execution_order_df,
-                            new_rows=or_pe_rows,
-                            columns=type(self).process_execution_order_df_columns,
-                            drop_duplicates_subset=["Process Execution ID", "Order ID"]))
-        self.order_df = _get_updated_df(old_df=self.order_df,
-                                        new_rows=or_rows,
-                                        columns=type(self).order_df_columns,
-                                        drop_duplicates_subset=["Order ID"])
+        self.process_execution_order_df = _get_updated_df(
+            old_df=self.process_execution_order_df,
+            new_rows=or_pe_rows,
+            columns=type(self).process_execution_order_df_columns,
+            drop_duplicates_subset=["Process Execution ID", "Order ID"],
+        )
+        self.order_df = _get_updated_df(
+            old_df=self.order_df,
+            new_rows=or_rows,
+            columns=type(self).order_df_columns,
+            drop_duplicates_subset=["Order ID"],
+        )
 
-        inventory_df_drop_duplicates_subset = \
-            ["Timestamp", "Process Execution ID", "Resource ID", "Part ID", "Quantity"]
-        self.inventory_df = _get_updated_df(old_df=self.inventory_df,
-                                            new_rows=in_rows,
-                                            columns=type(self).inventory_df_columns,
-                                            drop_duplicates_subset=inventory_df_drop_duplicates_subset)
+        inventory_df_drop_duplicates_subset = [
+            "Timestamp",
+            "Process Execution ID",
+            "Resource ID",
+            "Part ID",
+            "Quantity",
+        ]
+        self.inventory_df = _get_updated_df(
+            old_df=self.inventory_df,
+            new_rows=in_rows,
+            columns=type(self).inventory_df_columns,
+            drop_duplicates_subset=inventory_df_drop_duplicates_subset,
+        )
 
     def update_digital_twin_df(self):
         """
@@ -794,19 +970,29 @@ class ScenarioAnalyticsDataBase:
         Setup references of the digital_twin_df entries.
         """
 
-        self.digital_twin_df = pd.concat([self.process_execution_df,
-                                          self.process_execution_resource_df,
-                                          self.process_execution_part_df,
-                                          self.process_execution_order_df,
-                                          self.order_df],
-                                         ignore_index=True, sort=False)
+        self.digital_twin_df = pd.concat(
+            [
+                self.process_execution_df,
+                self.process_execution_resource_df,
+                self.process_execution_part_df,
+                self.process_execution_order_df,
+                self.order_df,
+            ],
+            ignore_index=True,
+            sort=False,
+        )
 
         # self.digital_twin_pl_df = pl.from_pandas(self.digital_twin_df)
 
         if self.digital_twin_df.empty:
             return
 
-        self.digital_twin_df.insert(0, "reference", " ")
+        # Object dtype: references may be non-strings (e.g. integer Order Identifiers)
+        self.digital_twin_df.insert(
+            0,
+            "reference",
+            pd.Series(" ", index=self.digital_twin_df.index, dtype=object),
+        )
 
         reference_value_mapper = type(self).reference_value_mapper
 
@@ -817,7 +1003,9 @@ class ScenarioAnalyticsDataBase:
 
             self.digital_twin_df.loc[view_mask, "reference"] = view_reference
 
-    def update_dataframes_from_database(self, tables_from_database: dict[str, pd.DataFrame]):
+    def update_dataframes_from_database(
+        self, tables_from_database: dict[str, pd.DataFrame]
+    ):
         """
         Update the dataframes from the database,
         that can be used as an alternative to the extraction from the state model.
@@ -827,12 +1015,14 @@ class ScenarioAnalyticsDataBase:
         tables_from_database: a dictionary of tables from the database, that is mapped through the keys.
         """
 
-        dict_df = {"PROCESS_EXECUTION": self.process_execution_df,
-                   "PROCESS_EXECUTION_ORDER": self.process_execution_order_df,
-                   "PROCESS_EXECUTION_PART": self.process_execution_part_df,
-                   "PROCESS_EXECUTION_RESOURCE": self.process_execution_resource_df,
-                   "INVENTORY": self.inventory_df,
-                   "ORDER": self.order_df}
+        dict_df = {
+            "PROCESS_EXECUTION": self.process_execution_df,
+            "PROCESS_EXECUTION_ORDER": self.process_execution_order_df,
+            "PROCESS_EXECUTION_PART": self.process_execution_part_df,
+            "PROCESS_EXECUTION_RESOURCE": self.process_execution_resource_df,
+            "INVENTORY": self.inventory_df,
+            "ORDER": self.order_df,
+        }
 
         for table_name, df in tables_from_database.items():
             dict_df[table_name] = df

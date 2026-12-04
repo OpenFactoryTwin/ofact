@@ -1,8 +1,13 @@
+<!-- This file was developed with AI assistance. -->
 # Planning Services
 
-<div align="center">
-  <img src="../assets/imgs/planning_services.png" width="300" height="600" />
-</div>
+![Planning Services in the OFacT ecosystem](../assets/imgs/ecosystem_planning_services.png)
+
+| Service | Question | Page |
+|---|---|---|
+| Scenario Generation | which variants of the factory are there? | [Scenario Generation](scenario_generation.md) |
+| Scenario Evaluation | how good is a variant (KPIs), compared with others? | [Scenario Analytics](scenario_analytics.md) |
+| Scenario Optimization | which variant is best? | [Scenario Optimization](scenario_optimization.md) |
 
 The OFacT Planning Services build upon the Digital Twin Core, providing users with powerful tools for scenario-based planning and optimization. These services enable users to create and configure multiple simulation scenarios with different parameters (**Scenario Generation**), allowing them to explore various what-if situations before making real-world decisions. Each scenario can be evaluated against defined Key Performance Indicators (KPIs), such as delivery reliability, resource utilization, throughput rates, or production costs (**Scenario Evaluation**). Here the planner systematically compare multiple scenarios side-by-side and select the option that best meets their operational objectives, significantly reducing planning time while improving decision quality.
 

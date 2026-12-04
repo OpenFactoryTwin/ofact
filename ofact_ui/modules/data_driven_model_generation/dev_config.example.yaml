@@ -1,0 +1,19 @@
+# This file was developed with AI assistance.
+# Local dev shortcuts for data_driven_model_generation.
+#
+# Copy this file to dev_config.yaml (which is gitignored) and adjust the
+# paths to match your workstation. Both keys are optional:
+#
+#   dev_project: path to the project/scenario folder used as the
+#                default in the data_driven_model_generation UI. When set, the
+#                "Create Model from data" modal opens automatically. A
+#                ${ROOT_DIR} token expands against the repo root
+#                (ofact.paths.ROOT_DIR), so the example below is portable.
+#   dev_config:  path to a pipeline spec YAML inside the project.
+#                Leave empty to derive <dev_project>/models/generation/
+#                pipeline_spec.yaml automatically.
+#
+# Environment variables OFACT_DEV_PROJECT / OFACT_DEV_CONFIG override the
+# values here; leave both empty to start from scratch.
+dev_project: ${ROOT_DIR}/projects/t_shirt
+dev_config: ""

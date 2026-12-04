@@ -39,6 +39,7 @@ class Mapping:
     object_columns
     - None for objects
     """
+
     mappings = {}
     object_columns = {}
     distributions = {}
@@ -54,7 +55,7 @@ def check_list(func):
         # query if list element
         if isinstance(read_element, list):
             return read_element
-        if read_element.startswith('[') and read_element.endswith(']'):
+        if read_element.startswith("[") and read_element.endswith("]"):
             return func(read_element)
         else:
             if read_element == "":
@@ -72,7 +73,7 @@ def convert_str_to_list(read_element):
     :param read_element: a string containing representing a list that looks like this --> "[some_text, some_more_text]"
     :return: a list that looks like this ["some_text", "some_more_text"]
     """
-    if read_element == "" or read_element == [""] or read_element == '[]':
+    if read_element == "" or read_element == [""] or read_element == "[]":
         read_element = []
     else:
         try:
@@ -96,7 +97,7 @@ def check_dict(func):
         # query if dict element
         if isinstance(read_element, dict):
             return read_element
-        if read_element.startswith('{') and read_element.endswith('}'):
+        if read_element.startswith("{") and read_element.endswith("}"):
             return func(read_element)
         else:
             if read_element == "":
@@ -114,7 +115,7 @@ def convert_str_to_dict(read_element):
     :param read_element: a string representing a dict that looks like this --> "{"some_text": some_more_text}"
     :return: a dict that looks like this {"some_text": "some_more_text"} # ToDo: What is with strings
     """
-    if read_element == "" or read_element == {""} or read_element == '{}':
+    if read_element == "" or read_element == {""} or read_element == "{}":
         read_element = {}
     else:
         try:
@@ -126,7 +127,9 @@ def convert_str_to_dict(read_element):
 
 def convert_str_to_datetime(read_element):
     if type(read_element) == list:
-        return [datetime(*elem) for elem in read_element]  # is converted in a function before
+        return [
+            datetime(*elem) for elem in read_element
+        ]  # is converted in a function before
     else:
         return datetime(*ast.literal_eval(read_element))
 
@@ -196,8 +199,9 @@ def _find_objects(find_in, fill_in, mapping_class):
     # mapping: {object name: object}
     if find_in:
         if type(list(find_in.keys())[0]) == tuple:
-            find_in = dict(zip(list(map(lambda x: x[1], list(find_in.keys()))),
-                               find_in.values()))
+            find_in = dict(
+                zip(list(map(lambda x: x[1], list(find_in.keys()))), find_in.values())
+            )
 
     for attribute_name, type_ in mapping_class.object_columns.items():
         if attribute_name not in fill_in:
@@ -214,9 +218,9 @@ def _find_objects(find_in, fill_in, mapping_class):
                 type_ = mapping_class.to_be_defined_object_columns[attribute_name]
                 to_be_defined = True
 
-            if value.startswith('[') and value.endswith(']'):
+            if value.startswith("[") and value.endswith("]"):
                 value = convert_str_to_list(read_element=value)
-            elif value.startswith('{') and value.endswith('}'):
+            elif value.startswith("{") and value.endswith("}"):
                 value = convert_str_to_dict(read_element=value)
 
             if to_be_defined:
@@ -238,9 +242,13 @@ def _find_objects(find_in, fill_in, mapping_class):
                     if isinstance(value[0], tuple) and type_ is convert_str_to_list:
                         new_value = []
                         for k in value:
-                            new_value.append(tuple([find_in[l] if l in find_in else l for l in k]))
+                            new_value.append(
+                                tuple([find_in[l] if l in find_in else l for l in k])
+                            )
                         fill_in[attribute_name] = new_value
-                    elif isinstance(value[0], tuple) and type_ is not convert_str_to_list:
+                    elif (
+                        isinstance(value[0], tuple) and type_ is not convert_str_to_list
+                    ):
                         fill_in[attribute_name] = type_(value)
                     else:
                         # use find_in.get(k, k) instead
@@ -263,20 +271,30 @@ def _find_objects(find_in, fill_in, mapping_class):
                             if val in find_in:
                                 value[key] = find_in[val]
                         elif isinstance(val, list):
-                            value[key] = [find_in[k] if k in find_in else k for k in val]
-                    for (k, nk) in key_change:
+                            value[key] = [
+                                find_in[k] if k in find_in else k for k in val
+                            ]
+                    for k, nk in key_change:
                         value[nk] = value.pop(k)
 
                     fill_in[attribute_name] = value
 
-            if callable(type_) and type_ is not convert_str_to_list and type_ is not convert_str_to_dict:
+            if (
+                callable(type_)
+                and type_ is not convert_str_to_list
+                and type_ is not convert_str_to_dict
+            ):
                 fill_in[attribute_name] = type_(value)
 
-            elif (type(fill_in[attribute_name]) != dict) and (type(fill_in[attribute_name]) != list):
+            elif (type(fill_in[attribute_name]) != dict) and (
+                type(fill_in[attribute_name]) != list
+            ):
                 if fill_in[attribute_name] in find_in:
                     fill_in[attribute_name] = find_in[value]
 
-            if value == [] or value == {}:  # ToDo: semester project - no other problems???
+            if (
+                value == [] or value == {}
+            ):  # ToDo: semester project - no other problems???
                 fill_in[attribute_name] = value
         elif type_ is convert_str_to_list:
             fill_in[attribute_name] = []
@@ -295,12 +313,19 @@ def _string_to_class_instance(class_parameters, mapping_class, class_name=None):
     """
     str_to_class_instance = {}
     for attr_name, attr_value in class_parameters.items():
-        if type(attr_value) == str and attr_value.split('(')[0] in mapping_class.distributions:
-            input_param_s = eval(attr_value.split('(')[-1][:-1])
+        if (
+            type(attr_value) == str
+            and attr_value.split("(")[0] in mapping_class.distributions
+        ):
+            input_param_s = eval(attr_value.split("(")[-1][:-1])
             if isinstance(input_param_s, tuple):
-                attr_value = mapping_class.distributions[attr_value.split('(')[0]](*input_param_s)
+                attr_value = mapping_class.distributions[attr_value.split("(")[0]](
+                    *input_param_s
+                )
             else:
-                attr_value = mapping_class.distributions[attr_value.split('(')[0]](input_param_s)
+                attr_value = mapping_class.distributions[attr_value.split("(")[0]](
+                    input_param_s
+                )
         str_to_class_instance[attr_name] = attr_value
 
     # determine the required attributes
@@ -308,9 +333,10 @@ def _string_to_class_instance(class_parameters, mapping_class, class_name=None):
     attributes_of_class = list(parameters_dict)
 
     # differentiate between attributes required anyway and attributes have default values but can be overwritten
-    attributes_of_class_required = \
-        [True if type(elem.default) == type else False
-         for elem in list(parameters_dict.values())]
+    attributes_of_class_required = [
+        True if type(elem.default) == type else False
+        for elem in list(parameters_dict.values())
+    ]
 
     # adjust the parameters' nan to None and take only the attributes required from the class
     adjusted_input_parameters = {}
@@ -369,16 +395,20 @@ class ObjectInstantiation:
         independent_objects = {}
         for class_name, new_df in object_df.groupby(level=0):
             for label, params_to_class in new_df.loc[class_name].iterrows():
-
-                if not _check_independent_objects(params_to_class, class_=mapping_class):
+                if not _check_independent_objects(
+                    params_to_class, class_=mapping_class
+                ):
                     continue
                 if self.get_object_already_exist((class_name, label)):
                     continue
 
                 object_ = mapping_class.mappings[class_name](
-                    **self.get_class_parameters(params_to_class=params_to_class,
-                                                mapping_class=mapping_class,
-                                                class_name=class_name))
+                    **self.get_class_parameters(
+                        params_to_class=params_to_class,
+                        mapping_class=mapping_class,
+                        class_name=class_name,
+                    )
+                )
 
                 self.add_existing_object({(class_name, label): object_})
 
@@ -386,8 +416,14 @@ class ObjectInstantiation:
 
         return independent_objects
 
-    def instantiate_dependent_objects(self, independent_objects, objects_df, mapping_class, find_in,
-                                      check_independent_objects=True):
+    def instantiate_dependent_objects(
+        self,
+        independent_objects,
+        objects_df,
+        mapping_class,
+        find_in,
+        check_independent_objects=True,
+    ):
         """
         Instantiates objects with other objects in their attributes
         :param independent_objects: instantiated independent objects
@@ -400,22 +436,31 @@ class ObjectInstantiation:
 
         for class_name, new_df in objects_df.groupby(level=0):
             for label, params_to_class in new_df.loc[class_name].iterrows():
-                if not ((class_name, label) not in independent_objects or not check_independent_objects):
+                if not (
+                    (class_name, label) not in independent_objects
+                    or not check_independent_objects
+                ):
                     continue
 
                 # check if object already exists?
-                class_parameter_dict = self.get_class_parameters(params_to_class=params_to_class,
-                                                                 mapping_class=mapping_class,
-                                                                 class_name=class_name,
-                                                                 find_in=find_in)
+                class_parameter_dict = self.get_class_parameters(
+                    params_to_class=params_to_class,
+                    mapping_class=mapping_class,
+                    class_name=class_name,
+                    find_in=find_in,
+                )
                 if not self.get_object_already_exist((class_name, label)):
                     try:
-                        object_ = mapping_class.mappings[class_name](**class_parameter_dict)
+                        object_ = mapping_class.mappings[class_name](
+                            **class_parameter_dict
+                        )
                     except AttributeError:
-                        class_parameter_dict = self.get_class_parameters(params_to_class=params_to_class,
-                                                                         mapping_class=mapping_class,
-                                                                         class_name=class_name,
-                                                                         find_in=find_in)
+                        class_parameter_dict = self.get_class_parameters(
+                            params_to_class=params_to_class,
+                            mapping_class=mapping_class,
+                            class_name=class_name,
+                            find_in=find_in,
+                        )
                         raise AttributeError(class_name, class_parameter_dict)
 
                     self.add_existing_object({(class_name, label): object_})
@@ -425,7 +470,9 @@ class ObjectInstantiation:
                 # if the object already exist only the parameter are replaced (but not the identification)
                 object_ = self.get_existing_object((class_name, label))
                 if "identification" in class_parameter_dict:
-                    del class_parameter_dict["identification"]  # the identification should remain the old one
+                    del class_parameter_dict[
+                        "identification"
+                    ]  # the identification should remain the old one
 
                 # maybe not the best style to update an object
                 for attr_name, attr_value in class_parameter_dict.items():
@@ -440,7 +487,9 @@ class ObjectInstantiation:
 
         return find_in
 
-    def change_attributes(self, objects_to_change, correction_dict, attributes_to_change=None):
+    def change_attributes(
+        self, objects_to_change, correction_dict, attributes_to_change=None
+    ):
         """
         The idea is to extend attributes which has been changed because of the amount property
         (more than one of one object is created - especially for the Parts which have to be also added as stored_entity
@@ -451,17 +500,27 @@ class ObjectInstantiation:
         """
 
         if attributes_to_change:
-            objects_to_change = {attribute_object_label[1][0]: objects_to_change[attribute_object_label[1][0]]
-                                 for entity, attribute_object_label in attributes_to_change.items()
-                                 if attribute_object_label[1]}
+            objects_to_change = {
+                attribute_object_label[1][0]: objects_to_change[
+                    attribute_object_label[1][0]
+                ]
+                for entity, attribute_object_label in attributes_to_change.items()
+                if attribute_object_label[1]
+            }
 
         objects_changed = list(correction_dict.keys())
-        objects_need_change = [object_
-                               for (class_name, name), object_ in objects_to_change.items()
-                               if self._determine_extension_needed(object_, correction_dict, objects_changed)]
+        objects_need_change = [
+            object_
+            for (class_name, name), object_ in objects_to_change.items()
+            if self._determine_extension_needed(
+                object_, correction_dict, objects_changed
+            )
+        ]
 
-        _ = [self.change_attributes_object(object_, correction_dict, objects_changed)
-             for object_ in objects_need_change]
+        _ = [
+            self.change_attributes_object(object_, correction_dict, objects_changed)
+            for object_ in objects_need_change
+        ]
 
         return objects_to_change
 
@@ -469,12 +528,16 @@ class ObjectInstantiation:
         if not isinstance(object_, Entity):  # use dfs
             return False
 
-        extension_needed = bool([elem
-                                 for attr_key, attr_value in object_.__dict__.items()
-                                 if type(attr_value) is list
-                                 for elem in attr_value
-                                 if elem in objects_changed
-                                 if correction_dict[elem] != attr_value])
+        extension_needed = bool(
+            [
+                elem
+                for attr_key, attr_value in object_.__dict__.items()
+                if type(attr_value) is list
+                for elem in attr_value
+                if elem in objects_changed
+                if correction_dict[elem] != attr_value
+            ]
+        )
 
         return extension_needed
 
@@ -485,14 +548,23 @@ class ObjectInstantiation:
             if type(attr_value) is not list:
                 continue
 
-            nested_extension = [correction_dict[elem] for elem in attr_value if elem in objects_changed]
+            nested_extension = [
+                correction_dict[elem] for elem in attr_value if elem in objects_changed
+            ]
             if nested_extension:
                 attr_value = getattr(object_, attr_key)
                 attr_value += [item for sublist in nested_extension for item in sublist]
 
         return object_
 
-    def load_dict(self, object_df, mapping_class, input_objects=None, correction_needed=False, repetitions=2):
+    def load_dict(
+        self,
+        object_df,
+        mapping_class,
+        input_objects=None,
+        correction_needed=False,
+        repetitions=2,
+    ):
         """
         Load the objects ... ToDo
         :param object_df:
@@ -507,7 +579,9 @@ class ObjectInstantiation:
         elif type(input_objects) == dict:
             input_objects = [input_objects]
 
-        independent_objects = self.instantiate_independent_objects(object_df=object_df, mapping_class=mapping_class)
+        independent_objects = self.instantiate_independent_objects(
+            object_df=object_df, mapping_class=mapping_class
+        )
 
         check_independent_objects = True
         find_in = independent_objects
@@ -519,17 +593,21 @@ class ObjectInstantiation:
             if i > 0:
                 check_independent_objects = False
             # all objects, which do have dependencies to other objects already constructed in the previous dictionary
-            find_in = self.instantiate_dependent_objects(independent_objects=independent_objects,
-                                                         objects_df=object_df, mapping_class=mapping_class,
-                                                         find_in=find_in,
-                                                         check_independent_objects=check_independent_objects)
+            find_in = self.instantiate_dependent_objects(
+                independent_objects=independent_objects,
+                objects_df=object_df,
+                mapping_class=mapping_class,
+                find_in=find_in,
+                check_independent_objects=check_independent_objects,
+            )
 
         independent_objects = find_in
         if correction_needed:
             creation_domain = mapping_class.__module__.split(".")[-1]
 
-            independent_objects, correction_dict = self.duplicate_objects(independent_objects, object_df,
-                                                                          creation_domain)
+            independent_objects, correction_dict = self.duplicate_objects(
+                independent_objects, object_df, creation_domain
+            )
 
             return independent_objects, correction_dict
 
@@ -554,14 +632,26 @@ class ObjectInstantiation:
 
                 correction_dict[concerned_object] = []
 
-                independent_objects, correction_dict = \
-                    self.duplicate_object(independent_objects, correction_dict, duplication_factor, concerned_object,
-                                          concerned_element, creation_domain)
+                independent_objects, correction_dict = self.duplicate_object(
+                    independent_objects,
+                    correction_dict,
+                    duplication_factor,
+                    concerned_object,
+                    concerned_element,
+                    creation_domain,
+                )
 
         return independent_objects, correction_dict
 
-    def duplicate_object(self, independent_objects, correction_dict, duplication_factor, concerned_object,
-                         concerned_element, creation_domain):
+    def duplicate_object(
+        self,
+        independent_objects,
+        correction_dict,
+        duplication_factor,
+        concerned_object,
+        concerned_element,
+        creation_domain,
+    ):
         """Duplicate objects that have the same attributes except the identification"""
 
         for idx in range(int(duplication_factor) - 1):
@@ -577,7 +667,9 @@ class ObjectInstantiation:
 
         if creation_domain == "twin":
             if concerned_object.situated_in:
-                concerned_object.situated_in.add_entities(correction_dict[concerned_object])
+                concerned_object.situated_in.add_entities(
+                    correction_dict[concerned_object]
+                )
 
         elif creation_domain == "agents":
             for idx, duplicated_object in enumerate(correction_dict[concerned_object]):
@@ -586,21 +678,29 @@ class ObjectInstantiation:
 
         return independent_objects, correction_dict
 
-    def get_class_parameters(self, params_to_class, mapping_class, class_name, find_in=None):
+    def get_class_parameters(
+        self, params_to_class, mapping_class, class_name, find_in=None
+    ):
         if find_in is not None:
-            class_parameters = _find_objects(fill_in=params_to_class.to_dict(),
-                                             find_in=find_in,
-                                             mapping_class=mapping_class)
+            class_parameters = _find_objects(
+                fill_in=params_to_class.to_dict(),
+                find_in=find_in,
+                mapping_class=mapping_class,
+            )
         else:
             class_parameters = params_to_class.to_dict()
 
-        class_attributes = _string_to_class_instance(class_parameters=class_parameters,
-                                                     mapping_class=mapping_class,
-                                                     class_name=class_name)
+        class_attributes = _string_to_class_instance(
+            class_parameters=class_parameters,
+            mapping_class=mapping_class,
+            class_name=class_name,
+        )
         return class_attributes
 
 
-def convert_tuple_keys_to_nested_dict(dict_, allowed_key_names: Optional[List[str]] = None):
+def convert_tuple_keys_to_nested_dict(
+    dict_, allowed_key_names: Optional[List[str]] = None
+):
     """Used for the mapping of objects to entity_type"""
     dict_keys = list(set(dict_.keys()))
 
@@ -613,9 +713,11 @@ def convert_tuple_keys_to_nested_dict(dict_, allowed_key_names: Optional[List[st
         for (key1, key2), val in dict_.items():
             mapping_dict[key1].append((key2, val))
 
-    nested_dict = {key_class: dict(mapping_dict[key_class])
-                   for key_class, _ in dict_keys
-                   if key_class in mapping_dict}
+    nested_dict = {
+        key_class: dict(mapping_dict[key_class])
+        for key_class, _ in dict_keys
+        if key_class in mapping_dict
+    }
 
     return nested_dict
 
@@ -648,21 +750,34 @@ def execute_function_calls(func_calls_df, objects_):
 
                 parameter_str = string_elem.split(", (")[1]
                 parameter_str_list = parameter_str.split(",")
-                parameter_str_list = [delete_appendages(param) for param in parameter_str_list]
+                parameter_str_list = [
+                    delete_appendages(param) for param in parameter_str_list
+                ]
 
-                object_ = [real_object for (object_type, object_name), real_object in objects_.items()
-                           if object_name == index[1]][0]
-                parameter_as_objects = [real_object for (object_type, object_name), real_object in objects_.items()
-                                        for param in parameter_str_list
-                                        if object_name == param]
+                object_ = [
+                    real_object
+                    for (object_type, object_name), real_object in objects_.items()
+                    if object_name == index[1]
+                ][0]
+                parameter_as_objects = [
+                    real_object
+                    for (object_type, object_name), real_object in objects_.items()
+                    for param in parameter_str_list
+                    if object_name == param
+                ]
 
                 # call the method 'function_str' from the object 'object_' with the parameters 'parameters_as_objects'
                 try:
                     getattr(object_, function_str)(*parameter_as_objects)
                 except TypeError:
-                    object_name = [object_name for (object_type, object_name), real_object in objects_.items()
-                                   if object_name == index[1]][0]
-                    raise TypeError(f"Object: {object_name} \n Function: {function_str}({parameter_as_objects})")
+                    object_name = [
+                        object_name
+                        for (object_type, object_name), real_object in objects_.items()
+                        if object_name == index[1]
+                    ][0]
+                    raise TypeError(
+                        f"Object: {object_name} \n Function: {function_str}({parameter_as_objects})"
+                    )
 
         elif row["Overwrite Attributes"] == row["Overwrite Attributes"]:
             # convert string_list to list
@@ -672,15 +787,21 @@ def execute_function_calls(func_calls_df, objects_):
                 attribute_str = delete_appendages(string_elem.split(", ")[0])
                 parameter_str = delete_appendages(string_elem.split(", ")[1])
 
-                object_ = [real_object for (object_type, object_name), real_object in objects_.items()
-                           if object_name == index[1]][0]
-                parameter_as_objects = [real_object for (object_type, object_name), real_object in objects_.items()
-                                        if object_name == parameter_str]
+                object_ = [
+                    real_object
+                    for (object_type, object_name), real_object in objects_.items()
+                    if object_name == index[1]
+                ][0]
+                parameter_as_objects = [
+                    real_object
+                    for (object_type, object_name), real_object in objects_.items()
+                    if object_name == parameter_str
+                ]
 
                 setattr(object_, attribute_str, parameter_as_objects[0])
 
 
-def combine_all_objects(d1, *dicts) -> dict[str: object]:
+def combine_all_objects(d1, *dicts) -> dict[str, object]:
     """Combines dicts"""
     if not dicts:
         return d1

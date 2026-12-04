@@ -1,0 +1,34 @@
+id: flex
+label: Flexibility
+lifecycle_phases:
+- control
+- planning
+scenario_types:
+- simulation
+- replay
+scenario_creation:
+  sales:
+  - order-source
+  - order-notification-file
+  resource:
+  - resource-failures
+  process:
+  - process-model
+  agents_model:
+  - agent-control
+  simulation_parameters:
+  - start-datetime
+  - stop-criterion
+  - time-limit
+  - time-limit-unit
+  - order-amount
+results:
+  kpis:
+  - delivery_reliability
+  - orders_completed
+  - actual_hours_display
+  - planned_hours_display
+  charts:
+  - utilization-resource-chart
+  - schedule-timeline
+  process_visualization: true

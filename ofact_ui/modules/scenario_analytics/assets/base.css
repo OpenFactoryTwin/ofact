@@ -1,0 +1,37 @@
+/* dashboard/assets/base.css */
+/* Global Styling */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: none;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+    font-weight: 600;
+    padding: 15px 20px;
+}
+
+/* Dash Table */
+.dash-table-container {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+/* Progress Bar */
+.progress {
+    height: 30px;
+    font-size: 14px;
+}
+
+/* Utility Classes */
+.mt-4 { margin-top: 1.5rem !important; }
+.mb-4 { margin-bottom: 1.5rem !important; }
+.px-4 { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }

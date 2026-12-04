@@ -40,13 +40,20 @@ from ofact.env.planned_event_queue import PlannedEventsQueue
 if TYPE_CHECKING:
     from ofact.twin.state_model.sales import Order
     from ofact.twin.state_model.processes import ProcessExecution
-    from ofact.twin.change_handler.change_handler import ChangeHandlerSimulation, ChangeHandlerPhysicalWorld
+    from ofact.twin.change_handler.change_handler import (
+        ChangeHandlerSimulation,
+        ChangeHandlerPhysicalWorld,
+    )
 
 
 class Environment:
     """Simulation and data transformation/ integration inherit from the class"""
 
-    def __init__(self, change_handler: Union[ChangeHandlerSimulation, ChangeHandlerPhysicalWorld], start_time):
+    def __init__(
+        self,
+        change_handler: Union[ChangeHandlerSimulation, ChangeHandlerPhysicalWorld],
+        start_time,
+    ):
         """
         The environment contains describes the behavior of the shop floor.
 
@@ -56,7 +63,9 @@ class Environment:
         start_time: the time, the environment is set up
         """
 
-        self.change_handler: ChangeHandlerSimulation | ChangeHandlerPhysicalWorld = change_handler
+        self.change_handler: ChangeHandlerSimulation | ChangeHandlerPhysicalWorld = (
+            change_handler
+        )
         self._planned_events_queue = PlannedEventsQueue()
         self._current_time: datetime = start_time
         self.frequency_without_execution = 0
@@ -71,6 +80,7 @@ class Environment:
         return np.datetime64(self.get_current_time().replace(microsecond=0), "s")
 
     def set_current_time(self, new_current_time: datetime):
+        print("New current time", new_current_time)
         self._current_time = new_current_time
 
     def get_frequency_without_execution(self):
@@ -95,9 +105,12 @@ class Environment:
         """
         self._planned_events_queue.store_event(order)
 
-    def execute_process_execution(self, process_execution: ProcessExecution,
-                                  deviation_tolerance_time_delta: Optional[timedelta] = None,
-                                  notification_time_delta: Optional[timedelta] = None):
+    def execute_process_execution(
+        self,
+        process_execution: ProcessExecution,
+        deviation_tolerance_time_delta: Optional[timedelta] = None,
+        notification_time_delta: Optional[timedelta] = None,
+    ):
         """
         Store a planned process_execution in the planned events queue to execute the process later
 
@@ -111,15 +124,26 @@ class Environment:
         """
         self._planned_events_queue.store_event(process_execution)
 
-    def _create_actual_process_execution(self, plan_process_execution: ProcessExecution, source_application,
-                                         executed_start_time=None, time_execution=False, from_plan=False,
-                                         end_time=False, enforce_time_specification=True):
+    def _create_actual_process_execution(
+        self,
+        plan_process_execution: ProcessExecution,
+        source_application,
+        executed_start_time=None,
+        process_lead_time: Optional[timedelta] = None,
+        time_execution=False,
+        from_plan=False,
+        end_time=False,
+        enforce_time_specification=True,
+    ):
         """Create an actual process_execution based on the planned one"""
-        actual_process_execution = \
-            plan_process_execution.create_actual(source_application=source_application,
-                                                 executed_start_time=executed_start_time,
-                                                 time_specification=time_execution,
-                                                 from_plan=from_plan, end_time=end_time,
-                                                 enforce_time_specification=enforce_time_specification)
+        actual_process_execution = plan_process_execution.create_actual(
+            source_application=source_application,
+            executed_start_time=executed_start_time,
+            process_lead_time=process_lead_time,
+            time_specification=time_execution,
+            from_plan=from_plan,
+            end_time=end_time,
+            enforce_time_specification=enforce_time_specification,
+        )
 
         return actual_process_execution

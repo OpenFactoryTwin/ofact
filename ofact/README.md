@@ -1,7 +1,8 @@
+<!-- This file was developed with AI assistance. -->
 # Open Factory Twin (OFacT)
 
 <div align="center">
-  <img src="docs/assets/imgs/OFacT_Ecosystem.png" width="1000" height="600" />
+  <img src="../docs/assets/imgs/OFacT_Ecosystem.png" width="1000" />
   <h3>Digital Twin Ecosystem</h3> 
 </div>
 

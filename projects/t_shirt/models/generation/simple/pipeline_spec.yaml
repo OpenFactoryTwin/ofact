@@ -1,0 +1,656 @@
+# This file was developed with AI assistance.
+# Demo Event Log "simple" of E-030 (projects/t_shirt/demo_event_log.py): the initial raw
+# export without DTG printer failures; same mapping as ../initial/.
+# Mapping as the baseline spec (archive/2026-12-04) with the renamed columns (Operation,
+# Machine A, Machine B) and the preprocessing: rows without End Time are dropped
+# (mandatory), test Orders (TEST-...) are filtered out (Not In List).
+general:
+  Pipeline Building Blocks Path: null
+  Objects Collection: ObjectsCollection
+  Model Creation: StateModelCreation
+  State Model Update: StateModelUpdate
+  Process Model Update: ProcessModelUpdate
+  State Model Refinement: StateModelRefinement
+  Control Model Creation: null
+  Control Model Update: null
+  Validation and Verification: null
+  Availability Review: interactive
+  Process Time Model Review: interactive
+data_sources:
+- source: executions
+  name space: static_model
+  Adapter: Excel
+  path: data/ocel/simple/executions.xlsx
+  classification: null
+  sequence: '10'
+  standardized data path: data/ocel/simple/standardized.xlsx
+  skiprows: null
+  Raw Preprocesssing: null
+  Standardization: EventLogStandardization
+  Preprocessing: Preprocessing
+- source: orders
+  name space: static_model
+  Adapter: Excel
+  path: data/ocel/simple/orders.xlsx
+  classification: null
+  sequence: '20'
+  standardized data path: '1'
+  skiprows: null
+  Raw Preprocesssing: null
+  Standardization: EventLogStandardization
+  Preprocessing: Preprocessing
+- source: resource_layout
+  name space: static_model
+  Adapter: Excel
+  path: data/ocel/simple/resource_layout.xlsx
+  classification: null
+  sequence: '30'
+  standardized data path: .nan
+  skiprows: null
+  Raw Preprocesssing: null
+  Standardization: EventLogStandardization
+  Preprocessing: Preprocessing
+columns:
+- source: executions
+  external: Process Execution ID
+  Notes: null
+  MG: true
+  DI: true
+  identification: 11
+  class: EXECUTION
+  reference identification: .nan
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: Order Identifier
+  Notes: null
+  MG: true
+  DI: true
+  identification: 12
+  class: ORDER
+  reference identification: 11.0
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: NOT_IN_LIST
+  filter by: "['TEST-1', 'TEST-2', 'TEST-3']"
+  special_handling: []
+- source: executions
+  external: Part 0
+  Notes: null
+  MG: true
+  DI: true
+  identification: 13
+  class: PART
+  reference identification: 11.0
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: Part 1
+  Notes: null
+  MG: true
+  DI: true
+  identification: 14
+  class: PART
+  reference identification: 11.0
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: Machine A
+  Notes: null
+  MG: true
+  DI: true
+  identification: 15
+  class: STATIONARY_RESOURCE
+  reference identification: 11.0
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling:
+  - CLASSIFY_SUBTYPE: {interactive: true}
+- source: executions
+  external: Machine B
+  Notes: null
+  MG: true
+  DI: true
+  identification: 16
+  class: STATIONARY_RESOURCE
+  reference identification: 11.0
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling:
+  - CLASSIFY_SUBTYPE: {interactive: true}
+- source: executions
+  external: Operation
+  Notes: null
+  MG: true
+  DI: true
+  identification: 17
+  class: PROCESS
+  reference identification: 11.0
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling:
+  - CLASSIFY_SUBTYPE
+- source: executions
+  external: Start Time
+  Notes: null
+  MG: true
+  DI: true
+  identification: 18
+  class: .nan
+  reference identification: 11.0
+  attribute: EXECUTION_START_TIME
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: End Time
+  Notes: null
+  MG: true
+  DI: true
+  identification: 19
+  class: .nan
+  reference identification: 11.0
+  attribute: EXECUTION_END_TIME
+  value: null
+  depends on: null
+  handling: null
+  mandatory: MDTrue
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: orders
+  external: Identifier
+  Notes: null
+  MG: true
+  DI: true
+  identification: 20
+  class: ORDER
+  reference identification: .nan
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: NOT_IN_LIST
+  filter by: "['TEST-1', 'TEST-2', 'TEST-3']"
+  special_handling: []
+- source: orders
+  external: Order Date
+  Notes: null
+  MG: true
+  DI: true
+  identification: 21
+  class: .nan
+  reference identification: 20.0
+  attribute: ORDER_DATE
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: orders
+  external: Delivery Date Planned
+  Notes: null
+  MG: true
+  DI: true
+  identification: 22
+  class: .nan
+  reference identification: 20.0
+  attribute: DELIVERY_DATE_PLANNED
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: orders
+  external: Release Date
+  Notes: null
+  MG: true
+  DI: true
+  identification: 33
+  class: .nan
+  reference identification: 20.0
+  attribute: RELEASE_DATE_ACTUAL
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: orders
+  external: Delivery Date Actual
+  Notes: null
+  MG: true
+  DI: true
+  identification: 34
+  class: .nan
+  reference identification: 20.0
+  attribute: DELIVERY_DATE_ACTUAL
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: orders
+  external: Product Class
+  Notes: null
+  MG: true
+  DI: true
+  identification: 23
+  class: .nan
+  reference identification: 20.0
+  attribute: PRODUCT_CLASSES
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: Resource Type 0
+  Notes: null
+  MG: true
+  DI: true
+  identification: 24
+  class: RESOURCE_TYPE
+  reference identification: 15.0
+  attribute: ENTITY_TYPE
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: Resource Type 1
+  Notes: null
+  MG: true
+  DI: true
+  identification: 25
+  class: RESOURCE_TYPE
+  reference identification: 16.0
+  attribute: ENTITY_TYPE
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: resource_layout
+  external: Resource Name
+  Notes: null
+  MG: true
+  DI: true
+  identification: 26
+  class: STATIONARY_RESOURCE
+  reference identification: .nan
+  attribute: .nan
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: resource_layout
+  external: Position
+  Notes: null
+  MG: true
+  DI: true
+  identification: 27
+  class: .nan
+  reference identification: 26.0
+  attribute: POSITION
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: resource_layout
+  external: width
+  Notes: null
+  MG: true
+  DI: true
+  identification: 28
+  class: .nan
+  reference identification: 26.0
+  attribute: WIDTH
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: resource_layout
+  external: length
+  Notes: null
+  MG: true
+  DI: true
+  identification: 29
+  class: .nan
+  reference identification: 26.0
+  attribute: LENGTH
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: Origin Resource
+  Notes: null
+  MG: true
+  DI: true
+  identification: 30
+  class: STATIONARY_RESOURCE
+  reference identification: 11.0
+  attribute: ORIGIN
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: Destination Resource
+  Notes: null
+  MG: true
+  DI: true
+  identification: 31
+  class: STATIONARY_RESOURCE
+  reference identification: 11.0
+  attribute: DESTINATION
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []
+- source: executions
+  external: Main Resource
+  Notes: null
+  MG: true
+  DI: true
+  identification: 32
+  class: STATIONARY_RESOURCE
+  reference identification: 11.0
+  attribute: MAIN_RESOURCE
+  value: null
+  depends on: null
+  handling: null
+  mandatory: null
+  combination_part: null
+  action: null
+  separator: null
+  operation id: null
+  old value: null
+  replacing value: null
+  delete: null
+  sort by: null
+  time filter: null
+  filter operation: null
+  filter by: null
+  special_handling: []

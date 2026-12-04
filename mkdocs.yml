@@ -1,5 +1,16 @@
+# This file was developed with AI assistance.
 site_name: Open Factory Twin (OFacT) Documentation
 site_url: https://OpenFactoryTwin.github.io/ofact/
+
+# internal working material is not published (user, 2026-12-02)
+exclude_docs: |
+  AGENTS.md
+  tasks/
+  /README.md
+  dev/Setup-Guid_general.md
+  dev/arc42_documentation.md
+  dev/ArchitectureDecisionRecords/
+  build-pdf.sh
 theme:
   name: material
   custom_dir: docs/overrides
@@ -63,7 +74,6 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  # - Getting started: getting-started.md
   - Environment:
     - Introduction: env/environment.md
     - Real:
@@ -75,6 +85,7 @@ nav:
     - Introduction: twin/digital_twin.md
     - State Model: twin/state_model.md
     - Agent Control: twin/agent_control.md
+    - Agent Flow: concepts/agent_flow.md
     - Change Handler: twin/change_handler.md
     - Repository Services: twin/repository_services.md
   - Planning Services:
@@ -84,9 +95,25 @@ nav:
     - Scenario Optimization: planning_services/scenario_optimization.md
   - Projects:
     - Introduction: projects/projects.md
-    - Bicycle Factory: projects/bicycle_factory.md
     - Tutorial: projects/tutorial.md
-
+    - T-Shirt Factory: projects/t_shirt_factory.md
+    - T-Shirt Story: projects/t_shirt_story.md
+    - Bicycle Factory: projects/bicycle_factory.md
+  - OFacT UI: ofact_ui/ofact_ui.md
+  - Architecture:
+    - Overview: architecture/README.md
+    - 1 Introduction and Goals: architecture/01-introduction-goals.md
+    - 2 Constraints: architecture/02-constraints.md
+    - 3 Context and Scope: architecture/03-context-scope.md
+    - 4 Solution Strategy: architecture/04-solution-strategy.md
+    - 5 Building Blocks: architecture/05-building-blocks.md
+    - 6 Runtime View: architecture/06-runtime-view.md
+    - 7 Deployment View: architecture/07-deployment-view.md
+    - 8 Crosscutting Concepts: architecture/08-crosscutting-concepts.md
+    - 9 Architecture Decisions: architecture/09-architecture-decisions.md
+    - 10 Quality Requirements: architecture/10-quality-requirements.md
+    - 11 Risks and Technical Debt: architecture/11-risks-technical-debt.md
+    - 12 Glossary: architecture/12-glossary.md
 extra:
   social:
     - icon: simple/githubsponsors
@@ -94,6 +121,6 @@ extra:
     - icon: simple/github
       link: https://github.com/OpenFactoryTwin/ofact
 
-copyright: Copyright © 2025 
+copyright: Copyright © 2025-2026 
   Fraunhofer Institute for Software and Systems Engineering (ISST) & 
   University of Applied Sciences Bielefeld (HSBI).

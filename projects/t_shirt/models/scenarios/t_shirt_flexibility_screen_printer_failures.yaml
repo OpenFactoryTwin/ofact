@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026
+# This file was developed with AI assistance.
+#
+# Failure variant of t_shirt_flexibility.yaml (E-027 story, T-0274): the Screen Printer
+# fails after every 60 min of work for 30 min (MTTF / MTTR fixed, failure
+# model in ../state/t_shirt_factory_flexibility_screen_printer_failures.xlsx); failures on, seed 0.
+# Read with: ScenarioConfig.from_file("scenarios/t_shirt_flexibility_screen_printer_failures.yaml")
+version: 1
+scenario:
+  name: t_shirt_flexibility_screen_printer_failures
+  state_model: ../state/t_shirt_factory_flexibility_screen_printer_failures.xlsx
+  start: 2026-11-28 07:00:00
+  end:
+    all_orders_finished: true
+  tick: 1s
+  agent_model: ../agents/t_shirt_factory_flexibility_agents_v2.yaml
+runtime:
+  time_provider: in_process
+  transport: in_process
+profile: fast
+release:
+  trigger:
+    mode: event
+  criterion:
+    type: CONWIP
+    target_con_wip: 4
+    wip_measure: ACTIVE_ORDER_AGENTS
+  priority:
+    strategy: urgency
+    descending: true
+  execution:
+    max_simultaneously_released: 1
+  termination:
+    max_released_orders: 100
+  init:
+    seed_orders: true
+    reconstruct_wip: true
+order_agent:
+  retry_budget: 2
+  retry_shift: 1min
+  vap_selection_rule: least_utilized
+engine:
+  start_mode: pull_forward
+  max_delay: null
+  failure_policy: advance
+  failures:
+    enabled: true
+    seed: 0
