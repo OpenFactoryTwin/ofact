@@ -1,0 +1,107 @@
+version: 1
+scenario:
+  name: pipeline_spec__pipeline
+  state_model: ../state/pipeline_spec__pipeline.xlsx
+  start: 2025-07-03 11:00:00
+  end:
+    time_limit: null
+    all_orders_finished: true
+  tick: 1s
+runtime:
+  time_provider: in_process
+  transport: in_process
+profile: fast
+system:
+  oa_mode: per_order
+  oa_pool_size: 1
+release:
+  trigger:
+    interval: 1
+    mode: periodic
+  criterion:
+    type: IMMEDIATE
+  priority:
+    strategy: urgency
+    descending: true
+  execution:
+    max_simultaneously_released: 1
+    max_await_ticks: 3
+  termination:
+    max_simulation_time: null
+    max_released_orders: null
+  init:
+    seed_orders: true
+    reconstruct_wip: true
+order_agent:
+  negotiation:
+    response_mode: confirmation
+    commitment: fix
+    time_preference: asap
+    reply_deadline: 5min
+  request_timing:
+    depth_n: 1
+    anchor: start
+    lead_time: null
+  parallelism: 1
+  retry_budget: 1
+  retry_shift: 1min
+  plan_depth: processes_only
+  max_recursion_depth: 5
+  kit_policy: all_or_nothing
+  feasibility_strategy: rule
+  offer_evaluation_strategy: rule
+  vap_selection_strategy: rule
+  source_selection_strategy: rule
+resource_agent:
+  negotiation:
+    response_mode: confirmation
+    commitment: fix
+    time_preference: asap
+    reply_deadline: 5min
+  proposals_per_request: 1
+  supported_commitments:
+  - fix
+  reservation_hold_time: 5min
+  max_branches_per_request: 1
+  allocation_mode:
+    main_resource: pre-planned
+    further_resources: pre-planned
+    main_part: pre-planned
+    order_specific_parts: pre-planned
+    standard_parts: dispatched
+  shift_window_on_late_supply: false
+  try_alternative_on_no_supplier: false
+  recommit_on_deviation: false
+  resource_model_strategy: rule
+  branch_ranking_strategy: rule
+  supply_rating_strategy: rule
+engine:
+  start_mode: pull_forward
+  max_pull_forward: null
+  max_delay: null
+  failure_policy: advance
+  failure_policy_overrides: {}
+agents:
+  order_pool:
+    name: order_pool_agent
+  resource_agents:
+  - name: main_part_agv_et_name_agent
+    resources:
+    - main_part_agv3_nsr_sr
+    - main_part_agv1_nsr_sr
+    - main_part_agv2_nsr_sr
+    - main_part_agv4_nsr_sr
+    - main_part_agv0_nsr_sr
+    - main_part_agv5_nsr_sr
+  - name: label_attacher_et_name_agent
+    resources:
+    - label_attacher_ws_sr
+  - name: dtg_printer_et_name_agent
+    resources:
+    - dtg_printer_ws_sr
+  - name: warehouse_et_name_agent
+    resources:
+    - main_warehouse_w_sr
+  - name: screen_printer_et_name_agent
+    resources:
+    - screen_printer_ws_sr

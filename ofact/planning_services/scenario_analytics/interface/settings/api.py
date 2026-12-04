@@ -21,7 +21,7 @@ API_GET_ORDERS_SCHEME = {
     "products": {"required": True, "type": "list"},
     "processes": {"required": True, "type": "list"},
     "resources": {"required": True, "type": "list"},
-    "scenario": {"required": True, "type": "string"}  # example current_state
+    "scenario": {"required": True, "type": "string"},  # example current_state
 }
 
 API_GET_PRODUCTS_SCHEME = {
@@ -31,7 +31,7 @@ API_GET_PRODUCTS_SCHEME = {
     "products": {"required": True, "type": "list"},
     "processes": {"required": True, "type": "list"},
     "resources": {"required": True, "type": "list"},
-    "scenario": {"required": True, "type": "string"}
+    "scenario": {"required": True, "type": "string"},
 }
 
 API_GET_PROCESSES_SCHEME = {
@@ -41,7 +41,7 @@ API_GET_PROCESSES_SCHEME = {
     "products": {"required": True, "type": "list"},
     "processes": {"required": True, "type": "list"},
     "resources": {"required": True, "type": "list"},
-    "scenario": {"required": True, "type": "string"}
+    "scenario": {"required": True, "type": "string"},
 }
 
 API_GET_RESOURCES_SCHEME = {
@@ -51,7 +51,7 @@ API_GET_RESOURCES_SCHEME = {
     "products": {"required": True, "type": "list"},
     "processes": {"required": True, "type": "list"},
     "resources": {"required": True, "type": "list"},
-    "scenario": {"required": True, "type": "string"}
+    "scenario": {"required": True, "type": "string"},
 }
 
 API_GET_UTILIZATION_CHART_RESOURCES_SCHEME = {
@@ -62,7 +62,7 @@ API_GET_UTILIZATION_CHART_RESOURCES_SCHEME = {
     "processes": {"required": True, "type": "list"},
     "resources": {"required": True, "type": "list"},
     "bin": {"required": True, "type": "integer"},
-    "scenario": {"required": True, "type": "string"}
+    "scenario": {"required": True, "type": "string"},
 }
 
 API_GET_LEAD_TIME_CHART = {
@@ -73,7 +73,7 @@ API_GET_LEAD_TIME_CHART = {
     "processes": {"required": True, "type": "list"},
     "resources": {"required": True, "type": "list"},
     "bin": {"required": True, "type": "integer"},
-    "scenario": {"required": True, "type": "string"}
+    "scenario": {"required": True, "type": "string"},
 }
 
 API_GET_CURRENT_STATE_AVAILABLE = {}
@@ -81,7 +81,7 @@ API_GET_CURRENT_STATE_AVAILABLE = {}
 API_GET_ENRICHED_TWIN_MODEL_SCHEME = {
     "dateStart": {"required": True, "type": "integer"},
     "dateEnd": {"required": True, "type": "integer"},
-    "scenario": {"required": True, "type": "string"}
+    "scenario": {"required": True, "type": "string"},
 }
 
 API_GET_SIMULATION_PARAMETER_SCENARIO_SCHEME = {
@@ -94,9 +94,7 @@ API_GET_SIMULATION_SCHEME = {
     # "twin": {"required": True, "type": "string"},
     "worker_planning": {"required": True, "type": "string"},
     "scenario": {"required": True, "type": "string"},
-    "simulation_time": {"required": True, "type": "float"}
+    "simulation_time": {"required": True, "type": "float"},
 }
 
-API_POST_SCENARIO_EXPORT_SCHEME = {
-    "scenarioIDs": {"required": True, "type": "list"}
-}
+API_POST_SCENARIO_EXPORT_SCHEME = {"scenarioIDs": {"required": True, "type": "list"}}

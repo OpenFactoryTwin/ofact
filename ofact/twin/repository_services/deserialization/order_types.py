@@ -26,8 +26,9 @@ class OrderType(Enum):
     ProductConfigurator means that the order consists of one feature from each FeatureCluster
     ShoppingBasket means that the order consists of zero or more features from each FeatureCluster
     """
-    PRODUCT_CONFIGURATOR = 'PRODUCT_CONFIGURATOR'
-    SHOPPING_BASKET = 'SHOPPING_BASKET'
+
+    PRODUCT_CONFIGURATOR = "PRODUCT_CONFIGURATOR"
+    SHOPPING_BASKET = "SHOPPING_BASKET"
 
 
 class ProductClassSelection(Enum):

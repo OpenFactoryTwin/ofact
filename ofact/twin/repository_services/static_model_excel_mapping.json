@@ -61,6 +61,20 @@
       ]
     },
     {
+        "source": "resource_models",
+        "serialization_kind": "list",
+        "serialize_unique": true,
+        "classes": ["ResourceFailureModel"],
+        "drop": ["identification"]
+    },
+    {
+        "source": "resource_controllers",
+        "serialization_kind": "list",
+        "serialize_unique": true,
+        "classes": ["ResourceFailureController"],
+        "drop": ["identification"]
+    },
+    {
       "source": "parts",
       "serialization_kind": "list",
       "serialize_unique": true,
@@ -105,6 +119,7 @@
       "classes": [
         "SimpleNormalDistributedProcessTimeModel",
         "SimpleSingleValueDistributedProcessTimeModel",
+        "AdvancedProcessTimeModel",
         "SimpleBernoulliDistributedQualityModel",
         "ResourceModel",
         "TransitionModel",
@@ -137,7 +152,7 @@
       ]
     },
     {
-      "source": "process_executions_plans",
+      "source": "availability_plans",
       "serialization_kind": "list",
       "serialize_unique": true,
       "drop": [
@@ -145,8 +160,8 @@
         "identification"
       ],
       "classes": [
-        "ProcessExecutionPlan",
-        "ProcessExecutionPlanConveyorBelt"
+        "AvailabilityPlan",
+        "AvailabilityPlanConveyorBelt"
       ]
     },
     {
@@ -1010,14 +1025,14 @@
         },
         {
           "column_kind": "simple",
-          "description": "The ProcessExecutionPlan of the resource that were previously defined",
-          "notation": "ProcessExecutionPlan: _pep",
+          "description": "The AvailabilityPlan of the resource that were previously defined",
+          "notation": "AvailabilityPlan: _pep",
           "example": "resource_pep",
           "mandatory": "no",
-          "name": "process_execution_plan",
+          "name": "availability_plan",
           "format": "dt_object",
           "indexing_strategy": [
-            "_process_execution_plan"
+            "_availability_plan"
           ]
         },
         {
@@ -1143,6 +1158,16 @@
           "indexing_strategy": [
             "_quality"
           ]
+        },
+        {
+            "column_kind": "simple",
+            "description": "Optional: ResourceFailureController that defines MTTF/MTTR behavior",
+            "notation": "_rfc",
+            "example": "machine1_rfc",
+            "mandatory": "no",
+            "name": "resource_failure_controller",
+            "format": "dt_object",
+            "indexing_strategy": ["_resource_failure_controller"]
         }
       ]
     },
@@ -1224,14 +1249,14 @@
         },
         {
           "column_kind": "simple",
-          "description": "The ProcessExecutionPlan of the resource that were previously defined",
-          "notation": "ProcessExecutionPlan: _pep",
+          "description": "The AvailabilityPlan of the resource that were previously defined",
+          "notation": "AvailabilityPlan: _pep",
           "example": "resource_pep",
           "mandatory": "yes",
-          "name": "process_execution_plan",
+          "name": "availability_plan",
           "format": "dt_object",
           "indexing_strategy": [
-            "_process_execution_plan"
+            "_availability_plan"
           ]
         },
         {
@@ -1393,6 +1418,16 @@
           "indexing_strategy": [
             "stored_entities"
           ]
+        },
+        {
+            "column_kind": "simple",
+            "description": "Optional: ResourceFailureController that defines MTTF/MTTR behavior",
+            "notation": "_rfc",
+            "example": "machine1_rfc",
+            "mandatory": "no",
+            "name": "resource_failure_controller",
+            "format": "dt_object",
+            "indexing_strategy": ["_resource_failure_controller"]
         }
       ]
     },
@@ -1474,14 +1509,14 @@
         },
         {
           "column_kind": "simple",
-          "description": "The ProcessExecutionPlan of the resource that were previously defined",
-          "notation": "ProcessExecutionPlan: _pep",
+          "description": "The AvailabilityPlan of the resource that were previously defined",
+          "notation": "AvailabilityPlan: _pep",
           "example": "resource_pep",
           "mandatory": "yes",
-          "name": "process_execution_plan",
+          "name": "availability_plan",
           "format": "dt_object",
           "indexing_strategy": [
-            "_process_execution_plan"
+            "_availability_plan"
           ]
         },
         {
@@ -1714,14 +1749,14 @@
         },
         {
           "column_kind": "simple",
-          "description": "The ProcessExecutionPlan of the resource that were previously defined",
-          "notation": "ProcessExecutionPlan: _pep",
+          "description": "The AvailabilityPlan of the resource that were previously defined",
+          "notation": "AvailabilityPlan: _pep",
           "example": "resource_pep",
           "mandatory": "yes",
-          "name": "process_execution_plan",
+          "name": "availability_plan",
           "format": "dt_object",
           "indexing_strategy": [
-            "_process_execution_plan"
+            "_availability_plan"
           ]
         },
         {
@@ -1873,6 +1908,16 @@
           "indexing_strategy": [
             "capacity"
           ]
+        },
+        {
+            "column_kind": "simple",
+            "description": "Optional: ResourceFailureController that defines MTTF/MTTR behavior",
+            "notation": "_rfc",
+            "example": "machine1_rfc",
+            "mandatory": "no",
+            "name": "resource_failure_controller",
+            "format": "dt_object",
+            "indexing_strategy": ["_resource_failure_controller"]
         }
       ]
     },
@@ -1954,14 +1999,14 @@
         },
         {
           "column_kind": "simple",
-          "description": "The ProcessExecutionPlan of the resource that were previously defined",
-          "notation": "ProcessExecutionPlan: _pep",
+          "description": "The AvailabilityPlan of the resource that were previously defined",
+          "notation": "AvailabilityPlan: _pep",
           "example": "resource_pep",
           "mandatory": "yes",
-          "name": "process_execution_plan",
+          "name": "availability_plan",
           "format": "dt_object",
           "indexing_strategy": [
-            "_process_execution_plan"
+            "_availability_plan"
           ]
         },
         {
@@ -2197,6 +2242,16 @@
           "indexing_strategy": [
             "capacity"
           ]
+        },
+        {
+            "column_kind": "simple",
+            "description": "Optional: ResourceFailureController that defines MTTF/MTTR behavior",
+            "notation": "_rfc",
+            "example": "machine1_rfc",
+            "mandatory": "no",
+            "name": "resource_failure_controller",
+            "format": "dt_object",
+            "indexing_strategy": ["_resource_failure_controller"]
         }
       ]
     },
@@ -2277,14 +2332,14 @@
         },
         {
           "column_kind": "simple",
-          "description": "The ProcessExecutionPlan of the resource that were previously defined",
-          "notation": "ProcessExecutionPlan: _pep",
+          "description": "The AvailabilityPlan of the resource that were previously defined",
+          "notation": "AvailabilityPlan: _pep",
           "example": "resource_pep",
           "mandatory": "Yes",
-          "name": "process_execution_plan",
+          "name": "availability_plan",
           "format": "dt_object",
           "indexing_strategy": [
-            "_process_execution_plan"
+            "_availability_plan"
           ]
         },
         {
@@ -2401,13 +2456,14 @@
           ]
         },
         {
-          "column_kind": "simple",
-          "description": "The speed of the resource (unit should be chosen equally for each resource).",
-          "notation": "Float",
-          "example": "13.85",
+          "column_kind": "complex",
+          "description": "The speed of the resource (unit should be chosen equally for each resource). Either a numeric value or a distribution: available distributions are SingleValue, Normal.",
+          "notation": "Float or SingleValueDistribution(value) / NormalDistribution(mue, sigma)",
+          "example": "13.85 or SingleValueDistribution(13.85)",
           "mandatory": "yes",
           "name": "speed",
-          "format": "float",
+          "format": "distribution",
+          "function": "speed",
           "indexing_strategy": [
             "speed"
           ]
@@ -2447,6 +2503,16 @@
           "indexing_strategy": [
             "energy_capacity"
           ]
+        },
+        {
+            "column_kind": "simple",
+            "description": "Optional: ResourceFailureController that defines MTTF/MTTR behavior",
+            "notation": "_rfc",
+            "example": "machine1_rfc",
+            "mandatory": "no",
+            "name": "resource_failure_controller",
+            "format": "dt_object",
+            "indexing_strategy": ["_resource_failure_controller"]
         }
       ]
     },
@@ -2527,14 +2593,14 @@
         },
         {
           "column_kind": "simple",
-          "description": "The ProcessExecutionPlan of the resource that were previously defined",
-          "notation": "ProcessExecutionPlan: _pep",
+          "description": "The AvailabilityPlan of the resource that were previously defined",
+          "notation": "AvailabilityPlan: _pep",
           "example": "resource_pep",
           "mandatory": "yes",
-          "name": "process_execution_plan",
+          "name": "availability_plan",
           "format": "dt_object",
           "indexing_strategy": [
-            "_process_execution_plan"
+            "_availability_plan"
           ]
         },
         {
@@ -2661,14 +2727,64 @@
           "indexing_strategy": [
             "service_life"
           ]
+        },
+        {
+            "column_kind": "simple",
+            "description": "Optional: ResourceFailureController that defines MTTF/MTTR behavior",
+            "notation": "_rfc",
+            "example": "machine1_rfc",
+            "mandatory": "no",
+            "name": "resource_failure_controller",
+            "format": "dt_object",
+            "indexing_strategy": ["_resource_failure_controller"]
         }
       ]
     },
     {
+        "name": "ResourceFailureModel",
+        "classes": ["ResourceFailureModel", "ResourceFailureController"],
+        "start_row": 1,
+        "columns": [
+            {
+              "column_kind": "type",
+              "name": "index",
+              "format": "string"
+            },
+            {
+              "column_kind": "simple",
+              "name": "label",
+              "format": "string",
+             "indexing_strategy": ["label"]
+            },
+            {"column_kind": "simple",
+              "name": "identification",
+              "format": "integer",
+             "indexing_strategy": ["identification"]},
+            {"column_kind": "simple",
+              "name": "external_identifications",
+              "format": "string_dict",
+             "indexing_strategy": ["external_identifications"]},
+            {"column_kind": "complex",
+              "name": "mean_time_to_failure",
+              "format": "distribution",
+             "function": "mean_time_to_failure",
+              "indexing_strategy": ["_mean_time_to_failure"]},
+            {"column_kind": "complex",
+              "name": "mean_time_to_repair",
+              "format": "distribution",
+             "function": "mean_time_to_failure",
+              "indexing_strategy": ["_mean_time_to_repair"]},
+            {"column_kind": "simple",
+              "name": "resource_failure_model",
+              "format": "dt_object",
+             "indexing_strategy": ["_resource_failure_model"]}
+        ]
+    },
+    {
       "name": "Time",
       "classes": [
-        "ProcessExecutionPlan",
-        "ProcessExecutionPlanConveyorBelt"
+        "AvailabilityPlan",
+        "AvailabilityPlanConveyorBelt"
       ],
       "start_row": 1,
       "columns": [{
@@ -2683,8 +2799,8 @@
         {
           "column_kind": "simple",
           "description": "Name of the Process",
-          "notation": "ProcessExecutionPlan: _pep\n ProcessExecutionPlanConveyorBelt: _pep ",
-          "example": "ProcessExecutionPlan: transportation_p",
+          "notation": "AvailabilityPlan: _pep\n AvailabilityPlanConveyorBelt: _pep ",
+          "example": "AvailabilityPlan: transportation_p",
           "mandatory": "Yes",
           "name": "label",
           "format": "string",
@@ -3024,7 +3140,8 @@
       "name": "ProcessTimeModel",
       "classes": [
         "SimpleNormalDistributedProcessTimeModel",
-        "SimpleSingleValueDistributedProcessTimeModel"
+        "SimpleSingleValueDistributedProcessTimeModel",
+        "AdvancedProcessTimeModel"
       ],
       "filter": "filter_process_models",
       "start_row": 1,
@@ -3108,6 +3225,78 @@
           "format": "float",
           "indexing_strategy": [
             "sigma"
+          ]
+        },
+        {
+          "column_kind": "simple",
+          "description": "advanced process time model",
+          "notation": "String Path",
+          "example": "prediction_model_file_path",
+          "mandatory": "no",
+          "name": "prediction_model_file_path",
+          "format": "string",
+          "indexing_strategy": [
+            "prediction_model_file_path"
+          ]
+        },
+        {
+          "column_kind": "simple",
+          "description": "advanced process time model",
+          "notation": "String Path",
+          "example": "prediction_model_file_path",
+          "mandatory": "no",
+          "name": "prediction_model_class",
+          "format": "class",
+          "indexing_strategy": [
+            "prediction_model_class"
+          ]
+        },
+        {
+          "column_kind": "simple",
+          "description": "advanced process time model",
+          "notation": "String Path",
+          "example": "prediction_model_file_path",
+          "mandatory": "no",
+          "name": "dataset_class",
+          "format": "class",
+          "indexing_strategy": [
+            "dataset_class"
+          ]
+        },
+        {
+          "column_kind": "simple",
+          "description": "advanced process time model",
+          "notation": "String Path",
+          "example": "prediction_model_file_path",
+          "mandatory": "no",
+          "name": "training_data_file_path",
+          "format": "string",
+          "indexing_strategy": [
+            "training_data_file_path"
+          ]
+        },
+        {
+          "column_kind": "simple",
+          "description": "advanced process time model",
+          "notation": "String Path",
+          "example": "prediction_model_file_path",
+          "mandatory": "no",
+          "name": "sample_extraction_class",
+          "format": "class",
+          "indexing_strategy": [
+            "sample_extraction_class"
+          ]
+        },
+        {
+          "column_kind": "simple",
+          "description": "advanced process time model",
+          "notation": "String Path",
+          "example": "prediction_model_file_path",
+          "mandatory": "no",
+          "name": "learning_parameters_file_path",
+          "format": "string",
+          "indexing_strategy": [
+            "learning_parameters_file_path"
           ]
         }
       ]

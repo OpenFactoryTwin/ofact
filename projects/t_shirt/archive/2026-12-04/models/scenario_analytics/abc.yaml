@@ -1,0 +1,29 @@
+version: 1
+inputs:
+- factory-file
+- agents-file
+- order-source
+- order-notification-file
+- order-amount
+- schedule-name
+- availability-plan
+- start-datetime
+- time-limit
+- time-limit-unit
+- stop-criterion
+input_defaults: {}
+run:
+  main_script: main.py
+  required_uploads: []
+  work_in_process: 7
+kpis:
+- delivery_reliability
+- orders_completed
+- actual_hours_display
+- planned_hours_display
+charts:
+- utilization-resource-chart
+- schedule-timeline
+visualization:
+  enabled: true
+  default_view: 3d

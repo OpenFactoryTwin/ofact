@@ -50,22 +50,33 @@ import numpy as np
 import pandas as pd
 
 from ofact.helpers import datetime_to_timestamp, Singleton
+
 # Imports Part 3: Project Imports
-from ofact.twin.state_model.helpers.helpers import (handle_bool, handle_str, handle_numerical_value,
-                                                    get_clean_attribute_name)
+from ofact.twin.state_model.helpers.helpers import (
+    handle_bool,
+    handle_str,
+    handle_numerical_value,
+    get_clean_attribute_name,
+)
 from ofact.twin.state_model.serialization import Serializable
 
 if TYPE_CHECKING:
     from ofact.twin.state_model.processes import ProcessExecution
     from ofact.twin.state_model.entities import EntityType
+else:
+    # Fallback to keep runtime import safe; py2puml still sees the names
+    EntityType = Any  # type: ignore
+    ProcessExecution = Any  # type: ignore
 
 # constants
 prints_visible = False
 
-types = {bool: handle_bool,
-         str: handle_str,
-         float: handle_numerical_value,
-         int: handle_numerical_value}
+types = {
+    bool: handle_bool,
+    str: handle_str,
+    float: handle_numerical_value,
+    int: handle_numerical_value,
+}
 
 
 def _get_operator(type_):
@@ -84,11 +95,14 @@ class DomainSpecificAttributes(Serializable):
     attribute allowed_attributes: a list of allowed attribute names and their associated allowed types
     mapped to an object_type characterized through a dict of object class and entity_type
     """
+
     allowed_attributes: dict[tuple[DigitalTwinObject, EntityType], dict[str, Type]] = {}
 
-    def __init__(self,
-                 attributes: Optional[dict[str: object]] = None,
-                 attributes_type: Optional[tuple[DigitalTwinObject, EntityType]] = None):
+    def __init__(
+        self,
+        attributes: Optional[dict[str, object]] = None,
+        attributes_type: Optional[tuple[DigitalTwinObject, EntityType]] = None,
+    ):
         """
         Used to administrate domain-specific attributes of a digital twin object.
         They are especially used for model learning tasks and further domain-specific analytics.
@@ -105,18 +119,23 @@ class DomainSpecificAttributes(Serializable):
             parent_object = attributes_type[0]
             if parent_object is not None:
                 if hasattr(parent_object, "cross_domain_attributes"):
-                    self.cross_domain_attributes_definition = parent_object.cross_domain_attributes
+                    self.cross_domain_attributes_definition = (
+                        parent_object.cross_domain_attributes
+                    )
 
         if attributes is None:
             attributes = {}
-        self.attributes: dict[str: object] = attributes
+        self.attributes: dict[str, object] = attributes
 
     def copy(self):
         """Copy the object"""
         domain_specific_attributes_copy = copy(self)
-        domain_specific_attributes_copy.allowed_attributes = \
+        domain_specific_attributes_copy.allowed_attributes = (
             domain_specific_attributes_copy.allowed_attributes.copy()
-        domain_specific_attributes_copy.attributes = domain_specific_attributes_copy.attributes.copy()
+        )
+        domain_specific_attributes_copy.attributes = (
+            domain_specific_attributes_copy.attributes.copy()
+        )
 
         return domain_specific_attributes_copy
 
@@ -132,18 +151,24 @@ class DomainSpecificAttributes(Serializable):
     def add_allowed_attributes(self) -> None:
         pass
 
-    def add_attributes(self, new_attributes: dict, all_attributes_allowed: bool = False):
+    def add_attributes(
+        self, new_attributes: dict, all_attributes_allowed: bool = False
+    ):
         """Add an attribute to the (domain-specific) attributes"""
         allowed_attributes = self.get_allowed_attributes()
         for attribute_name, attribute_value in new_attributes.items():
             if attribute_name in allowed_attributes:
                 if not isinstance(attribute_value, allowed_attributes[attribute_name]):
-                    attribute_value = _get_operator(allowed_attributes[attribute_name])(attribute_value)
+                    attribute_value = _get_operator(allowed_attributes[attribute_name])(
+                        attribute_value
+                    )
                 self.attributes[attribute_name] = attribute_value
             elif all_attributes_allowed:
                 self.attributes[attribute_name] = attribute_value
             else:
-                raise NotImplementedError("The attribute name is not in the allowed_attributes list")
+                raise NotImplementedError(
+                    "The attribute name is not in the allowed_attributes list"
+                )
 
     def remove_attributes(self, old_attributes: dict):
         """Remove an attribute from the (domain-specific) attributes"""
@@ -161,18 +186,24 @@ class DomainSpecificAttributes(Serializable):
         if attribute_name in self.attributes:
             return self.attributes[attribute_name]
         else:
-            raise ValueError(f"No attribute found, matching to the attribute name: {attribute_name} \n"
-                             f"The following attributes are available: {self.attributes}")
+            raise ValueError(
+                f"No attribute found, matching to the attribute name: {attribute_name} \n"
+                f"The following attributes are available: {self.attributes}"
+            )
 
     def __str__(self):
-        return (f"DomainSpecificAttributes of type: '{self.type_}' with attributes: '{self.attributes}'; "
-                f"cross_domain_attributes_definition: '{self.cross_domain_attributes_definition}'")
+        return (
+            f"DomainSpecificAttributes of type: '{self.type_}' with attributes: '{self.attributes}'; "
+            f"cross_domain_attributes_definition: '{self.cross_domain_attributes_definition}'"
+        )
 
     def __repr__(self):
         """The representation of the object is unambiguous"""
-        items = ("%s = %r" % (k, v)
-                 for k, v in self.__dict__.items())
-        object_representation = "<%s: {%s}>" % (self.__class__.__name__, ', '.join(items))
+        items = ("%s = %r" % (k, v) for k, v in self.__dict__.items())
+        object_representation = "<%s: {%s}>" % (
+            self.__class__.__name__,
+            ", ".join(items),
+        )
         return object_representation
 
 
@@ -192,10 +223,10 @@ def _create_new_dt_object_label(static_model_original_label):
 
     label_as_list = static_model_original_label.split("_")
     element_with_number = label_as_list[-2]
-    number_ = re.search(r'\d+', element_with_number)
+    number_ = re.search(r"\d+", element_with_number)
     if number_:
         number_extracted = number_.group()
-        element_without_number = element_with_number[:-(len(number_extracted))]
+        element_without_number = element_with_number[: -(len(number_extracted))]
         number_extracted = int(number_extracted) + 1
         element_with_number = element_without_number + str(number_extracted)
     else:
@@ -211,10 +242,10 @@ def _create_new_dt_object_label(static_model_original_label):
 def _create_new_dt_object_name(name):
     """Create a new label with a higher number for the object"""
 
-    number_ = re.search(r'\d+', name)
+    number_ = re.search(r"\d+", name)
     if number_:
         number_extracted = number_.group()
-        name_without_number = name[:-(len(number_extracted))]
+        name_without_number = name[: -(len(number_extracted))]
         number_extracted = int(number_extracted) + 1
         name_with_number = name_without_number + str(number_extracted)
     else:
@@ -240,18 +271,19 @@ def _create_new_dt_object_name(name):
 
 
 class DigitalTwinObject(Serializable, metaclass=ABCMeta):
-
-    next_id = - 1
+    next_id = -1
 
     @staticmethod
     def get_next_id() -> int:
         DigitalTwinObject.next_id += 1
         return DigitalTwinObject.next_id
 
-    def __init__(self,
-                 identification: Optional[int] = None,
-                 external_identifications: Optional[dict[object, list[object]]] = None,
-                 domain_specific_attributes: Optional[dict[str, Optional[object]]] = None):
+    def __init__(
+        self,
+        identification: Optional[int] = None,
+        external_identifications: Optional[dict[object, list[object]]] = None,
+        domain_specific_attributes: Optional[dict[str, Optional[object]]] = None,
+    ):
         """
         Base class for all classes of the digital_twin
 
@@ -269,11 +301,17 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
 
         if external_identifications is None:
             external_identifications = {}
-        self.external_identifications: dict[object, list[object]] = external_identifications
+        self.external_identifications: dict[object, list[object]] = (
+            external_identifications
+        )
 
         if domain_specific_attributes:
-            domain_specific_attributes = DomainSpecificAttributes(attributes=domain_specific_attributes)
-        self._domain_specific_attributes: Optional[DomainSpecificAttributes] = domain_specific_attributes
+            domain_specific_attributes = DomainSpecificAttributes(
+                attributes=domain_specific_attributes
+            )
+        self._domain_specific_attributes: Optional[DomainSpecificAttributes] = (
+            domain_specific_attributes
+        )
 
     @property
     def domain_specific_attributes(self):
@@ -291,19 +329,26 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
         Respectively, the original label is not replaced by the object referenced to the string
         """
         if "static_model" not in self.external_identifications:
-            warn_message = "No label (external_identifications['static_model']) specified for object:" + str({self})
+            warn_message = (
+                "No label (external_identifications['static_model']) specified for object:"
+                + str({self})
+            )
             warnings.warn(warn_message)
             static_model_identification = ""
         else:
-            static_model_identification = self.external_identifications["static_model"][0]
+            static_model_identification = self.external_identifications["static_model"][
+                0
+            ]
 
         return static_model_identification
 
     def get_all_external_identifications(self):
         """Return all recorded external_identifications"""
-        all_external_identifications = [external_id
-                                        for external_id_list in list(self.external_identifications.values())
-                                        for external_id in external_id_list]
+        all_external_identifications = [
+            external_id
+            for external_id_list in list(self.external_identifications.values())
+            for external_id in external_id_list
+        ]
         return all_external_identifications
 
     @abstractmethod
@@ -312,11 +357,13 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
 
         digital_twin_object_copy = copy(self)
         if digital_twin_object_copy._domain_specific_attributes is not None:
-            digital_twin_object_copy._domain_specific_attributes = \
+            digital_twin_object_copy._domain_specific_attributes = (
                 digital_twin_object_copy._domain_specific_attributes.copy()
-        digital_twin_object_copy.external_identifications = \
-            {external: external_identification_lst.copy()
-             for external, external_identification_lst in digital_twin_object_copy.external_identifications.items()}
+            )
+        digital_twin_object_copy.external_identifications = {
+            external: external_identification_lst.copy()
+            for external, external_identification_lst in digital_twin_object_copy.external_identifications.items()
+        }
 
         return digital_twin_object_copy
 
@@ -339,13 +386,24 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
         digital_twin_object_copy = self.copy()
         digital_twin_object_copy.identification = DigitalTwinObject.get_next_id()
         digital_twin_object_duplicate = digital_twin_object_copy
-        if "static_model" in digital_twin_object_duplicate.external_identifications and external_name:
-            static_model_original_label = digital_twin_object_duplicate.external_identifications["static_model"][0]
+        if (
+            "static_model" in digital_twin_object_duplicate.external_identifications
+            and external_name
+        ):
+            static_model_original_label = (
+                digital_twin_object_duplicate.external_identifications["static_model"][
+                    0
+                ]
+            )
             new_label = _create_new_dt_object_label(static_model_original_label)
             if hasattr(digital_twin_object_duplicate, "name"):
-                new_name = _create_new_dt_object_name(digital_twin_object_duplicate.name)
+                new_name = _create_new_dt_object_name(
+                    digital_twin_object_duplicate.name
+                )
                 digital_twin_object_duplicate.name = new_name
-            digital_twin_object_duplicate.external_identifications["static_model"][0] = new_label
+            digital_twin_object_duplicate.external_identifications["static_model"][
+                0
+            ] = new_label
 
         return digital_twin_object_duplicate
 
@@ -360,8 +418,7 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
 
     def add_external_identifications(self, name_space, external_id):
         """Add external identification/ designation/ name"""
-        self.external_identifications.setdefault(name_space,
-                                                 []).append(external_id)
+        self.external_identifications.setdefault(name_space, []).append(external_id)
 
     def remove_external_identifications(self, name_space):
         """Add external identification/ designation/ name"""
@@ -375,24 +432,33 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
         else:
             return []
 
-    def get_digital_twin_id_by_external_id(self, name_space, external_id) -> Optional[int]:
+    def get_digital_twin_id_by_external_id(
+        self, name_space, external_id
+    ) -> Optional[int]:
         """Returns the identification (internal) if external_id matches to the internal DTObject identification
         else None (no matching)"""
         if name_space in self.external_identifications:
-            matching = [external_id_intern for external_id_intern in self.external_identifications[name_space]
-                        if external_id == external_id_intern]
+            matching = [
+                external_id_intern
+                for external_id_intern in self.external_identifications[name_space]
+                if external_id == external_id_intern
+            ]
             if matching:
                 return self.identification
 
         return None
 
-    def get_self_by_external_id(self, name_space, external_id) -> Optional[DigitalTwinObject]:
+    def get_self_by_external_id(
+        self, name_space, external_id
+    ) -> Optional[DigitalTwinObject]:
         """Returns self if external_id matches to the internal DTObject identification
         else None (no matching)"""
         if name_space in self.external_identifications:
-            matching = [external_id_intern
-                        for external_id_intern in self.external_identifications[name_space]
-                        if external_id == external_id_intern]
+            matching = [
+                external_id_intern
+                for external_id_intern in self.external_identifications[name_space]
+                if external_id == external_id_intern
+            ]
             if matching:
                 return self
 
@@ -403,14 +469,18 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
         if self._domain_specific_attributes is not None:
             self._domain_specific_attributes.add_attributes(new_attributes)
         else:
-            raise NotImplementedError("No domain-specific attributes are specified at the initialization")
+            raise NotImplementedError(
+                "No domain-specific attributes are specified at the initialization"
+            )
 
     def remove_domain_specific_attributes(self, old_attributes):
         """Remove domain-specific attributes to the object"""
         if self._domain_specific_attributes is not None:
             self._domain_specific_attributes.remove_attributes(old_attributes)
         else:
-            raise NotImplementedError("No domain-specific attributes are specified at the initialization")
+            raise NotImplementedError(
+                "No domain-specific attributes are specified at the initialization"
+            )
 
     def get_domain_specific_attributes(self):
         """Get all (domain-specific) attributes"""
@@ -431,6 +501,7 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
         The representation of the object is unambiguous
         __repr__ is used since it leads to problems in the simulation
         """
+
         def nested_repr(obj, depth=0):
             if depth > 2:
                 return "dr"  # depth reached
@@ -442,16 +513,22 @@ class DigitalTwinObject(Serializable, metaclass=ABCMeta):
             elif isinstance(obj, datetime):
                 return obj.strftime("%Y-%m-%d %H:%M:%S.%f")
             elif isinstance(obj, Serializable):
-                items = ("%s = %r" % (k, nested_repr(v, depth + 1))
-                         for k, v in obj.__dict__.items()
-                         if k != "identification" and k != "dynamic_attributes")
-                object_representation = "<%s: {%s}>" % (obj.__class__.__name__, ', '.join(items))
+                items = (
+                    "%s = %r" % (k, nested_repr(v, depth + 1))
+                    for k, v in obj.__dict__.items()
+                    if k != "identification" and k != "dynamic_attributes"
+                )
+                object_representation = "<%s: {%s}>" % (
+                    obj.__class__.__name__,
+                    ", ".join(items),
+                )
             elif isinstance(obj, list) or isinstance(obj, tuple):
-                object_representation = [nested_repr(v, depth + 1)
-                                         for v in obj]
+                object_representation = [nested_repr(v, depth + 1) for v in obj]
             elif isinstance(obj, dict):
-                object_representation = {nested_repr(k, depth + 1): nested_repr(v, depth + 1)
-                                         for k, v in obj.items()}
+                object_representation = {
+                    nested_repr(k, depth + 1): nested_repr(v, depth + 1)
+                    for k, v in obj.items()
+                }
             else:
                 object_representation = obj
 
@@ -464,12 +541,14 @@ def _get_current_time_change_tracker(current_time):
     if isinstance(current_time, datetime):
         current_time = np.datetime64(current_time, "ns")
     elif current_time != current_time or current_time is None:
-        current_time = np.datetime64('1970-01-01', "ns")
+        current_time = np.datetime64("1970-01-01", "ns")
 
     return current_time
 
 
-def _transform_time_stamp(time_stamp: Optional[Union[datetime, np.datetime64]]) -> Optional[np.datetime64]:
+def _transform_time_stamp(
+    time_stamp: Optional[Union[datetime, np.datetime64]],
+) -> Optional[np.datetime64]:
     if time_stamp is not None:
         if isinstance(time_stamp, datetime):
             time_stamp = np.datetime64(time_stamp, "ns")
@@ -481,10 +560,18 @@ class DynamicAttributeChangeTracking:
     recent_changes_max_memory = 10000
     recent_changes_min_memory = 1000
 
-    def __init__(self, attribute_change_tracker_class: Union[(SingleObjectAttributeChangeTracker,
-                                                              ListAttributeChangeTracker)],
-                 current_time, attribute_value: Any, process_execution: Optional[ProcessExecution],
-                 from_serialized_object: bool = False):
+    _TRACKER_REGISTRY: dict[str, type] = {}
+
+    def __init__(
+        self,
+        attribute_change_tracker_class: Union[
+            (SingleObjectAttributeChangeTracker, ListAttributeChangeTracker)
+        ],
+        current_time,
+        attribute_value: Any,
+        process_execution: Optional[ProcessExecution],
+        from_serialized_object: bool = False,
+    ):
         """
         Used for the tracking of dynamic attributes. In general, the digital twin is created for operative tasks,
         where only a few attribute changes are expected. But since, e.g., for learning tasks or analytic tasks,
@@ -510,30 +597,42 @@ class DynamicAttributeChangeTracking:
         attribute distant_past_changes_filled: determines if the distant past is filled
         from_serialized_object: if True, the attributes are set afterwards
         """
-        if from_serialized_object: # attributes are set afterwards
+        if from_serialized_object:  # attributes are set afterwards
             return
 
-        self.attribute_change_tracker_class: Union[(Type[SingleObjectAttributeChangeTracker],
-                                                    Type[ListAttributeChangeTracker])] = attribute_change_tracker_class
+        self.attribute_change_tracker_class: (
+            Type[SingleObjectAttributeChangeTracker] | Type[ListAttributeChangeTracker]
+        ) = attribute_change_tracker_class
 
         current_time = _get_current_time_change_tracker(current_time)
 
-        self.recent_changes: Union[SingleObjectAttributeChangeTracker, ListAttributeChangeTracker] = (
-            self.attribute_change_tracker_class(current_time=current_time,
-                                                attribute_value=attribute_value,
-                                                process_execution=process_execution))
-        self.distant_past_changes: Union[SingleObjectAttributeChangeTracker, ListAttributeChangeTracker] = (
-            self.attribute_change_tracker_class())
+        self.recent_changes: Union[
+            SingleObjectAttributeChangeTracker, ListAttributeChangeTracker
+        ] = self.attribute_change_tracker_class(
+            current_time=current_time,
+            attribute_value=attribute_value,
+            process_execution=process_execution,
+        )
+        self.distant_past_changes: Union[
+            SingleObjectAttributeChangeTracker, ListAttributeChangeTracker
+        ] = self.attribute_change_tracker_class()
 
-        self.start_time_stamp_recent_changes: np.datetime64 = np.datetime64('1970-01-01', "ns")
+        self.start_time_stamp_recent_changes: np.datetime64 = np.datetime64(
+            "1970-01-01", "ns"
+        )
         self.distant_past_changes_filled: bool = False
 
     def copy(self):
         dynamic_attribute_change_tracking_copy = copy(self)
-        dynamic_attribute_change_tracking_copy.recent_changes = self.recent_changes.copy()
-        dynamic_attribute_change_tracking_copy.distant_past_changes = self.distant_past_changes.copy()
+        dynamic_attribute_change_tracking_copy.recent_changes = (
+            self.recent_changes.copy()
+        )
+        dynamic_attribute_change_tracking_copy.distant_past_changes = (
+            self.distant_past_changes.copy()
+        )
         dynamic_attribute_change_tracking_copy.considered_time_period_recent_changes = (
-            copy(self.start_time_stamp_recent_changes))
+            copy(self.start_time_stamp_recent_changes)
+        )
 
         return dynamic_attribute_change_tracking_copy
 
@@ -546,38 +645,58 @@ class DynamicAttributeChangeTracking:
         """Determine the length of both, the recent changes and the distant past changes"""
 
         recent_changes_length = self.recent_changes.get_change_history_length()
-        distant_past_changes_length = self.distant_past_changes.get_change_history_length()
+        distant_past_changes_length = (
+            self.distant_past_changes.get_change_history_length()
+        )
         change_history_length = recent_changes_length + distant_past_changes_length
         return change_history_length
 
     def get_process_execution_history(self) -> list[ProcessExecution]:
         """Return a list of process_executions that is mapped to attribute changes"""
         changes = self.get_change_array()
-        process_executions: list[ProcessExecution] = list(set(changes["ProcessExecution"]))
+        process_executions: list[ProcessExecution] = list(
+            set(changes["ProcessExecution"])
+        )
 
         return process_executions
 
-    def get_change_array(self, ):
+    def get_change_array(
+        self,
+    ):
         """Return the changes of the attribute as numpy-array"""
 
         if self.start_time_stamp_recent_changes is not None:
             recent_changes_array = self.recent_changes.get_change_array()
         else:
-            recent_changes_array = np.array([],
-                                            dtype=self.recent_changes.attribute_change_tracker_data_type)
+            recent_changes_array = np.array(
+                [], dtype=self.recent_changes.attribute_change_tracker_data_type
+            )
         if self.distant_past_changes_filled:
             distant_past_changes_array = self.distant_past_changes.get_change_array()
-            change_array = np.concatenate((recent_changes_array, distant_past_changes_array), axis=0)
+            change_array = np.concatenate(
+                (recent_changes_array, distant_past_changes_array), axis=0
+            )
         else:
             change_array = recent_changes_array
 
         return change_array
 
-    def add_change(self, current_time, attribute_value, process_execution_plan, process_execution,
-                   sequence_already_ensured: bool = False, **kwargs):
+    def add_change(
+        self,
+        current_time,
+        attribute_value,
+        process_execution_plan,
+        process_execution,
+        sequence_already_ensured: bool = False,
+        **kwargs,
+    ):
         """Add an attribute change to the change tracker"""
 
-        if process_execution is None or current_time != current_time or current_time is None:
+        if (
+            process_execution is None
+            or current_time != current_time
+            or current_time is None
+        ):
             raise Exception(process_execution, current_time)
 
         current_time = _transform_time_stamp(current_time)
@@ -594,12 +713,14 @@ class DynamicAttributeChangeTracking:
             change_tracker = self.recent_changes
             check_change_transfer = True
 
-        change_tracker.add_change(current_time=current_time,
-                                  attribute_value=attribute_value,
-                                  process_execution_plan=process_execution_plan,
-                                  process_execution=process_execution,
-                                  sequence_already_ensured=sequence_already_ensured,
-                                  **kwargs)
+        change_tracker.add_change(
+            current_time=current_time,
+            attribute_value=attribute_value,
+            process_execution_plan=process_execution_plan,
+            process_execution=process_execution,
+            sequence_already_ensured=sequence_already_ensured,
+            **kwargs,
+        )
 
         # transfer betweén the change trackers
         if check_change_transfer:
@@ -612,36 +733,55 @@ class DynamicAttributeChangeTracking:
     def _transfer_old_changes_to_distant_past_changes(self):
         """Transfer the old entries from the recent changes to the distant past changes"""
 
-        quantity_of_changes_to_pop = (type(self).recent_changes_max_memory -
-                                      type(self).recent_changes_min_memory)
-        old_changes_popped = (
-            self.recent_changes.pop_old_changes_with_a_quantity_of(
-                quantity_of_changes_to_pop=quantity_of_changes_to_pop))
+        quantity_of_changes_to_pop = (
+            type(self).recent_changes_max_memory - type(self).recent_changes_min_memory
+        )
+        old_changes_popped = self.recent_changes.pop_old_changes_with_a_quantity_of(
+            quantity_of_changes_to_pop=quantity_of_changes_to_pop
+        )
         self.distant_past_changes.add_change_history(old_changes_popped)
 
         self.distant_past_changes_filled = True
 
-    def get_changes_raw(self, start_time_stamp: datetime, end_time_stamp: datetime,
-                        include_initial_entries: bool) -> pd.DataFrame:
+    def get_changes_raw(
+        self,
+        start_time_stamp: datetime,
+        end_time_stamp: datetime,
+        include_initial_entries: bool,
+    ) -> pd.DataFrame:
 
         start_time_stamp = _transform_time_stamp(start_time_stamp)
         end_time_stamp = _transform_time_stamp(end_time_stamp)
 
-        change_histories_required_start = self._get_change_trackers_required(start_time_stamp)
-        change_histories_required_end = self._get_change_trackers_required(end_time_stamp)
-        change_histories_required = change_histories_required_start + change_histories_required_end
+        change_histories_required_start = self._get_change_trackers_required(
+            start_time_stamp
+        )
+        change_histories_required_end = self._get_change_trackers_required(
+            end_time_stamp
+        )
+        change_histories_required = (
+            change_histories_required_start + change_histories_required_end
+        )
 
         if "RECENT" in change_histories_required:
-            recent_changes: pd.DataFrame = (
-                self.recent_changes.get_changes_raw(start_time_stamp, end_time_stamp,
-                                                    include_initial_entries=include_initial_entries))
+            recent_changes: pd.DataFrame = self.recent_changes.get_changes_raw(
+                start_time_stamp,
+                end_time_stamp,
+                include_initial_entries=include_initial_entries,
+            )
         else:
-            recent_changes: pd.DataFrame = pd.DataFrame([], columns=self.recent_changes.changes.dtype.names)
+            recent_changes: pd.DataFrame = pd.DataFrame(
+                [], columns=self.recent_changes.changes.dtype.names
+            )
 
         if "DISTANT_PAST" in change_histories_required:
             distant_past_changes: pd.DataFrame = (
-                self.distant_past_changes.get_changes_raw(start_time_stamp, end_time_stamp,
-                                                          include_initial_entries=include_initial_entries))
+                self.distant_past_changes.get_changes_raw(
+                    start_time_stamp,
+                    end_time_stamp,
+                    include_initial_entries=include_initial_entries,
+                )
+            )
             changes: pd.DataFrame = pd.concat([recent_changes, distant_past_changes])
         else:
             changes: pd.DataFrame = recent_changes
@@ -653,33 +793,49 @@ class DynamicAttributeChangeTracking:
         start_time_stamp = _transform_time_stamp(start_time_stamp)
         end_time_stamp = _transform_time_stamp(end_time_stamp)
 
-        change_histories_required_start = self._get_change_trackers_required(start_time_stamp)
-        change_histories_required_end = self._get_change_trackers_required(end_time_stamp)
-        change_histories_required = change_histories_required_start + change_histories_required_end
+        change_histories_required_start = self._get_change_trackers_required(
+            start_time_stamp
+        )
+        change_histories_required_end = self._get_change_trackers_required(
+            end_time_stamp
+        )
+        change_histories_required = (
+            change_histories_required_start + change_histories_required_end
+        )
 
         if "RECENT" in change_histories_required:
-            recent_changes: dict = self.recent_changes.get_changes(start_time_stamp, end_time_stamp)
+            recent_changes: dict = self.recent_changes.get_changes(
+                start_time_stamp, end_time_stamp
+            )
         else:
             recent_changes: dict = {}
 
         if "DISTANT_PAST" in change_histories_required:
-            distant_past_changes: dict = self.distant_past_changes.get_changes(start_time_stamp, end_time_stamp)
+            distant_past_changes: dict = self.distant_past_changes.get_changes(
+                start_time_stamp, end_time_stamp
+            )
             changes: dict = distant_past_changes | recent_changes
         else:
             changes: dict = recent_changes
 
         return changes
 
-    def get_last_change_before(self, time_stamp: datetime) -> [Optional[datetime], object]:
+    def get_last_change_before(
+        self, time_stamp: datetime
+    ) -> [Optional[datetime], object]:
 
         time_stamp = _transform_time_stamp(time_stamp)
 
         change_histories_required = self._get_change_trackers_required(time_stamp)
 
         if "RECENT" in change_histories_required:
-            change_time_stamp, attribute_value = self.recent_changes.get_last_change_before(time_stamp)
+            change_time_stamp, attribute_value = (
+                self.recent_changes.get_last_change_before(time_stamp)
+            )
         elif "DISTANT_PAST" in change_histories_required:
-            change_time_stamp, attribute_value = self.distant_past_changes.get_last_change_before(time_stamp)
+            change_time_stamp, attribute_value = (
+                self.distant_past_changes.get_last_change_before(time_stamp)
+            )
         else:
             raise Exception
 
@@ -705,7 +861,9 @@ class DynamicAttributeChangeTracking:
         if self.start_time_stamp_recent_changes <= req_time_stamp:
             version_at_req_time_stamp = self.recent_changes.get_version(req_time_stamp)
         else:
-            version_at_req_time_stamp = self.distant_past_changes.get_version(req_time_stamp)
+            version_at_req_time_stamp = self.distant_past_changes.get_version(
+                req_time_stamp
+            )
 
         return version_at_req_time_stamp
 
@@ -713,44 +871,69 @@ class DynamicAttributeChangeTracking:
         if self.start_time_stamp_recent_changes != self.start_time_stamp_recent_changes:
             start_time_stamp_recent_changes = -1
         else:
-            start_time_stamp_recent_changes = int(self.start_time_stamp_recent_changes.astype('int64'))
+            start_time_stamp_recent_changes = int(
+                self.start_time_stamp_recent_changes.astype("int64")
+            )
 
-        dynamic_attributes_change_tracking_serialized = \
-            {"attribute_change_tracker_class": self.attribute_change_tracker_class.__name__,
-             "recent_changes": self.recent_changes.serialize(),
-             "distant_past_changes": self.distant_past_changes.serialize(),
-             "start_time_stamp_recent_changes": start_time_stamp_recent_changes,
-             "distant_past_changes_filled": self.distant_past_changes_filled}
+        dynamic_attributes_change_tracking_serialized = {
+            "attribute_change_tracker_class": self.attribute_change_tracker_class.__name__,
+            "recent_changes": self.recent_changes.serialize(),
+            "distant_past_changes": self.distant_past_changes.serialize(),
+            "start_time_stamp_recent_changes": start_time_stamp_recent_changes,
+            "distant_past_changes_filled": self.distant_past_changes_filled,
+        }
 
         return dynamic_attributes_change_tracking_serialized
 
     @classmethod
-    def from_serialization(cls, attribute_dict: dict[str, object]) -> DynamicAttributeChangeTracking:
+    def from_serialization(
+        cls, attribute_dict: dict[str, object]
+    ) -> DynamicAttributeChangeTracking:
         """Use to create the object from a serialized object"""
 
-        dynamic_attribute_change_tracking = (
-            DynamicAttributeChangeTracking(attribute_change_tracker_class=None,
-                                           current_time=None, attribute_value=None,
-                                           process_execution=None, from_serialized_object=True))
+        dynamic_attribute_change_tracking = DynamicAttributeChangeTracking(
+            attribute_change_tracker_class=None,
+            current_time=None,
+            attribute_value=None,
+            process_execution=None,
+            from_serialized_object=True,
+        )
 
         # update the object parameters
-        attribute_change_tracker_class = eval(attribute_dict["attribute_change_tracker_class"])
-        dynamic_attribute_change_tracking.attribute_change_tracker_class = attribute_change_tracker_class
+        attribute_change_tracker_class = cls._TRACKER_REGISTRY[
+            attribute_dict["attribute_change_tracker_class"]
+        ]
+        dynamic_attribute_change_tracking.attribute_change_tracker_class = (
+            attribute_change_tracker_class
+        )
         dynamic_attribute_change_tracking.recent_changes = (
-            attribute_change_tracker_class.from_serialization(attribute_dict["recent_changes"]))
+            attribute_change_tracker_class.from_serialization(
+                attribute_dict["recent_changes"]
+            )
+        )
         dynamic_attribute_change_tracking.distant_past_changes = (
-            attribute_change_tracker_class.from_serialization(attribute_dict["distant_past_changes"]))
+            attribute_change_tracker_class.from_serialization(
+                attribute_dict["distant_past_changes"]
+            )
+        )
         dynamic_attribute_change_tracking.start_time_stamp_recent_changes = (
-            np.datetime64(attribute_dict["start_time_stamp_recent_changes"], "ns"))
-        dynamic_attribute_change_tracking.distant_past_changes_filled = attribute_dict["distant_past_changes_filled"]
+            np.datetime64(attribute_dict["start_time_stamp_recent_changes"], "ns")
+        )
+        dynamic_attribute_change_tracking.distant_past_changes_filled = attribute_dict[
+            "distant_past_changes_filled"
+        ]
 
         return dynamic_attribute_change_tracking
 
 
 class AttributeChangeTracker:
-
-    def __init__(self, current_time, attribute_value, process_execution: ProcessExecution,
-                 from_serialization: bool = False):
+    def __init__(
+        self,
+        current_time,
+        attribute_value,
+        process_execution: ProcessExecution,
+        from_serialization: bool = False,
+    ):
         """
         Used for attributes to track their changes over time.
 
@@ -770,10 +953,14 @@ class AttributeChangeTracker:
         if from_serialization:
             return
 
-        self.changes = np.array([[current_time, attribute_value, process_execution]],
-                                dtype=[("Timestamp", "datetime64[ns]"),
-                                       ("Value", object),
-                                       ("ProcessExecution", object)])
+        self.changes = np.array(
+            [[current_time, attribute_value, process_execution]],
+            dtype=[
+                ("Timestamp", "datetime64[ns]"),
+                ("Value", object),
+                ("ProcessExecution", object),
+            ],
+        )
 
     def copy(self):
         attribute_change_tracker_copy = copy(self)
@@ -805,10 +992,11 @@ class AttributeChangeTracker:
     def add_change_history(self, change_history):
         """Append the entries from the recent change tracker to the distant past change tracker"""
 
-        self.changes = np.concatenate((self.changes, change_history),
-                                      axis=0)
+        self.changes = np.concatenate((self.changes, change_history), axis=0)
 
-    def _get_last_entry_before_index(self, current_time: np.datetime64, sequence_already_ensured: bool):
+    def _get_last_entry_before_index(
+        self, current_time: np.datetime64, sequence_already_ensured: bool
+    ):
 
         if not sequence_already_ensured:
             time_mask = self.changes["Timestamp"] <= current_time
@@ -819,7 +1007,9 @@ class AttributeChangeTracker:
 
         return last_entry_before_idx
 
-    def get_change_array(self, ):
+    def get_change_array(
+        self,
+    ):
         """Return the changes of the attribute as numpy-array"""
         return self.changes
 
@@ -832,18 +1022,19 @@ class AttributeChangeTracker:
 
         serialization_function_v = np.vectorize(serialization_function)
         changes = self.changes
-        changes_serialized = {name: []
-                              for name in changes.dtype.names}
+        changes_serialized = {name: [] for name in changes.dtype.names}
         if not changes.size:
             return changes_serialized
 
         for name in changes.dtype.names:
             if name == "ProcessExecution" or name == "Value":
-                changes_serialized[name] = serialization_function_v(changes[name]).tolist()
+                changes_serialized[name] = serialization_function_v(
+                    changes[name]
+                ).tolist()
             elif name == "ChangeType":
                 changes_serialized[name] = changes[name].tolist()
             elif name == "Timestamp":
-                time_stamp_array = changes["Timestamp"].astype('int64')
+                time_stamp_array = changes["Timestamp"].astype("int64")
                 time_stamp_array[time_stamp_array != time_stamp_array] = -1
                 time_stamp_array = time_stamp_array / 1e9
                 changes_serialized[name] = time_stamp_array.tolist()
@@ -852,8 +1043,12 @@ class AttributeChangeTracker:
 
         return changes_serialized
 
-    def get_changes_raw(self, start_time_stamp: np.datetime64, end_time_stamp: np.datetime64,
-                        include_initial_entries: bool) -> pd.DataFrame:
+    def get_changes_raw(
+        self,
+        start_time_stamp: np.datetime64,
+        end_time_stamp: np.datetime64,
+        include_initial_entries: bool,
+    ) -> pd.DataFrame:
         """
 
         Parameters
@@ -865,7 +1060,9 @@ class AttributeChangeTracker:
 
         attribute_history = self.changes
 
-        first_values = attribute_history[attribute_history["Timestamp"] <= start_time_stamp]
+        first_values = attribute_history[
+            attribute_history["Timestamp"] <= start_time_stamp
+        ]
         if first_values.size == 0:
             idx = 0
         else:
@@ -877,52 +1074,77 @@ class AttributeChangeTracker:
         if attribute_history.size == 0:
             return pd.DataFrame([], columns=attribute_history.dtype.names)
 
-        attribute_changes_first_time_stamp = (
-            self._get_attribute_state_at_start_time(attribute_history, idx, start_time_stamp))
+        attribute_changes_first_time_stamp = self._get_attribute_state_at_start_time(
+            attribute_history, idx, start_time_stamp
+        )
 
         if start_time_stamp is not None and end_time_stamp is not None:
-            entries = attribute_history[(start_time_stamp < attribute_history["Timestamp"]) &
-                                        (attribute_history["Timestamp"] < end_time_stamp)]
+            entries = attribute_history[
+                (start_time_stamp < attribute_history["Timestamp"])
+                & (attribute_history["Timestamp"] < end_time_stamp)
+            ]
             if entries.size == 0:
                 return pd.DataFrame([], columns=attribute_history.dtype.names)
-            attribute_changes_in_time_period = np.concatenate((attribute_changes_first_time_stamp, entries))
+            attribute_changes_in_time_period = np.concatenate(
+                (attribute_changes_first_time_stamp, entries)
+            )
 
         elif start_time_stamp is not None:
-            entries = attribute_history[start_time_stamp < attribute_history["Timestamp"]]
+            entries = attribute_history[
+                start_time_stamp < attribute_history["Timestamp"]
+            ]
             if entries.size == 0:
                 return pd.DataFrame([], columns=attribute_history.dtype.names)
-            attribute_changes_in_time_period = np.concatenate((attribute_changes_first_time_stamp, entries))
+            attribute_changes_in_time_period = np.concatenate(
+                (attribute_changes_first_time_stamp, entries)
+            )
 
         elif end_time_stamp is not None:
             entries = attribute_history[attribute_history["Timestamp"] < end_time_stamp]
             if entries.size == 0:
                 return pd.DataFrame([], columns=attribute_history.dtype.names)
-            attribute_changes_in_time_period = np.concatenate((attribute_history[0], entries))
+            attribute_changes_in_time_period = np.concatenate(
+                (attribute_history[0], entries)
+            )
 
         else:
             attribute_changes_in_time_period = attribute_history
-        attribute_changes_in_time_period_df = pd.DataFrame(attribute_changes_in_time_period,
-                                                           columns=attribute_history.dtype.names)
+        attribute_changes_in_time_period_df = pd.DataFrame(
+            attribute_changes_in_time_period, columns=attribute_history.dtype.names
+        )
 
         return attribute_changes_in_time_period_df
 
     @abstractmethod
-    def _get_attribute_state_at_start_time(self, attribute_history, idx, req_time_stamp):
+    def _get_attribute_state_at_start_time(
+        self, attribute_history, idx, req_time_stamp
+    ):
         pass
 
     @abstractmethod
-    def add_change(self, current_time, attribute_value, process_execution_plan, process_execution,
-                   sequence_already_ensured: bool = False, **kwargs):
+    def add_change(
+        self,
+        current_time,
+        attribute_value,
+        process_execution_plan,
+        process_execution,
+        sequence_already_ensured: bool = False,
+        **kwargs,
+    ):
         """Add an attribute change to the change tracker"""
         pass
 
     @abstractmethod
-    def get_changes(self, start_time_stamp: np.datetime64, end_time_stamp: np.datetime64) -> dict:
+    def get_changes(
+        self, start_time_stamp: np.datetime64, end_time_stamp: np.datetime64
+    ) -> dict:
         changes: dict
         return changes
 
     @abstractmethod
-    def get_last_change_before(self, time_stamp: np.datetime64) -> [Optional[datetime], object]:
+    def get_last_change_before(
+        self, time_stamp: np.datetime64
+    ) -> [Optional[datetime], object]:
         change_time_stamp: datetime
         attribute_value: object
         return change_time_stamp, attribute_value
@@ -938,21 +1160,35 @@ class AttributeChangeTracker:
     @classmethod
     def from_serialization(cls, changes):
 
-        attribute_change_tracker = cls(current_time=None, attribute_value=None, process_execution=None,
-                                       from_serialization=True)
+        attribute_change_tracker = cls(
+            current_time=None,
+            attribute_value=None,
+            process_execution=None,
+            from_serialization=True,
+        )
         attribute_change_tracker.changes = changes
         return attribute_change_tracker
 
-single_object_attribute_change_tracker_data_type = [("Timestamp", "datetime64[ns]"),
-                                                    ("Value", object),
-                                                    ("ProcessExecution", object)]
+
+single_object_attribute_change_tracker_data_type = [
+    ("Timestamp", "datetime64[ns]"),
+    ("Value", object),
+    ("ProcessExecution", object),
+]
 
 
 class SingleObjectAttributeChangeTracker(AttributeChangeTracker):
-    attribute_change_tracker_data_type = single_object_attribute_change_tracker_data_type
+    attribute_change_tracker_data_type = (
+        single_object_attribute_change_tracker_data_type
+    )
 
-    def __init__(self, current_time: Optional[datetime] = None, attribute_value: Optional[Any] = None,
-                 process_execution: Optional[ProcessExecution] = None, from_serialization: bool = False):
+    def __init__(
+        self,
+        current_time: Optional[datetime] = None,
+        attribute_value: Optional[Any] = None,
+        process_execution: Optional[ProcessExecution] = None,
+        from_serialization: bool = False,
+    ):
         """
         Used for single object attributes such as quality value (float) to track their changes over time.
         Parameters
@@ -970,20 +1206,33 @@ class SingleObjectAttributeChangeTracker(AttributeChangeTracker):
         if process_execution is None:
             process_execution = "INITIAL"
 
-        self.changes = np.array([(current_time, attribute_value, process_execution)],
-                                dtype=type(self).attribute_change_tracker_data_type)
+        self.changes = np.array(
+            [(current_time, attribute_value, process_execution)],
+            dtype=type(self).attribute_change_tracker_data_type,
+        )
 
-    def add_change(self, current_time, attribute_value, process_execution_plan, process_execution,
-                   sequence_already_ensured: bool = False, **kwargs):
+    def add_change(
+        self,
+        current_time,
+        attribute_value,
+        process_execution_plan,
+        process_execution,
+        sequence_already_ensured: bool = False,
+        **kwargs,
+    ):
 
         # if an actual process_executions updates the attribute,
         # the connected process_execution plan is deleted replaced
         if process_execution_plan is not None:
-            process_execution_mask = self.changes["ProcessExecution"] == process_execution_plan
+            process_execution_mask = (
+                self.changes["ProcessExecution"] == process_execution_plan
+            )
             process_execution_plan_entry = self.changes[process_execution_mask]
             if process_execution_plan_entry.shape[0] == 1:
-                new_change = np.array([(current_time, attribute_value, process_execution)],
-                                      dtype=type(self).attribute_change_tracker_data_type)
+                new_change = np.array(
+                    [(current_time, attribute_value, process_execution)],
+                    dtype=type(self).attribute_change_tracker_data_type,
+                )
                 self.changes[process_execution_mask] = new_change
                 return
 
@@ -991,22 +1240,31 @@ class SingleObjectAttributeChangeTracker(AttributeChangeTracker):
         # therefore, it is also possible that attribute changes can occur at the same time
         # caused by different process_executions
 
-        last_entry_before_idx = self._get_last_entry_before_index(current_time, sequence_already_ensured)
+        last_entry_before_idx = self._get_last_entry_before_index(
+            current_time, sequence_already_ensured
+        )
 
         if len(self.changes) > 0:
             if self.changes[last_entry_before_idx][1] == attribute_value:
                 return
 
-        new_change = np.array([(current_time, attribute_value, process_execution)],
-                              dtype=type(self).attribute_change_tracker_data_type)
-        self.changes = np.insert(self.changes, last_entry_before_idx + 1, new_change,
-                                 axis=0)
+        new_change = np.array(
+            [(current_time, attribute_value, process_execution)],
+            dtype=type(self).attribute_change_tracker_data_type,
+        )
+        self.changes = np.insert(
+            self.changes, last_entry_before_idx + 1, new_change, axis=0
+        )
 
-    def get_changes(self, start_time_stamp: np.datetime64, end_time_stamp: np.datetime64) -> dict:
+    def get_changes(
+        self, start_time_stamp: np.datetime64, end_time_stamp: np.datetime64
+    ) -> dict:
 
         attribute_history = self.changes[["Timestamp", "Value"]]
 
-        first_values = attribute_history[attribute_history["Timestamp"] <= start_time_stamp]
+        first_values = attribute_history[
+            attribute_history["Timestamp"] <= start_time_stamp
+        ]
         if first_values.size == 0:
             idx = 0
         else:
@@ -1018,41 +1276,67 @@ class SingleObjectAttributeChangeTracker(AttributeChangeTracker):
         if attribute_history.size == 0:
             return {start_time_stamp: None}
 
-        attribute_changes_first_time_stamp = {start_time_stamp: attribute_history["Value"][idx]}
+        attribute_changes_first_time_stamp = {
+            start_time_stamp: attribute_history["Value"][idx]
+        }
 
         if start_time_stamp is not None and end_time_stamp is not None:
-            entries = attribute_history[(start_time_stamp < attribute_history["Timestamp"]) &
-                                        (attribute_history["Timestamp"] < end_time_stamp)]
-            attribute_changes_in_time_period = dict(zip(entries["Timestamp"], entries["Value"]))
-            attribute_changes_in_time_period = attribute_changes_first_time_stamp | attribute_changes_in_time_period
+            entries = attribute_history[
+                (start_time_stamp < attribute_history["Timestamp"])
+                & (attribute_history["Timestamp"] < end_time_stamp)
+            ]
+            attribute_changes_in_time_period = dict(
+                zip(entries["Timestamp"], entries["Value"])
+            )
+            attribute_changes_in_time_period = (
+                attribute_changes_first_time_stamp | attribute_changes_in_time_period
+            )
 
         elif start_time_stamp is not None:
-            entries = attribute_history[start_time_stamp < attribute_history["Timestamp"]]
-            attribute_changes_in_time_period = dict(zip(entries["Timestamp"], entries["Value"]))
-            attribute_changes_in_time_period = attribute_changes_first_time_stamp | attribute_changes_in_time_period
+            entries = attribute_history[
+                start_time_stamp < attribute_history["Timestamp"]
+            ]
+            attribute_changes_in_time_period = dict(
+                zip(entries["Timestamp"], entries["Value"])
+            )
+            attribute_changes_in_time_period = (
+                attribute_changes_first_time_stamp | attribute_changes_in_time_period
+            )
 
         elif end_time_stamp is not None:
             entries = attribute_history[attribute_history["Timestamp"] < end_time_stamp]
-            attribute_changes_in_time_period = dict(zip(entries["Timestamp"], entries["Value"]))
-            attribute_changes_first_time_stamp = {attribute_history["Timestamp"][0]: attribute_history["Value"][0]}
-            attribute_changes_in_time_period = attribute_changes_first_time_stamp | attribute_changes_in_time_period
+            attribute_changes_in_time_period = dict(
+                zip(entries["Timestamp"], entries["Value"])
+            )
+            attribute_changes_first_time_stamp = {
+                attribute_history["Timestamp"][0]: attribute_history["Value"][0]
+            }
+            attribute_changes_in_time_period = (
+                attribute_changes_first_time_stamp | attribute_changes_in_time_period
+            )
 
         else:
             attribute_changes_in_time_period = attribute_history
 
         return attribute_changes_in_time_period
 
-    def _get_attribute_state_at_start_time(self, attribute_history, idx, req_time_stamp):
+    def _get_attribute_state_at_start_time(
+        self, attribute_history, idx, req_time_stamp
+    ):
         return np.array([attribute_history[idx]], dtype=attribute_history.dtype)
 
-    def get_last_change_before(self, time_stamp: np.datetime64) -> [Optional[datetime], object]:
+    def get_last_change_before(
+        self, time_stamp: np.datetime64
+    ) -> [Optional[datetime], object]:
 
         attribute_history = self.changes[:2]
 
         # attribute_history[1:] the first time_stamp is always 0/ not a datetime object -
         # therefore, it cannot be compared with datetime objects
 
-        first_values = attribute_history[1:][attribute_history["Timestamp"][1:] <= time_stamp]
+        first_values = attribute_history[1:][
+            attribute_history["Timestamp"][1:] <= time_stamp
+        ]
         if first_values.size == 0:
             idx = 0
             change_time_stamp = None
@@ -1080,17 +1364,24 @@ class SingleObjectAttributeChangeTracker(AttributeChangeTracker):
         return version
 
 
-list_attribute_change_tracker_data_type = [("Timestamp", "datetime64[ns]"),
-                                           ("Value", object),
-                                           ("ChangeType", "float16"),
-                                           ("ProcessExecution", object)]
+list_attribute_change_tracker_data_type = [
+    ("Timestamp", "datetime64[ns]"),
+    ("Value", object),
+    ("ChangeType", "float16"),
+    ("ProcessExecution", object),
+]
 
 
 class ListAttributeChangeTracker(AttributeChangeTracker):
     attribute_change_tracker_data_type = list_attribute_change_tracker_data_type
 
-    def __init__(self, current_time: Optional[datetime] = None, attribute_value: Optional[Any] = None,
-                 process_execution: Optional[ProcessExecution] = None, from_serialization: bool = False):
+    def __init__(
+        self,
+        current_time: Optional[datetime] = None,
+        attribute_value: Optional[Any] = None,
+        process_execution: Optional[ProcessExecution] = None,
+        from_serialization: bool = False,
+    ):
         """
         Used for list attributes such as a list of stored entities (List[Entity]) to track their changes over time.
         It extends the single object change tracker with the additional column change_type
@@ -1113,11 +1404,14 @@ class ListAttributeChangeTracker(AttributeChangeTracker):
         if process_execution is None:
             process_execution = "INITIAL"
 
-        change_entries = [(current_time, list_entry, change_type, process_execution)
-                          for list_entry in attribute_value]
+        change_entries = [
+            (current_time, list_entry, change_type, process_execution)
+            for list_entry in attribute_value
+        ]
 
-        self.changes = np.array(change_entries,
-                                dtype=type(self).attribute_change_tracker_data_type)
+        self.changes = np.array(
+            change_entries, dtype=type(self).attribute_change_tracker_data_type
+        )
 
     def pop_old_changes_with_a_quantity_of(self, quantity_of_changes_to_pop: int = 1):
 
@@ -1128,25 +1422,36 @@ class ListAttributeChangeTracker(AttributeChangeTracker):
         initial_current_time = None
         change_type = 1
         process_execution = "INITIAL"
-        initial_list_change_entries = (
-            np.array([(initial_current_time, list_entry, change_type, process_execution)
-                      for list_entry in initial_list],
-                     dtype=type(self).attribute_change_tracker_data_type))
+        initial_list_change_entries = np.array(
+            [
+                (initial_current_time, list_entry, change_type, process_execution)
+                for list_entry in initial_list
+            ],
+            dtype=type(self).attribute_change_tracker_data_type,
+        )
 
-        self.changes = np.concatenate((initial_list_change_entries, self.changes[quantity_of_changes_to_pop:]),
-                                      axis=0)
+        self.changes = np.concatenate(
+            (initial_list_change_entries, self.changes[quantity_of_changes_to_pop:]),
+            axis=0,
+        )
 
         return old_entries_popped
 
     def add_change_history(self, change_history):
         """Append the entries from the recent change tracker to the distant past change tracker"""
 
-        self.changes = np.concatenate((self.changes, change_history),
-                                      axis=0)
+        self.changes = np.concatenate((self.changes, change_history), axis=0)
 
-    def add_change(self, current_time, attribute_value, process_execution_plan: Optional[ProcessExecution],
-                   process_execution: ProcessExecution,
-                   change_type="ADD", sequence_already_ensured: bool = False, **kwargs):
+    def add_change(
+        self,
+        current_time,
+        attribute_value,
+        process_execution_plan: Optional[ProcessExecution],
+        process_execution: ProcessExecution,
+        change_type="ADD",
+        sequence_already_ensured: bool = False,
+        **kwargs,
+    ):
 
         change_type_mapper = {"ADD": 1, "REMOVE": -1}
         change_type = change_type_mapper[change_type]
@@ -1154,56 +1459,74 @@ class ListAttributeChangeTracker(AttributeChangeTracker):
         # if an actual process_executions updates the attribute,
         # the connected process_execution, plan is deleted replaced
         if process_execution_plan is not None:
-            process_execution_mask = self.changes["ProcessExecution"] == process_execution_plan
+            process_execution_mask = (
+                self.changes["ProcessExecution"] == process_execution_plan
+            )
             process_execution_plan_entry = self.changes[process_execution_mask]
             if process_execution_plan_entry.shape[0] == 1:
-                self.changes[process_execution_mask] = (
-                    np.array([(current_time, attribute_value, change_type, process_execution)],
-                             dtype=type(self).attribute_change_tracker_data_type))
+                self.changes[process_execution_mask] = np.array(
+                    [(current_time, attribute_value, change_type, process_execution)],
+                    dtype=type(self).attribute_change_tracker_data_type,
+                )
                 return
 
         # some processes have a zero seconds process_time;
         # therefore, it is also possible that attribute changes can occur at the same time
         # caused by different process_executions
-        last_entry_before_idx = self._get_last_entry_before_index(current_time, sequence_already_ensured)
+        last_entry_before_idx = self._get_last_entry_before_index(
+            current_time, sequence_already_ensured
+        )
 
-        new_change = np.array([(current_time, attribute_value, change_type, process_execution)],
-                              dtype=type(self).attribute_change_tracker_data_type)
-        self.changes = np.insert(self.changes, last_entry_before_idx + 1, new_change,
-                                 axis=0)
+        new_change = np.array(
+            [(current_time, attribute_value, change_type, process_execution)],
+            dtype=type(self).attribute_change_tracker_data_type,
+        )
+        self.changes = np.insert(
+            self.changes, last_entry_before_idx + 1, new_change, axis=0
+        )
 
-    def get_changes(self, start_time_stamp: np.datetime64, end_time_stamp: np.datetime64) -> dict:
+    def get_changes(
+        self, start_time_stamp: np.datetime64, end_time_stamp: np.datetime64
+    ) -> dict:
 
         # list at the start_time_stamp
         first_time_stamp_list = self._create_list(self.changes, start_time_stamp)
         attribute_changes_in_time_period = {start_time_stamp: first_time_stamp_list}
 
         # list over time
-        attribute_history_after_start_time_complete = self.changes[(start_time_stamp < self.changes["Timestamp"]) &
-                                                                   (self.changes["Timestamp"] < end_time_stamp)]
+        attribute_history_after_start_time_complete = self.changes[
+            (start_time_stamp < self.changes["Timestamp"])
+            & (self.changes["Timestamp"] < end_time_stamp)
+        ]
         attribute_history_after_start_time = (
-            attribute_history_after_start_time_complete[['Timestamp', 'Value', 'ChangeType']])
+            attribute_history_after_start_time_complete[
+                ["Timestamp", "Value", "ChangeType"]
+            ]
+        )
 
         time_stamp_list = first_time_stamp_list.copy()
         if attribute_history_after_start_time.shape[0] > 0:
-
             for index in range(attribute_history_after_start_time.shape[0]):
                 entry = attribute_history_after_start_time[index]
 
-                if entry['ChangeType'] == 1:
-                    time_stamp_list += [entry['Value']]
+                if entry["ChangeType"] == 1:
+                    time_stamp_list += [entry["Value"]]
                 else:
-                    time_stamp_list.remove(entry['Value'])
+                    time_stamp_list.remove(entry["Value"])
 
-                attribute_changes_in_time_period[entry['Timestamp']] = time_stamp_list.copy()
+                attribute_changes_in_time_period[entry["Timestamp"]] = (
+                    time_stamp_list.copy()
+                )
 
         # list at the end_time_stamp
-        end_time_stamp_entries = self.changes[self.changes["Timestamp"] <= end_time_stamp]
+        end_time_stamp_entries = self.changes[
+            self.changes["Timestamp"] <= end_time_stamp
+        ]
         if end_time_stamp_entries.size == 0:
             return attribute_changes_in_time_period
 
         end_time_stamp_entry = end_time_stamp_entries[-1]
-        attr_value, change_type = end_time_stamp_entry[['Value', 'ChangeType']]
+        attr_value, change_type = end_time_stamp_entry[["Value", "ChangeType"]]
         if change_type == 1:
             time_stamp_list += [attr_value]
         else:
@@ -1213,12 +1536,20 @@ class ListAttributeChangeTracker(AttributeChangeTracker):
 
         return attribute_changes_in_time_period
 
-    def _get_attribute_state_at_start_time(self, attribute_history, idx, req_time_stamp):
-        relevant_initial_state_entries = self._create_list(attribute_history[:idx], req_time_stamp)
+    def _get_attribute_state_at_start_time(
+        self, attribute_history, idx, req_time_stamp
+    ):
+        relevant_initial_state_entries = self._create_list(
+            attribute_history[:idx], req_time_stamp
+        )
 
-        return attribute_history[:idx][np.isin(attribute_history[:idx]["Value"], relevant_initial_state_entries)]
+        return attribute_history[:idx][
+            np.isin(attribute_history[:idx]["Value"], relevant_initial_state_entries)
+        ]
 
-    def get_last_change_before(self, time_stamp: datetime) -> [Optional[datetime], object]:
+    def get_last_change_before(
+        self, time_stamp: datetime
+    ) -> [Optional[datetime], object]:
         raise NotImplementedError
 
     def get_latest_version(self):
@@ -1236,8 +1567,12 @@ class ListAttributeChangeTracker(AttributeChangeTracker):
         # self.changes = self.changes[self.changes["Timestamp"] == self.changes["Timestamp"]]  # exclude nan values
         change_before = changes[changes["Timestamp"] <= req_time_stamp]
 
-        changes_added = Counter(change_before[change_before["ChangeType"] == 1]["Value"])
-        changes_removed = Counter(change_before[change_before["ChangeType"] == -1]["Value"])
+        changes_added = Counter(
+            change_before[change_before["ChangeType"] == 1]["Value"]
+        )
+        changes_removed = Counter(
+            change_before[change_before["ChangeType"] == -1]["Value"]
+        )
 
         # Note: e.g.: in the features_requested list, a feature can be occurred more than one time (set not usable)
         # This is also True for the stored_entities of a storage
@@ -1248,11 +1583,12 @@ class ListAttributeChangeTracker(AttributeChangeTracker):
 
 
 class DynamicAttributes(Serializable):
-
-    def __init__(self,
-                 attributes: dict[str: object],
-                 process_execution: Optional[ProcessExecution] = None,
-                 current_time: datetime = datetime(1970, 1, 1)):
+    def __init__(
+        self,
+        attributes: dict[str, object],
+        process_execution: Optional[ProcessExecution] = None,
+        current_time: datetime = datetime(1970, 1, 1),
+    ):
         """
         Used to work with attributes that change their values over time,
 
@@ -1272,15 +1608,19 @@ class DynamicAttributes(Serializable):
             current_time = datetime(1970, 1, 1)
         self.time_stamps = [current_time]
 
-        self.attributes: dict[str, DynamicAttributeChangeTracking] = \
-            {get_clean_attribute_name(attribute_name):
-                 self.get_change_tracking(current_time, attribute_value, process_execution)
-             for attribute_name, attribute_value in attributes.items()}
+        self.attributes: dict[str, DynamicAttributeChangeTracking] = {
+            get_clean_attribute_name(attribute_name): self.get_change_tracking(
+                current_time, attribute_value, process_execution
+            )
+            for attribute_name, attribute_value in attributes.items()
+        }
 
         self.latest_requested_version = current_time
 
     @staticmethod
-    def get_change_tracking(current_time, attribute_value, process_execution) -> DynamicAttributeChangeTracking:
+    def get_change_tracking(
+        current_time, attribute_value, process_execution
+    ) -> DynamicAttributeChangeTracking:
         """
         Depending on the attribute value type,
         a DynamicAttributeChangeTracking with a different AttributeChangeTracker is returned
@@ -1291,9 +1631,12 @@ class DynamicAttributes(Serializable):
         else:
             change_tracker = ListAttributeChangeTracker
 
-        change_tracking = (
-            DynamicAttributeChangeTracking(attribute_change_tracker_class=change_tracker, current_time=current_time,
-                                           attribute_value=attribute_value, process_execution=process_execution))
+        change_tracking = DynamicAttributeChangeTracking(
+            attribute_change_tracker_class=change_tracker,
+            current_time=current_time,
+            attribute_value=attribute_value,
+            process_execution=process_execution,
+        )
 
         return change_tracking
 
@@ -1307,14 +1650,23 @@ class DynamicAttributes(Serializable):
     def duplicate(self):
 
         dynamic_attributes_duplicate = self.copy()
-        dynamic_attributes_duplicate.attributes: dict[str, DynamicAttributeChangeTracking] = \
-            {attribute_name: attribute_change_tracking.duplicate()
-             for attribute_name, attribute_change_tracking in dynamic_attributes_duplicate.attributes.items()}
+        dynamic_attributes_duplicate.attributes: dict[
+            str, DynamicAttributeChangeTracking
+        ] = {
+            attribute_name: attribute_change_tracking.duplicate()
+            for attribute_name, attribute_change_tracking in dynamic_attributes_duplicate.attributes.items()
+        }
 
         return dynamic_attributes_duplicate
 
-    def add_change(self, attributes: dict[str: object], process_execution, current_time: datetime,
-                   change_type: str, sequence_already_ensured: bool = False):
+    def add_change(
+        self,
+        attributes: dict[str, object],
+        process_execution,
+        current_time: datetime,
+        change_type: str,
+        sequence_already_ensured: bool = False,
+    ):
         """
         Append a new change_record (process_execution and timestamp) to the attributes.
 
@@ -1337,52 +1689,73 @@ class DynamicAttributes(Serializable):
             attribute_name_clean = get_clean_attribute_name(attribute_name)
             change_tracker = self.attributes[attribute_name_clean]
             # print("Attribute Name:", attribute_name, change_type)
-            change_tracker.add_change(current_time=current_time, attribute_value=attribute_value,
-                                      process_execution_plan=process_execution_plan,
-                                      process_execution=process_execution,
-                                      sequence_already_ensured=sequence_already_ensured, change_type=change_type)
+            change_tracker.add_change(
+                current_time=current_time,
+                attribute_value=attribute_value,
+                process_execution_plan=process_execution_plan,
+                process_execution=process_execution,
+                sequence_already_ensured=sequence_already_ensured,
+                change_type=change_type,
+            )
 
         self.latest_requested_version = current_time
 
     def get_process_execution_history(self) -> list[ProcessExecution]:
-        """ Return a list of process_executions that is mapped to attribute changes"""
+        """Return a list of process_executions that is mapped to attribute changes"""
         process_executions: list[ProcessExecution] = []
 
-        dynamic_attribute_change_tracking_list: list[DynamicAttributeChangeTracking] = list(self.attributes.values())
+        dynamic_attribute_change_tracking_list: list[DynamicAttributeChangeTracking] = (
+            list(self.attributes.values())
+        )
         for dynamic_attribute_change_tracking in dynamic_attribute_change_tracking_list:
-            process_executions_attribute = dynamic_attribute_change_tracking.get_process_execution_history()
+            process_executions_attribute = (
+                dynamic_attribute_change_tracking.get_process_execution_history()
+            )
             process_executions.extend(process_executions_attribute)
 
         process_executions = list(set(process_executions))
 
         return process_executions
 
-    def get_changes_attribute_raw(self, attribute: str, start_time_stamp: datetime, end_time_stamp: datetime,
-                                  include_initial_entries: bool = False):
+    def get_changes_attribute_raw(
+        self,
+        attribute: str,
+        start_time_stamp: datetime,
+        end_time_stamp: datetime,
+        include_initial_entries: bool = False,
+    ):
         """Get raw changes for the attribute in the period between start_time_stamp and end_time_stamp"""
 
         if attribute not in self.attributes:
             raise Exception("Attribute not in attributes")
 
         attribute_change_tracker = self.attributes[attribute]
-        attribute_changes_in_time_period = (
-            attribute_change_tracker.get_changes_raw(start_time_stamp, end_time_stamp,
-                                                     include_initial_entries=include_initial_entries))
+        attribute_changes_in_time_period = attribute_change_tracker.get_changes_raw(
+            start_time_stamp,
+            end_time_stamp,
+            include_initial_entries=include_initial_entries,
+        )
 
         return attribute_changes_in_time_period
 
-    def get_changes_attribute(self, attribute: str, start_time_stamp: datetime, end_time_stamp: datetime):
+    def get_changes_attribute(
+        self, attribute: str, start_time_stamp: datetime, end_time_stamp: datetime
+    ):
         """Get changes for the attribute in the period between start_time_stamp and end_time_stamp"""
 
         if attribute not in self.attributes:
             raise Exception("Attribute not in attributes")
 
         attribute_change_tracker = self.attributes[attribute]
-        attribute_changes_in_time_period = attribute_change_tracker.get_changes(start_time_stamp, end_time_stamp)
+        attribute_changes_in_time_period = attribute_change_tracker.get_changes(
+            start_time_stamp, end_time_stamp
+        )
 
         return attribute_changes_in_time_period
 
-    def get_last_change_of_attribute_before(self, attribute: str, time_stamp: datetime) -> [Optional[datetime], object]:
+    def get_last_change_of_attribute_before(
+        self, attribute: str, time_stamp: datetime
+    ) -> [Optional[datetime], object]:
         """
         Get the last change before time_stamp with the change time stamp
 
@@ -1395,8 +1768,12 @@ class DynamicAttributes(Serializable):
         if attribute not in self.attributes:
             raise Exception("Attribute not in attributes")
 
-        attribute_change_tracker: DynamicAttributeChangeTracking = self.attributes[attribute]
-        change_time_stamp, attribute_value = attribute_change_tracker.get_last_change_before(time_stamp)
+        attribute_change_tracker: DynamicAttributeChangeTracking = self.attributes[
+            attribute
+        ]
+        change_time_stamp, attribute_value = (
+            attribute_change_tracker.get_last_change_before(time_stamp)
+        )
 
         return change_time_stamp, attribute_value
 
@@ -1408,8 +1785,10 @@ class DynamicAttributes(Serializable):
         -------
         attributes_in_new_version: a dict with the attribute_names (keys) and their current values (value)
         """
-        attributes_in_new_version = {attribute_name: attribute_change_tracker.get_latest_version()
-                                     for attribute_name, attribute_change_tracker in self.attributes.items()}
+        attributes_in_new_version = {
+            attribute_name: attribute_change_tracker.get_latest_version()
+            for attribute_name, attribute_change_tracker in self.attributes.items()
+        }
 
         self.latest_requested_version = self.time_stamps[-1]
         return attributes_in_new_version
@@ -1429,23 +1808,29 @@ class DynamicAttributes(Serializable):
         time_stamp = 0
         attributes_in_new_version = {}
         for attribute_name, attribute_change_tracker in self.attributes.items():
-            time_stamp, attributes_in_new_version[attribute_name] = attribute_change_tracker.get_version(req_time_stamp)
+            time_stamp, attributes_in_new_version[attribute_name] = (
+                attribute_change_tracker.get_version(req_time_stamp)
+            )
 
         self.latest_requested_version = time_stamp
         return attributes_in_new_version
 
     def get_attribute_at(self, req_time_stamp, attribute):
         attribute_change_tracker = self.attributes[attribute]
-        attribute_state_at_req_time_stamp = attribute_change_tracker.get_version(req_time_stamp)
+        attribute_state_at_req_time_stamp = attribute_change_tracker.get_version(
+            req_time_stamp
+        )
 
         return attribute_state_at_req_time_stamp
 
-    def dict_serialize(self,
-                       deactivate_id_filter: bool = False,
-                       use_reference: bool = False,
-                       drop_before_serialization: dict[str, list[str]] = None,
-                       further_serializable: dict[str, list[str]] = None,
-                       reference_type: str = "identification") -> Union[dict | str]:
+    def dict_serialize(
+        self,
+        deactivate_id_filter: bool = False,
+        use_reference: bool = False,
+        drop_before_serialization: dict[str, list[str]] = None,
+        further_serializable: dict[str, list[str]] = None,
+        reference_type: str = "identification",
+    ) -> Union[dict | str]:
 
         def _get_timestamp(dt):
             try:
@@ -1453,31 +1838,34 @@ class DynamicAttributes(Serializable):
             except Exception as e:  # invalid datetime (before 1970)
                 return 0
 
-        time_stamps = [_get_timestamp(dt)
-                       for dt in self.time_stamps]
-        attributes_serialized = {attribute_name: attribute_value.dict_serialize()
-                                 for attribute_name, attribute_value in self.attributes.items()}
+        time_stamps = [_get_timestamp(dt) for dt in self.time_stamps]
+        attributes_serialized = {
+            attribute_name: attribute_value.dict_serialize()
+            for attribute_name, attribute_value in self.attributes.items()
+        }
         if isinstance(self.latest_requested_version, datetime):
             latest_requested_version = _get_timestamp(self.latest_requested_version)
         else:
             latest_requested_version = self.latest_requested_version
 
-        dynamic_attributes_serialized = \
-            {"time_stamps": time_stamps,
-             "attributes": attributes_serialized,
-             "latest_requested_version": latest_requested_version}
+        dynamic_attributes_serialized = {
+            "time_stamps": time_stamps,
+            "attributes": attributes_serialized,
+            "latest_requested_version": latest_requested_version,
+        }
 
         return dynamic_attributes_serialized
 
 
 class DynamicDigitalTwinObject(DigitalTwinObject):
-
-    def __init__(self,
-                 identification: Optional[int] = None,
-                 process_execution: Optional[ProcessExecution] = None,
-                 current_time: datetime = datetime(1970, 1, 1),
-                 external_identifications: Optional[dict[object, list[object]]] = None,
-                 domain_specific_attributes: Optional[dict[str, Optional[object]]] = None):
+    def __init__(
+        self,
+        identification: Optional[int] = None,
+        process_execution: Optional[ProcessExecution] = None,
+        current_time: datetime = datetime(1970, 1, 1),
+        external_identifications: Optional[dict[object, list[object]]] = None,
+        domain_specific_attributes: Optional[dict[str, Optional[object]]] = None,
+    ):
         """
         Base Class for a dynamic object in the digital twin, that change some of their values over time
         Classes derived from this class must firstly introduce the attributes,
@@ -1502,28 +1890,46 @@ class DynamicDigitalTwinObject(DigitalTwinObject):
         attribute dynamic_attributes: DynamicAttributes contain a dictionary of lists that includes for every dynamic
         attribute a list with a tuple of timestamps and corresponding values, the process_execution and the time_stamp
         """
-        self.dynamic_attributes: DynamicAttributes = DynamicAttributes(self.__dict__, process_execution, current_time)
-        super().__init__(identification=identification, external_identifications=external_identifications,
-                         domain_specific_attributes=domain_specific_attributes)
+        self.dynamic_attributes: DynamicAttributes = DynamicAttributes(
+            self.__dict__, process_execution, current_time
+        )
+        super().__init__(
+            identification=identification,
+            external_identifications=external_identifications,
+            domain_specific_attributes=domain_specific_attributes,
+        )
 
     @abstractmethod
     def copy(self):
         """Copy the object with the same identification."""
-        dynamic_digital_twin_object_copy: DynamicDigitalTwinObject = super(DynamicDigitalTwinObject, self).copy()
-        dynamic_digital_twin_object_copy.dynamic_attributes = dynamic_digital_twin_object_copy.dynamic_attributes.copy()
+        dynamic_digital_twin_object_copy: DynamicDigitalTwinObject = super(
+            DynamicDigitalTwinObject, self
+        ).copy()
+        dynamic_digital_twin_object_copy.dynamic_attributes = (
+            dynamic_digital_twin_object_copy.dynamic_attributes.copy()
+        )
 
         return dynamic_digital_twin_object_copy
 
     def duplicate(self, external_name=False):
 
-        dynamic_digital_twin_object_duplicate = super(DynamicDigitalTwinObject, self).duplicate(external_name)
+        dynamic_digital_twin_object_duplicate = super(
+            DynamicDigitalTwinObject, self
+        ).duplicate(external_name)
         dynamic_digital_twin_object_duplicate.dynamic_attributes = (
-            dynamic_digital_twin_object_duplicate.dynamic_attributes.duplicate())
+            dynamic_digital_twin_object_duplicate.dynamic_attributes.duplicate()
+        )
 
         return dynamic_digital_twin_object_duplicate
 
-    def update_attributes(self, process_execution: ProcessExecution, current_time: datetime, change_type=None,
-                          sequence_already_ensured: bool = False, **attributes):
+    def update_attributes(
+        self,
+        process_execution: ProcessExecution,
+        current_time: datetime,
+        change_type=None,
+        sequence_already_ensured: bool = False,
+        **attributes,
+    ):
         """
         Used to add a new version of the dynamic attributes
 
@@ -1536,15 +1942,20 @@ class DynamicDigitalTwinObject(DigitalTwinObject):
         sequentially in a time chronological order.
         attributes: attributes
         """
-        attributes_dict = {key: value
-                           for key, value in attributes.items()}
+        attributes_dict = {key: value for key, value in attributes.items()}
 
         if current_time is None:
-            raise Exception(f"The current time must be specified (to use the time line over attributes)!")
+            raise Exception(
+                f"The current time must be specified (to use the time line over attributes)!"
+            )
 
-        self.dynamic_attributes.add_change(attributes=attributes_dict, process_execution=process_execution,
-                                           current_time=current_time, change_type=change_type,
-                                           sequence_already_ensured=sequence_already_ensured)
+        self.dynamic_attributes.add_change(
+            attributes=attributes_dict,
+            process_execution=process_execution,
+            current_time=current_time,
+            change_type=change_type,
+            sequence_already_ensured=sequence_already_ensured,
+        )
 
     def set_different_version(self, time_stamp):
         """
@@ -1579,15 +1990,21 @@ class DynamicDigitalTwinObject(DigitalTwinObject):
 
     def get_changes_attribute(self, attribute, start_time_stamp, end_time_stamp):
         """Get changes in the period between start_time_stamp and end_time_stamp for the attribute"""
-        return self.dynamic_attributes.get_changes_attribute(attribute, start_time_stamp, end_time_stamp)
+        return self.dynamic_attributes.get_changes_attribute(
+            attribute, start_time_stamp, end_time_stamp
+        )
 
     def get_process_execution_history(self):
         """Return a list of process_executions that is mapped to attribute changes"""
         return self.dynamic_attributes.get_process_execution_history()
 
-    def get_last_change_of_attribute_before(self, attribute, time_stamp) -> [Optional[datetime], object]:
+    def get_last_change_of_attribute_before(
+        self, attribute, time_stamp
+    ) -> [Optional[datetime], object]:
         """Get the last change before time_stamp"""
-        return self.dynamic_attributes.get_last_change_of_attribute_before(attribute, time_stamp)
+        return self.dynamic_attributes.get_last_change_of_attribute_before(
+            attribute, time_stamp
+        )
 
 
 class ProcessExecutionTypes(Enum):
@@ -1596,8 +2013,9 @@ class ProcessExecutionTypes(Enum):
     PLAN = "PLAN"
     ACTUAL = "ACTUAL"
 
-ProcessExecutionTypes.__module__ = 'ofact.twin.state_model.processes'
-ProcessExecutionTypes.__qualname__ = 'ProcessExecution.EventTypes'
+
+ProcessExecutionTypes.__module__ = "ofact.twin.state_model.processes"
+ProcessExecutionTypes.__qualname__ = "ProcessExecution.EventTypes"
 
 
 class TemplateEnum(Enum):
@@ -1614,9 +2032,14 @@ class SourceApplicationTypes(TemplateEnum):
     SIMULATION = "SIMULATION_{}"
 
 
-SourceApplicationTypes.__module__ = 'ofact.twin.state_model.processes'
-SourceApplicationTypes.__qualname__ = 'ProcessExecution.SourceApplicationTypes'
+SourceApplicationTypes.__module__ = "ofact.twin.state_model.processes"
+SourceApplicationTypes.__qualname__ = "ProcessExecution.SourceApplicationTypes"
 
+
+DynamicAttributeChangeTracking._TRACKER_REGISTRY = {
+    "SingleObjectAttributeChangeTracker": SingleObjectAttributeChangeTracker,
+    "ListAttributeChangeTracker": ListAttributeChangeTracker,
+}
 
 if __name__ == "__main__":
     pass

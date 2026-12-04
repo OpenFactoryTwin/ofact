@@ -25,8 +25,8 @@ try:
 except ModuleNotFoundError:
     pass
 
-class StateModelDB(metaclass=ABCMeta):
 
+class StateModelDB(metaclass=ABCMeta):
     @abstractmethod
     def persist(self, data, scenario_name: Optional[str] = None):
         pass
@@ -37,7 +37,6 @@ class StateModelDB(metaclass=ABCMeta):
 
 
 class StateModelMongoDB(StateModelDB):
-
     def __init__(self):
         # Provide the mongodb url to connect python to mongodb using pymongo
         CONNECTION_STRING = "mongodb://localhost:27017/"
@@ -46,7 +45,7 @@ class StateModelMongoDB(StateModelDB):
         self.client = MongoClient(CONNECTION_STRING)
 
         # Create or access a database
-        self.db = self.client['state_model_db']
+        self.db = self.client["state_model_db"]
 
     def persist(self, data, scenario_name: Optional[str] = None):
         if scenario_name is None:

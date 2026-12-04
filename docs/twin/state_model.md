@@ -1,6 +1,5 @@
-<div align="center">
-   <h1>State Model 🏭</h1>
-</div>
+<!-- This file was developed with AI assistance. -->
+# State Model
 
 ## Introduction
 
@@ -262,7 +261,7 @@ Bin and screws.
 > E.g., the AGV is required as a carrier within the assembly process and in combination with the bicycle.
 > This means that it is not valid, that the bicycle frame is not on the AGV.
 > 
-> > ***(10) Quality Inspection:***
+> ***(10) Quality Inspection:***
 > 
 > In the quality inspection, the quality of entity is checked that is associated with the entity transformation node.
 > E.g., the quality of the bicycle frame is checked.

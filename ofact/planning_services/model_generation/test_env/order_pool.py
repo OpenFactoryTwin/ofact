@@ -4,18 +4,21 @@ import dill as pickle
 from ofact.planning_services.model_generation.persistence import deserialize_state_model
 from ofact.settings import ROOT_PATH
 
-pkl_path = Path(str(ROOT_PATH).split("ofact")[0], 'projects/Schmaus/data/raw_dt/test.pkl')
+pkl_path = Path(
+    str(ROOT_PATH).split("ofact")[0], "projects/Schmaus/data/raw_dt/test.pkl"
+)
 digital_twin = deserialize_state_model(source_file_path=pkl_path)
 
-class SmallDT:
 
+class SmallDT:
     def __init__(self):
         self.features = digital_twin.features
         self.feature_clusters = digital_twin.feature_clusters
         self.order = digital_twin.get_orders()
 
+
 pickle_path = "test.pkl"
-with open(pickle_path, 'wb') as outp:
+with open(pickle_path, "wb") as outp:
     pickle.dump(SmallDT(), outp, pickle.HIGHEST_PROTOCOL)
 
 

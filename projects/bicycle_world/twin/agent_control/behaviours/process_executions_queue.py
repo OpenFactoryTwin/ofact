@@ -149,7 +149,7 @@ class WorkStationProcessExecutionsOnHoldHandling(ProcessExecutionsOnHoldHandling
 
         resources_first_time_stamps = {}
         for resource in self._material_supply_active_moving_resources:
-            first_time_stamp = resource.process_execution_plan.get_last_time_stamp()
+            first_time_stamp = resource.availability_plan.get_last_time_stamp()
             if first_time_stamp is None or first_time_stamp < current_time:
                 first_time_stamp = current_time
             else:

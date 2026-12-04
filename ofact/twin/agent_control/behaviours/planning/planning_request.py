@@ -11,7 +11,11 @@ from ofact.twin.agent_control.behaviours.basic import DigitalTwinCyclicBehaviour
 
 if TYPE_CHECKING:
     from ofact.twin.agent_control.behaviours.negotiation.objects import (
-        ProcessCallForProposal, PartCallForProposal, ResourceCallForProposal, ProcessGroupCallForProposal)
+        ProcessCallForProposal,
+        PartCallForProposal,
+        ResourceCallForProposal,
+        ProcessGroupCallForProposal,
+    )
 
 
 class PlanningRequest(DigitalTwinCyclicBehaviour, metaclass=ABCMeta):
@@ -21,7 +25,11 @@ class PlanningRequest(DigitalTwinCyclicBehaviour, metaclass=ABCMeta):
     """
 
     @abstractmethod
-    async def process_request(self, negotiation_object_request: ProcessCallForProposal | PartCallForProposal |
-                                                                ResourceCallForProposal | ProcessGroupCallForProposal) \
-            -> (bool, list, list):
+    async def process_request(
+        self,
+        negotiation_object_request: ProcessCallForProposal
+        | PartCallForProposal
+        | ResourceCallForProposal
+        | ProcessGroupCallForProposal,
+    ) -> (bool, list, list):
         pass

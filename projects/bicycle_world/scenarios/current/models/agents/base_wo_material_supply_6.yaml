@@ -1,0 +1,201 @@
+# ============================================================
+# Bicycle World – Agent Configuration
+# Only manual Preference-Configuration: accepted_time_horizont
+# All EntityPreferences are automatically created from resources.
+# ============================================================
+
+xmpp:
+  password: "LCtBjPge9y6fCyjb"
+  ip_address: "localhost" # "127.0.0.1"
+
+preferences:
+  accepted_time_horizont: 600   # <-- single source of truth
+# Explicit entity_type → agent_name mappings
+# (auto-generation from state model is supplemented here)
+address_book:
+  # WorkStation resource entity types
+  frame_handlebar_et:           body_kit_as_agent
+  gear_shift_brakes_et:         gear_shift_brakes_as_agent
+  lightning_pedal_saddle_et:    lightning_pedal_saddle_as_agent
+  wheel_et:                     wheel_as_agent
+  painting_et:                  painting_as_agent
+  # Buffer storage entity types
+  storage_place_fah_et:         body_kit_as_agent
+  storage_place_gsab_et:        gear_shift_brakes_as_agent
+  storage_place_lapas_et:       lightning_pedal_saddle_as_agent
+  storage_place_w_et:           wheel_as_agent
+  storage_place_p_et:           painting_as_agent
+  # Warehouse entity type
+  warehouse_et:                 main_warehouse_w_agent
+  # Transport AGV entity types
+  main_part_agv_et:             main_part_agv_nsr_agent
+  individual_part_agv_et:       individual_part_agv_nsr_agent
+
+# ── Process-Anker ────────────────────────────────────────────────────────────
+_loading_processes: &loading_processes
+  - Surly_Long_Haul_Trucker_Rahmenkit_loading_warehouse_p
+  - Surly_Troll_Rahmenkit_loading_warehouse_p
+  - Salsa_Cutthroat_Rahmenkit_loading_warehouse_p
+  - VOTEC_VRC_Framekit_loading_warehouse_p
+  - Cervelo_C3_Frameset_loading_warehouse_p
+  - Ortler_Bricktown_S_Damen_loading_warehouse_p
+  - Radon_Scart_Light_Lady_loading_warehouse_p
+  - Focus_Raven_8_7_loading_warehouse_p
+  - Giant_Trinity_Advanced_Pro_Time_Trial_loading_warehouse_p
+  - Surly_Long_Haul_Trucker_Rahmenkit_unloading_warehouse_p
+  - Surly_Troll_Rahmenkit_unloading_unwarehouse_p
+  - Salsa_Cutthroat_Rahmenkit_unloading_warehouse_p
+  - VOTEC_VRC_Framekit_unloading_warehouse_p
+  - Cervelo_C3_Frameset_unloading_warehouse_p
+  - Ortler_Bricktown_S_Damen_unloading_warehouse_p
+  - Radon_Scart_Light_Lady_unloading_warehouse_p
+  - Focus_Raven_8_7_unloading_warehouse_p
+  - Giant_Trinity_Advanced_Pro_Time_Trial_unloading_warehouse_p
+  - material_part_loading_p
+  - material_part_unloading_body_kit_p
+  - material_part_unloading_gear_shift_brakes_p
+  - material_part_unloading_lightning_pedal_saddle_p
+  - material_part_unloading_wheel_p
+  - material_part_unloading_painting_p
+
+_ws_processes: &ws_processes
+  transport_processes:
+    - main_part_transport_p
+    - material_part_transport_p
+  loading_processes: *loading_processes
+
+_ta_processes: &ta_processes
+  transport_processes:
+    - material_part_transport_p
+    - main_part_transport_p
+    - transport_access_p
+  loading_processes: *loading_processes
+
+# ── Agents ──────────────────────────────────────────────────────────────────
+agents:
+
+  - type: OrderPoolAgent
+    label: order_pool_a
+    amount: 1
+    name: order_pool_agent
+
+  - type: OrderAgent
+    label: order_a
+    amount: 10
+    name: order_agent
+    processes: *ws_processes
+
+  # ── WorkStation Agents ───────────────────────────────────────────────────
+  - type: WorkStationAgent
+    label: body_kit_as_a
+    amount: 1
+    name: body_kit_as_agent
+    resources:
+      - body_kit_as
+    processes: *ws_processes
+
+  - type: WorkStationAgent
+    label: gear_shift_brakes_as_a
+    amount: 1
+    name: gear_shift_brakes_as_agent
+    resources:
+      - gear_shift_brakes_as
+    processes: *ws_processes
+
+  - type: WorkStationAgent
+    label: lightning_pedal_saddle_as_a
+    amount: 1
+    name: lightning_pedal_saddle_as_agent
+    resources:
+      - lightning_pedal_saddle_as
+    processes: *ws_processes
+
+  - type: WorkStationAgent
+    label: wheel_as_a
+    amount: 1
+    name: wheel_as_agent
+    resources:
+      - wheel_as
+    processes: *ws_processes
+
+  - type: WorkStationAgent
+    label: painting_as_a
+    amount: 1
+    name: painting_as_agent
+    resources:
+      - painting_as
+    processes: *ws_processes
+
+  # ── Warehouse Agent ──────────────────────────────────────────────────────
+  - type: WarehouseAgent
+    label: main_warehouse_w_a
+    amount: 1
+    name: main_warehouse_w_agent
+    resources:
+      - main_warehouse_w
+    entity_types_to_store: []
+    processes: *ta_processes
+
+  # ── Transport Agents ─────────────────────────────────────────────────────
+  - type: TransportAgent
+    label: main_part_agv_nsr_a
+    amount: 1
+    name: main_part_agv_nsr_agent
+    resources:
+      - main_part_agv_nsr
+      - main_part_agv1_nsr
+      - main_part_agv2_nsr
+      - main_part_agv3_nsr
+      - main_part_agv4_nsr
+      - main_part_agv5_nsr
+      - main_part_agv6_nsr
+      - main_part_agv7_nsr
+      - main_part_agv8_nsr
+      - main_part_agv9_nsr
+      - main_part_agv10_nsr
+      - main_part_agv11_nsr
+      - main_part_agv12_nsr
+      - main_part_agv13_nsr
+      - main_part_agv14_nsr
+      - main_part_agv15_nsr
+      - main_part_agv16_nsr
+      - main_part_agv17_nsr
+      - main_part_agv18_nsr
+      - main_part_agv19_nsr
+    processes: *ta_processes
+
+  - type: TransportAgent
+    label: individual_part_agv_nsr_a
+    amount: 1
+    name: individual_part_agv_nsr_agent
+    resources:
+      - individual_part_agv_nsr
+      - individual_part_agv1_nsr
+      - individual_part_agv2_nsr
+      - individual_part_agv3_nsr
+      - individual_part_agv4_nsr
+      - individual_part_agv5_nsr
+      - individual_part_agv6_nsr
+      - individual_part_agv7_nsr
+      - individual_part_agv8_nsr
+      - individual_part_agv9_nsr
+      - individual_part_agv10_nsr
+      - individual_part_agv11_nsr
+      - individual_part_agv12_nsr
+      - individual_part_agv13_nsr
+      - individual_part_agv14_nsr
+      - individual_part_agv15_nsr
+    processes: *ta_processes
+
+  # ── Coordinator & Information ────────────────────────────────────────────
+  - type: SchedulingCoordinatorAgent
+    label: coordinator_a
+    amount: 1
+    name: coordinator_agent
+    processes: *ta_processes
+
+  - type: InformationServiceAgent
+    label: information_service_a
+    amount: 1
+    name: information_service_agent
+    processes: *ta_processes

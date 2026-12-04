@@ -25,18 +25,34 @@ from pathlib import Path
 
 # Imports Part 3: Project Imports
 import ofact.twin.repository_services.persistence as persistence
-from ofact.planning_services.model_generation.static_state_model_generator import StaticStateModelGenerator
+from ofact.planning_services.model_generation.static_state_model_generator import (
+    StaticStateModelGenerator,
+)
 from ofact.twin.repository_services.deserialization.order_types import OrderType
 
 if TYPE_CHECKING:
     from ofact.twin.state_model.model import StateModel
 
 
-def deserialize_state_model(source_file_path: Union[str, Path], persistence_format: str = "pkl", use_db: bool = False,
-                            dynamics: bool = False, deserialization_required: bool = True,
-                            state_model_generation_settings: Optional[dict] = None,
-                            store_state_model: bool = True) \
-        -> StateModel:
+def _change_file_type(file_path, file_type):
+    if isinstance(file_path, str):
+        file_path = file_path.split(".")[0] + f".{file_type}"
+    else:
+        file_path = str(file_path).split(".")[0] + f".{file_type}"
+
+    return file_path
+
+
+def deserialize_state_model(
+    source_file_path: Union[str, Path],
+    persistence_format: str = "pkl",
+    use_db: bool = False,
+    dynamics: bool = False,
+    deserialization_required: bool = True,
+    state_model_generation_settings: Optional[dict] = None,
+    store_state_model: bool = True,
+    start_datetime=None,
+) -> StateModel:
     """
     Deserialize the state model from the source file of the persistence_format.
 
@@ -59,11 +75,22 @@ def deserialize_state_model(source_file_path: Union[str, Path], persistence_form
     """
 
     if persistence_format != "xlsx":
-        state_model = persistence.deserialize_state_model(source_file_path=source_file_path,
-                                                          persistence_format=persistence_format, use_db=use_db,
-                                                          dynamics=dynamics,
-                                                          deserialization_required=deserialization_required)
-        return state_model
+        if Path(source_file_path).exists():
+            state_model = persistence.deserialize_state_model(
+                source_file_path=source_file_path,
+                persistence_format=persistence_format,
+                use_db=use_db,
+                dynamics=dynamics,
+                deserialization_required=deserialization_required,
+                start_datetime=start_datetime,
+            )
+            return state_model
+        else:
+            print(
+                f"The path does not exists: {source_file_path}. "
+                f"Persistence format is changed to 'xlsx'"
+            )
+            source_file_path = _change_file_type(source_file_path, "xlsx")
 
     if not state_model_generation_settings:
         state_model_generation_settings: dict = {}
@@ -71,17 +98,23 @@ def deserialize_state_model(source_file_path: Union[str, Path], persistence_form
     if "static_model_importer_class" not in state_model_generation_settings:
         static_model_importer_class = StaticStateModelGenerator
     else:
-        static_model_importer_class = state_model_generation_settings["static_model_importer_class"]
+        static_model_importer_class = state_model_generation_settings[
+            "static_model_importer_class"
+        ]
 
     # ToDo: should be changed adapted
     if "customer_generation_from_excel" not in state_model_generation_settings:
         CUSTOMER_GENERATION_FROM_EXCEL = False
     else:
-        CUSTOMER_GENERATION_FROM_EXCEL = state_model_generation_settings["customer_generation_from_excel"]
+        CUSTOMER_GENERATION_FROM_EXCEL = state_model_generation_settings[
+            "customer_generation_from_excel"
+        ]
     if "order_generation_from_excel" not in state_model_generation_settings:
         ORDER_GENERATION_FROM_EXCEL = False
     else:
-        ORDER_GENERATION_FROM_EXCEL = state_model_generation_settings["order_generation_from_excel"]
+        ORDER_GENERATION_FROM_EXCEL = state_model_generation_settings[
+            "order_generation_from_excel"
+        ]
     if "customer_amount" not in state_model_generation_settings:
         CUSTOMER_AMOUNT = 0
     else:
@@ -95,30 +128,39 @@ def deserialize_state_model(source_file_path: Union[str, Path], persistence_form
     else:
         ORDER_TYPE = state_model_generation_settings["order_type"]
 
-    static_model_importer = \
-        static_model_importer_class(source_file_path,
-                                    CUSTOMER_GENERATION_FROM_EXCEL=CUSTOMER_GENERATION_FROM_EXCEL,
-                                    ORDER_GENERATION_FROM_EXCEL=ORDER_GENERATION_FROM_EXCEL,
-                                    CUSTOMER_AMOUNT=CUSTOMER_AMOUNT, ORDER_AMOUNT=ORDER_AMOUNT,
-                                    ORDER_TYPE=ORDER_TYPE)
+    static_model_importer = static_model_importer_class(
+        source_file_path,
+        CUSTOMER_GENERATION_FROM_EXCEL=CUSTOMER_GENERATION_FROM_EXCEL,
+        ORDER_GENERATION_FROM_EXCEL=ORDER_GENERATION_FROM_EXCEL,
+        CUSTOMER_AMOUNT=CUSTOMER_AMOUNT,
+        ORDER_AMOUNT=ORDER_AMOUNT,
+        ORDER_TYPE=ORDER_TYPE,
+        start_datetime=start_datetime,
+    )
 
     state_model = static_model_importer.get_state_model()
 
     if store_state_model:
-        if isinstance(source_file_path, str):
-            source_file_path = source_file_path.split(".")[0] + ".pkl"
-        else:
-            source_file_path = str(source_file_path).split(".")[0] + ".pkl"
+        source_file_path = _change_file_type(source_file_path, "pkl")
 
-        serialize_state_model(state_model=state_model, target_file_path=source_file_path, dynamics=False,
-                              serialization_required=False)
+        serialize_state_model(
+            state_model=state_model,
+            target_file_path=source_file_path,
+            dynamics=False,
+            serialization_required=False,
+        )
 
     return state_model
 
 
-def serialize_state_model(state_model: StateModel, target_file_path: Union[str, Path],
-                          mapping_file_path: Union[str, Path] = None,
-                          use_db: bool = False, dynamics: bool = False, serialization_required: bool = True):
+def serialize_state_model(
+    state_model: StateModel,
+    target_file_path: Union[str, Path],
+    mapping_file_path: Union[str, Path] = None,
+    use_db: bool = False,
+    dynamics: bool = False,
+    serialization_required: bool = True,
+):
     """
     Serialize the state model to the target_file.
     The format can be found in the mapping file.
@@ -139,18 +181,29 @@ def serialize_state_model(state_model: StateModel, target_file_path: Union[str, 
         Whether to serialize the state model or not
     """
 
-    persistence.serialize_state_model(state_model=state_model, target_file_path=target_file_path,
-                                      mapping_file_path=mapping_file_path, use_db=use_db, dynamics=dynamics,
-                                      serialization_required=serialization_required)
+    persistence.serialize_state_model(
+        state_model=state_model,
+        target_file_path=target_file_path,
+        mapping_file_path=mapping_file_path,
+        use_db=use_db,
+        dynamics=dynamics,
+        serialization_required=serialization_required,
+    )
 
 
-def get_state_model_file_path(state_model_file_path=None, state_model_file_name=None, project_path=None,
-                              path_to_model="models/twin/"):
+def get_state_model_file_path(
+    state_model_file_path=None,
+    state_model_file_name=None,
+    project_path=None,
+    path_to_model="models/state/",
+):
     """Return the state model file path"""
 
     if state_model_file_path is None:
         if state_model_file_name is None:
-            raise Exception("Please provide either the digital_twin_file_path or the digital_twin_file_name")
+            raise Exception(
+                "Please provide either the digital_twin_file_path or the digital_twin_file_name"
+            )
 
         # digital_twin initialisation
         file_path = Path(str(project_path), path_to_model + state_model_file_name)

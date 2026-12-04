@@ -1,0 +1,91 @@
+@startuml packages
+set namespaceSeparator none
+package "ofact.twin.state_model" as ofact.twin.state_model {
+}
+package "ofact.twin.state_model.abc" as ofact.twin.state_model.abc {
+}
+package "ofact.twin.state_model.basic_elements" as ofact.twin.state_model.basic_elements {
+}
+package "ofact.twin.state_model.dt_models" as ofact.twin.state_model.dt_models {
+}
+package "ofact.twin.state_model.entities" as ofact.twin.state_model.entities {
+}
+package "ofact.twin.state_model.model" as ofact.twin.state_model.model {
+}
+package "ofact.twin.state_model.probabilities" as ofact.twin.state_model.probabilities {
+}
+package "ofact.twin.state_model.process_models" as ofact.twin.state_model.process_models {
+}
+package "ofact.twin.state_model.processes" as ofact.twin.state_model.processes {
+}
+package "ofact.twin.state_model.resource_models" as ofact.twin.state_model.resource_models {
+}
+package "ofact.twin.state_model.sales" as ofact.twin.state_model.sales {
+}
+package "ofact.twin.state_model.sensors" as ofact.twin.state_model.sensors {
+}
+package "ofact.twin.state_model.seralized_model" as ofact.twin.state_model.seralized_model {
+}
+package "ofact.twin.state_model.serialization" as ofact.twin.state_model.serialization {
+}
+package "ofact.twin.state_model.time" as ofact.twin.state_model.time {
+}
+package "ofact.twin.state_model.validation" as ofact.twin.state_model.validation {
+}
+ofact.twin.state_model.abc --> ofact.twin.state_model.model
+ofact.twin.state_model.basic_elements --> ofact.twin.state_model.abc
+ofact.twin.state_model.basic_elements --> ofact.twin.state_model.serialization
+ofact.twin.state_model.dt_models --> ofact.twin.state_model.abc
+ofact.twin.state_model.dt_models --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.entities --> ofact.twin.state_model.abc
+ofact.twin.state_model.entities --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.entities --> ofact.twin.state_model.probabilities
+ofact.twin.state_model.entities --> ofact.twin.state_model.resource_models
+ofact.twin.state_model.entities --> ofact.twin.state_model.serialization
+ofact.twin.state_model.model --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.model --> ofact.twin.state_model.entities
+ofact.twin.state_model.model --> ofact.twin.state_model.probabilities
+ofact.twin.state_model.model --> ofact.twin.state_model.process_models
+ofact.twin.state_model.model --> ofact.twin.state_model.processes
+ofact.twin.state_model.model --> ofact.twin.state_model.resource_models
+ofact.twin.state_model.model --> ofact.twin.state_model.sales
+ofact.twin.state_model.model --> ofact.twin.state_model.time
+ofact.twin.state_model.probabilities --> ofact.twin.state_model.abc
+ofact.twin.state_model.probabilities --> ofact.twin.state_model.serialization
+ofact.twin.state_model.process_models --> ofact.twin.state_model.abc
+ofact.twin.state_model.process_models --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.process_models --> ofact.twin.state_model.dt_models
+ofact.twin.state_model.process_models --> ofact.twin.state_model.entities
+ofact.twin.state_model.process_models --> ofact.twin.state_model.probabilities
+ofact.twin.state_model.processes --> ofact.twin.state_model.abc
+ofact.twin.state_model.processes --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.processes --> ofact.twin.state_model.dt_models
+ofact.twin.state_model.processes --> ofact.twin.state_model.entities
+ofact.twin.state_model.processes --> ofact.twin.state_model.process_models
+ofact.twin.state_model.processes --> ofact.twin.state_model.time
+ofact.twin.state_model.resource_models --> ofact.twin.state_model.dt_models
+ofact.twin.state_model.resource_models --> ofact.twin.state_model.probabilities
+ofact.twin.state_model.sales --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.sales --> ofact.twin.state_model.entities
+ofact.twin.state_model.sales --> ofact.twin.state_model.probabilities
+ofact.twin.state_model.sensors --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.seralized_model --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.seralized_model --> ofact.twin.state_model.serialization
+ofact.twin.state_model.time --> ofact.twin.state_model.basic_elements
+ofact.twin.state_model.validation --> ofact.twin.state_model.model
+ofact.twin.state_model.basic_elements ..> ofact.twin.state_model.entities
+ofact.twin.state_model.basic_elements ..> ofact.twin.state_model.processes
+ofact.twin.state_model.dt_models ..> ofact.twin.state_model.model
+ofact.twin.state_model.entities ..> ofact.twin.state_model.processes
+ofact.twin.state_model.entities ..> ofact.twin.state_model.time
+ofact.twin.state_model.process_models ..> ofact.twin.state_model.entities
+ofact.twin.state_model.process_models ..> ofact.twin.state_model.processes
+ofact.twin.state_model.process_models ..> ofact.twin.state_model.sales
+ofact.twin.state_model.processes ..> ofact.twin.state_model.entities
+ofact.twin.state_model.processes ..> ofact.twin.state_model.sales
+ofact.twin.state_model.sales ..> ofact.twin.state_model.probabilities
+ofact.twin.state_model.sales ..> ofact.twin.state_model.processes
+ofact.twin.state_model.sensors ..> ofact.twin.state_model.entities
+ofact.twin.state_model.seralized_model ..> ofact.twin.state_model.model
+ofact.twin.state_model.serialization ..> ofact.twin.state_model.basic_elements
+@enduml

@@ -20,18 +20,21 @@ import numpy as np
 import pandas as pd
 
 # Imports Part 3: Project Imports
-from ofact.twin.agent_control.behaviours.planning.tree.helpers import get_overlaps_periods
-from ofact.twin.agent_control.behaviours.planning.tree.process_executions_components import \
-    ProcessExecutionsPath
+from ofact.twin.agent_control.behaviours.planning.tree.helpers import (
+    get_overlaps_periods,
+)
+from ofact.twin.agent_control.behaviours.planning.tree.process_executions_components import (
+    ProcessExecutionsPath,
+)
 from ofact.twin.state_model.entities import Entity, ConveyorBelt, EntityType
 from ofact.twin.state_model.processes import ProcessExecution
-from ofact.twin.state_model.time import ProcessExecutionPlanConveyorBelt
+from ofact.twin.state_model.time import AvailabilityPlanConveyorBelt
 from ofact.helpers import convert_to_datetime
 
 if TYPE_CHECKING:
     from ofact.twin.state_model.processes import WorkOrder  # , ProcessExecution
     from ofact.twin.state_model.entities import Resource
-    from ofact.twin.state_model.time import ProcessExecutionPlan
+    from ofact.twin.state_model.time import AvailabilityPlan
 
 
 # ToDo: switch to numpy which seems to be faster
@@ -50,7 +53,9 @@ def arr_sequence_detection(arr):
     sequence_breaks = np.where(arr != second_arr)[0]
 
     second_sequence_breaks = (sequence_breaks - 1)[1:]
-    second_sequence_breaks = np.insert(second_sequence_breaks, second_sequence_breaks.shape[0], second_arr.shape[0] - 1)
+    second_sequence_breaks = np.insert(
+        second_sequence_breaks, second_sequence_breaks.shape[0], second_arr.shape[0] - 1
+    )
 
     slices = np.zeros((sequence_breaks.shape[0], 2), dtype=np.int64)
     slices[:, 0], slices[:, 1] = sequence_breaks, second_sequence_breaks
@@ -90,6 +95,7 @@ def get_overlaps(arr_a, arr_b, data_type="float64"):
 
 # ToDo: ... write test_case
 
+
 def determine_lead_time_entity_entity_types(entity_entity_types, lead_times):
     if entity_entity_types is None or not lead_times:
         lead_time = 0
@@ -107,7 +113,9 @@ def determine_lead_time_entity_entity_types(entity_entity_types, lead_times):
             lead_time = lead_times[entity_entity_types.entity_type]
         elif entity_entity_types.entity_type is not None:
             if entity_entity_types.entity_type.super_entity_type in lead_times:
-                lead_time = lead_times[entity_entity_types.entity_type.super_entity_type]
+                lead_time = lead_times[
+                    entity_entity_types.entity_type.super_entity_type
+                ]
             else:
                 lead_time = 0
         else:
@@ -135,7 +143,9 @@ def determine_follow_up_time_entity_entity_types(entity_entity_types, follow_up_
             follow_up_time = follow_up_times[entity_entity_types.entity_type]
         elif entity_entity_types.entity_type is not None:
             if entity_entity_types.entity_type.super_entity_type in follow_up_times:
-                follow_up_time = follow_up_times[entity_entity_types.entity_type.super_entity_type]
+                follow_up_time = follow_up_times[
+                    entity_entity_types.entity_type.super_entity_type
+                ]
             else:
                 follow_up_time = 0
         else:
@@ -147,10 +157,17 @@ def determine_follow_up_time_entity_entity_types(entity_entity_types, follow_up_
 
 
 class Preference(metaclass=ABCMeta):
-    preference_values_data_type = np.dtype([("Timestamp", "datetime64[s]"),
-                                            ("Value", "int8")])
+    preference_values_data_type = np.dtype(
+        [("Timestamp", "datetime64[s]"), ("Value", "int8")]
+    )
 
-    def __init__(self, reference_objects: None | list[Resource] | list[WorkOrder] | list[ProcessExecution]):
+    def __init__(
+        self,
+        reference_objects: None
+        | list[Resource]
+        | list[WorkOrder]
+        | list[ProcessExecution],
+    ):
         """
         The Preference determines the 'utility' of time slots and is used to find 'best' matching periods between
         different parties.
@@ -161,36 +178,63 @@ class Preference(metaclass=ABCMeta):
             reference_objects = [reference_objects]
         self.reference_objects: list[Resource] | list[WorkOrder] = reference_objects
 
-    def get_preference_values(self, accepted_time_periods, time_slot_duration,
-                              destination, process, preference_function, lead_times=None, follow_up_times=None,
-                              start_time=None, end_time=None, after_issue=None) -> np.array:
+    def get_preference_values(
+        self,
+        accepted_time_periods,
+        time_slot_duration,
+        destination,
+        process,
+        preference_function,
+        lead_times=None,
+        follow_up_times=None,
+        start_time=None,
+        end_time=None,
+        after_issue=None,
+    ) -> np.array:
         # ToDo: destination
         #  duration = lead_time + time_slot_duration + follow_up_time
 
         # old_accepted_time_periods = accepted_time_periods.copy()
         accepted_time_periods = accepted_time_periods.copy()
-        if isinstance(self, EntityPreference):  # relation to a process_executions_plan
+        if isinstance(self, EntityPreference):  # relation to a availability_plan
             lead_time = 0
             follow_up_time = 0
             if lead_times or follow_up_times:
                 reference_object = self.reference_objects[0]
                 reference_entity_type = reference_object.entity_type
 
-                lead_time = determine_lead_time_entity_entity_types(reference_entity_type, lead_times)
-                follow_up_time = determine_follow_up_time_entity_entity_types(reference_entity_type, follow_up_times)
+                lead_time = determine_lead_time_entity_entity_types(
+                    reference_entity_type, lead_times
+                )
+                follow_up_time = determine_follow_up_time_entity_entity_types(
+                    reference_entity_type, follow_up_times
+                )
 
             accepted_time_periods = accepted_time_periods.astype(dtype="datetime64[s]")
             if start_time is None:
-                start_time = accepted_time_periods[0][0] - np.timedelta64(int(np.ceil(round(lead_time, 1))), "s")
+                start_time = accepted_time_periods[0][0] - np.timedelta64(
+                    int(np.ceil(round(lead_time, 1))), "s"
+                )
             if end_time is None:
-                end_time = accepted_time_periods[-1][1] + np.timedelta64((int(np.ceil(round(follow_up_time, 1)))), "s")
-            time_slot_duration_free_periods = time_slot_duration + lead_time + follow_up_time
-            free_time_periods = \
-                self.get_free_time_periods(time_slot_duration=time_slot_duration_free_periods, start_time=start_time,
-                                           end_time=end_time, after_issue=after_issue)
+                end_time = accepted_time_periods[-1][1] + np.timedelta64(
+                    (int(np.ceil(round(follow_up_time, 1)))), "s"
+                )
+            time_slot_duration_free_periods = (
+                time_slot_duration + lead_time + follow_up_time
+            )
+            free_time_periods = self.get_free_time_periods(
+                time_slot_duration=time_slot_duration_free_periods,
+                start_time=start_time,
+                end_time=end_time,
+                after_issue=after_issue,
+            )
 
-            accepted_free_time_periods = get_overlaps(free_time_periods, accepted_time_periods)
-            accepted_time_periods = accepted_free_time_periods.astype(dtype="datetime64[s]")
+            accepted_free_time_periods = get_overlaps(
+                free_time_periods, accepted_time_periods
+            )
+            accepted_time_periods = accepted_free_time_periods.astype(
+                dtype="datetime64[s]"
+            )
 
         preference_values = np.array([], dtype=type(self).preference_values_data_type)
         if not accepted_time_periods.any():
@@ -199,13 +243,16 @@ class Preference(metaclass=ABCMeta):
         if not isinstance(accepted_time_periods[0][0], np.datetime64):
             raise Exception
 
-        v_get_preference_value_timestamp = np.vectorize(preference_function,  # signature='(h),(h),(n)->(n)',
-                                                        otypes=["int16"])
+        v_get_preference_value_timestamp = np.vectorize(
+            preference_function,  # signature='(h),(h),(n)->(n)',
+            otypes=["int16"],
+        )
 
         input_params_lst = []
         for idx, accepted_time_period in enumerate(accepted_time_periods):
-            time_stamps = np.arange(accepted_time_period[0], accepted_time_period[1],
-                                    one_second64)
+            time_stamps = np.arange(
+                accepted_time_period[0], accepted_time_period[1], one_second64
+            )
             len_time_stamps = time_stamps.size
             start_period = accepted_time_period[0].item()
             len_period = len_time_stamps - 1
@@ -217,8 +264,9 @@ class Preference(metaclass=ABCMeta):
             else:
                 weight = 1
 
-            input_param = np.repeat(np.array([start_period, len_period, weight]),
-                                    len_time_stamps).reshape(3, len_time_stamps)
+            input_param = np.repeat(
+                np.array([start_period, len_period, weight]), len_time_stamps
+            ).reshape(3, len_time_stamps)
             input_param = np.concatenate([time_stamps[None, :], input_param], axis=0)
             input_params_lst.append(input_param)
 
@@ -227,15 +275,20 @@ class Preference(metaclass=ABCMeta):
             return preference_values
 
         preference_values_array = np.zeros(input_params.shape[1], dtype="int8")
-        preference_values_array[:] = \
-            v_get_preference_value_timestamp(input_params[0], input_params[1], input_params[2])
+        preference_values_array[:] = v_get_preference_value_timestamp(
+            input_params[0], input_params[1], input_params[2]
+        )
 
-        preference_values_array *= input_params[3].astype("int8")  # int object would be better
+        preference_values_array *= input_params[3].astype(
+            "int8"
+        )  # int object would be better
         time_stamps_array = input_params[0].astype("datetime64[s]")
 
-        preference_values = np.empty(preference_values_array.size, dtype=type(self).preference_values_data_type)
-        preference_values['Timestamp'] = time_stamps_array
-        preference_values['Value'] = preference_values_array
+        preference_values = np.empty(
+            preference_values_array.size, dtype=type(self).preference_values_data_type
+        )
+        preference_values["Timestamp"] = time_stamps_array
+        preference_values["Value"] = preference_values_array
 
         if np.unique(preference_values["Timestamp"]).size < preference_values.shape[0]:
             raise Exception("Get the use case where timestamp are not unique")
@@ -252,7 +305,9 @@ class Preference(metaclass=ABCMeta):
         time_dist_to_start = time_stamp - start_period
         time_dist_to_start_seconds = time_dist_to_start.seconds
 
-        preference_value_unrounded = (1 - (time_dist_to_start_seconds + 1e-12) / (2 * len_period + 1e-12)) * 100
+        preference_value_unrounded = (
+            1 - (time_dist_to_start_seconds + 1e-12) / (2 * len_period + 1e-12)
+        ) * 100
         preference_value = int(preference_value_unrounded)
 
         if preference_value > 100:
@@ -264,14 +319,19 @@ class Preference(metaclass=ABCMeta):
     def get_copy(self):
         # copy the self/ object
         new_process_execution_preference = copy(self)
-        new_process_execution_preference.reference_objects = copy(self.reference_objects)
+        new_process_execution_preference.reference_objects = copy(
+            self.reference_objects
+        )
 
         return new_process_execution_preference
 
 
 class EntityPreference(Preference):
-
-    def __init__(self, reference_objects: None | list[Resource] | list[WorkOrder], accepted_time_horizont):
+    def __init__(
+        self,
+        reference_objects: None | list[Resource] | list[WorkOrder],
+        accepted_time_horizont,
+    ):
         """
         The Preference determines the 'utility' of time slots and is used to find 'best' matching periods between
         different parties.
@@ -281,27 +341,41 @@ class EntityPreference(Preference):
         super(EntityPreference, self).__init__(reference_objects=reference_objects)
         self.accepted_time_horizont64 = np.timedelta64(int(accepted_time_horizont), "s")
         self.accepted_time_horizont64_adapted = None
-        self._process_execution_plan_copy: Optional[ProcessExecutionPlan] = None
+        self._availability_plan_copy: Optional[AvailabilityPlan] = None
 
     def get_copy(self):
         """Copy the EntityType preference object (self) and overwrite the attributes of them to avoid some things"""
 
         entity_preference_copy = super(EntityPreference, self).get_copy()
-        entity_preference_copy.accepted_time_horizont = copy(self.accepted_time_horizont64)
+        entity_preference_copy.accepted_time_horizont = copy(
+            self.accepted_time_horizont64
+        )
 
-        # the process_executions_plan is normally not stored in the entity_preference because it is reachable via
-        # the reference_object but in case of copy, there is the original process_executions_plan found
-        # Assumption: all reference_objects have the same process_executions_plan
+        # the availability_plan is normally not stored in the entity_preference because it is reachable via
+        # the reference_object but in case of copy, there is the original availabilty_plan found
+        # Assumption: all reference_objects have the same availability_plan
         if len(entity_preference_copy.reference_objects) < 1:
             raise NotImplementedError
         reference_object = entity_preference_copy.reference_objects[0]
-        entity_preference_copy._process_execution_plan_copy = reference_object.get_process_execution_plan_copy()
+        entity_preference_copy._availability_plan_copy = (
+            reference_object.get_availability_plan_copy()
+        )
 
         return entity_preference_copy
 
-    def get_process_execution_preference(self, reference_objects, accepted_time_periods, expected_time_slot_duration,
-                                         lead_times={}, follow_up_times={}, origin=None, destination=None,
-                                         process=None, weight=1, extension=None):
+    def get_process_execution_preference(
+        self,
+        reference_objects,
+        accepted_time_periods,
+        expected_time_slot_duration,
+        lead_times={},
+        follow_up_times={},
+        origin=None,
+        destination=None,
+        process=None,
+        weight=1,
+        extension=None,
+    ):
         """:param weight: describes the relevance of the next value_added_process"""
 
         start_time = None
@@ -321,40 +395,59 @@ class EntityPreference(Preference):
 
         if end_time is not None:
             accepted_time_periods_end = accepted_time_periods.copy()
-            accepted_time_periods_end[np.where(accepted_time_periods[:, 1] != accepted_time_periods[:, 1]), 1] = \
-                end_time
+            accepted_time_periods_end[
+                np.where(accepted_time_periods[:, 1] != accepted_time_periods[:, 1]), 1
+            ] = end_time
 
         else:
             if extension:
-                self.accepted_time_horizont64_adapted = np.timedelta64(int(extension), "s")
+                self.accepted_time_horizont64_adapted = np.timedelta64(
+                    int(extension), "s"
+                )
                 time_horizont = self.accepted_time_horizont64_adapted
             else:
                 time_horizont = self.accepted_time_horizont64
 
             accepted_time_periods[-1][1] = start_time + time_horizont
 
-        preference_values = \
-            self.get_preference_values(accepted_time_periods, expected_time_slot_duration,
-                                       process, destination, lead_times=lead_times, follow_up_times=follow_up_times,
-                                       preference_function=self._get_preference_value_timestamp, start_time=start_time,
-                                       end_time=end_time)  # reinlegen und Aufruf noch nicht tätigen ...
+        preference_values = self.get_preference_values(
+            accepted_time_periods,
+            expected_time_slot_duration,
+            process,
+            destination,
+            lead_times=lead_times,
+            follow_up_times=follow_up_times,
+            preference_function=self._get_preference_value_timestamp,
+            start_time=start_time,
+            end_time=end_time,
+        )  # reinlegen und Aufruf noch nicht tätigen ...
 
         preference_values["Value"] *= weight
 
         if not preference_values.size:
-            preference_values = \
-                self.get_preference_values(accepted_time_periods, expected_time_slot_duration,
-                                           process, destination, lead_times=lead_times, follow_up_times=follow_up_times,
-                                           preference_function=self._get_preference_value_timestamp,
-                                           start_time=start_time,
-                                           end_time=end_time)  # reinlegen und Aufruf noch nicht tätigen ...
+            preference_values = self.get_preference_values(
+                accepted_time_periods,
+                expected_time_slot_duration,
+                process,
+                destination,
+                lead_times=lead_times,
+                follow_up_times=follow_up_times,
+                preference_function=self._get_preference_value_timestamp,
+                start_time=start_time,
+                end_time=end_time,
+            )  # reinlegen und Aufruf noch nicht tätigen ...
 
         accepted_time_periods = accepted_time_periods.copy()
-        process_execution_preference = \
-            ProcessExecutionPreference(reference_objects=reference_objects, accepted_time_periods=accepted_time_periods,
-                                       preference_values=preference_values, lead_time=lead_times,
-                                       expected_process_execution_time=expected_time_slot_duration,
-                                       follow_up_time=follow_up_times, origin=origin, destination=destination)
+        process_execution_preference = ProcessExecutionPreference(
+            reference_objects=reference_objects,
+            accepted_time_periods=accepted_time_periods,
+            preference_values=preference_values,
+            lead_time=lead_times,
+            expected_process_execution_time=expected_time_slot_duration,
+            follow_up_time=follow_up_times,
+            origin=origin,
+            destination=destination,
+        )
 
         return process_execution_preference
 
@@ -366,37 +459,48 @@ class EntityPreference(Preference):
 
     def get_utilization(self, start_time, end_time):
         """Return the utilization in the period between start and end time"""
-        if self._process_execution_plan_copy is None:
-            raise Exception("Currently only usable for the process_executions_plan copy")
+        if self._availability_plan_copy is None:
+            raise Exception("Currently only usable for the availability_plan_copy copy")
 
-        utilization = self._process_execution_plan_copy.get_utilization(start_time, end_time)
+        utilization = self._availability_plan_copy.get_utilization(start_time, end_time)
         return utilization
 
     def get_last_time_stamp(self) -> pd.Timestamp | None:
         """used by process_execution_queue"""
-        if self._process_execution_plan_copy is None:
-            raise Exception("Currently only usable for the process_executions_plan copy")
+        if self._availability_plan_copy is None:
+            raise Exception("Currently only usable for the availability_plan_copy copy")
 
-        last_time_stamp = self._process_execution_plan_copy.get_last_time_stamp()
+        last_time_stamp = self._availability_plan_copy.get_last_time_stamp()
         return last_time_stamp
 
-    def block_time_slot(self, start_time, end_time, blocker_name, process_execution_id, work_order_id, issue_id,
-                        block_before=False):
+    def block_time_slot(
+        self,
+        start_time,
+        end_time,
+        blocker_name,
+        process_execution_id,
+        work_order_id,
+        issue_id,
+        block_before=False,
+    ):
         """
-        Block a time slot in the scheduling process (therefore it is scheduled on a copy of the process_executions_plan)
+        Block a time slot in the scheduling process (therefore it is scheduled on a copy of the availability_plan)
         """
 
-        if not self._process_execution_plan_copy:
+        if not self._availability_plan_copy:
             raise Exception
 
-        successful, clashing_blocker_names, clashing_process_execution_ids = \
-            self._process_execution_plan_copy.block_period(start_time=start_time,
-                                                           end_time=end_time,
-                                                           blocker_name=blocker_name,
-                                                           process_execution_id=process_execution_id,
-                                                           work_order_id=work_order_id,
-                                                           issue_id=issue_id,
-                                                           block_before=block_before)
+        successful, clashing_blocker_names, clashing_process_execution_ids = (
+            self._availability_plan_copy.block_period(
+                start_time=start_time,
+                end_time=end_time,
+                blocker_name=blocker_name,
+                process_execution_id=process_execution_id,
+                work_order_id=work_order_id,
+                issue_id=issue_id,
+                block_before=block_before,
+            )
+        )
 
         if not successful:
             i = 100
@@ -405,7 +509,7 @@ class EntityPreference(Preference):
                 i -= 1
 
             # successful, clashing_blocker_names, clashing_process_execution_ids = \
-            #     self._process_execution_plan_copy.block_period(start_time=start_time,
+            #     self._availability_plan_copy.block_period(start_time=start_time,
             #                                                    end_time=end_time,
             #                                                    blocker_name=blocker_name,
             #                                                    process_execution_id=process_execution_id,
@@ -415,13 +519,13 @@ class EntityPreference(Preference):
             # process_execution was scheduled before
 
             formatted_data = np.array2string(
-                self._process_execution_plan_copy._time_schedule,
-                separator=', ',
-                formatter={'float_kind': lambda x: f"{x:.2f}"}
+                self._availability_plan_copy._time_schedule,
+                separator=", ",
+                formatter={"float_kind": lambda x: f"{x:.2f}"},
             )
             operator = self.reference_objects[0].name
             exception_msg = (
-                f"dtype:\n{str(self._process_execution_plan_copy._time_schedule.dtype)}\n"
+                f"dtype:\n{str(self._availability_plan_copy._time_schedule.dtype)}\n"
                 f"Array:\n{formatted_data}\n\n"
                 f"Timeslot: {start_time}, {end_time}\n\n"
                 f"Operator: {operator}\n"
@@ -435,32 +539,52 @@ class EntityPreference(Preference):
 
     def unblock_time_slot(self, unblocker_name, process_execution_id):
         """Unblock a time_slot because the time_slot is in combination not possible"""
-        if not self._process_execution_plan_copy:
+        if not self._availability_plan_copy:
             raise Exception
 
-        successful = self._process_execution_plan_copy.unblock_period(unblocker_name, process_execution_id)
+        successful = self._availability_plan_copy.unblock_period(
+            unblocker_name, process_execution_id
+        )
         return successful
 
-    def get_time_slot(self, blocker_name: str, process_execution_id: int, issue_id: int):
+    def get_time_slot(
+        self, blocker_name: str, process_execution_id: int, issue_id: int
+    ):
         """Get the time_slot suitable to the blocker_name and the process_execution_id"""
-        if not self._process_execution_plan_copy:
+        if not self._availability_plan_copy:
             raise Exception
 
-        successful, time_slot = self._process_execution_plan_copy.get_time_slot(blocker_name, process_execution_id,
-                                                                                issue_id)
+        successful, time_slot = self._availability_plan_copy.get_time_slot(
+            blocker_name, process_execution_id, issue_id
+        )
         return successful, time_slot
 
-    def get_time_periods_matching(self, free_time_periods_self=None, free_time_periods_other=None,
-                                  time_slot_duration: Optional[float, int] = None, start_time=None, end_time=None,
-                                  issue_id=None, long_time_reservation_duration=None) \
-            -> Optional[np.array([[np.datetime64, np.datetime64], ])]:
+    def get_time_periods_matching(
+        self,
+        free_time_periods_self=None,
+        free_time_periods_other=None,
+        time_slot_duration: Optional[float, int] = None,
+        start_time=None,
+        end_time=None,
+        issue_id=None,
+        long_time_reservation_duration=None,
+    ) -> Optional[
+        np.array(
+            [
+                [np.datetime64, np.datetime64],
+            ]
+        )
+    ]:
         """Get free_time_slots that match with the free_time_periods_self and the free_time_periods_other"""
 
         if free_time_periods_self is None:
-            free_time_periods_self = \
-                self.get_free_time_periods(time_slot_duration=time_slot_duration, start_time=start_time,
-                                           end_time=end_time, issue_id=issue_id,
-                                           long_time_reservation_duration=long_time_reservation_duration)
+            free_time_periods_self = self.get_free_time_periods(
+                time_slot_duration=time_slot_duration,
+                start_time=start_time,
+                end_time=end_time,
+                issue_id=issue_id,
+                long_time_reservation_duration=long_time_reservation_duration,
+            )
         if free_time_periods_other is None:
             raise ValueError("Free Time Period of the other entity is needed")
 
@@ -468,33 +592,50 @@ class EntityPreference(Preference):
         if not free_time_periods_self.size or not free_time_periods_other.size:
             return matching_time_periods
 
-        matching_time_periods = get_overlaps(free_time_periods_self, free_time_periods_other)
+        matching_time_periods = get_overlaps(
+            free_time_periods_self, free_time_periods_other
+        )
         matching_time_periods = matching_time_periods.astype("datetime64[s]")
 
-        if matching_time_periods is not None and not isinstance(self.reference_objects[0], ConveyorBelt):
+        if matching_time_periods is not None and not isinstance(
+            self.reference_objects[0], ConveyorBelt
+        ):
             time_slot_duration = np.timedelta64(int(time_slot_duration), "s")
             # consider only the periods that match with the time_slot_duration restriction
             matching_time_periods = matching_time_periods[
-                (matching_time_periods[:, 1] - matching_time_periods[:, 0]) >= time_slot_duration]
+                (matching_time_periods[:, 1] - matching_time_periods[:, 0])
+                >= time_slot_duration
+            ]
 
             if not matching_time_periods.shape[0]:
                 matching_time_periods = None
 
         return matching_time_periods
 
-    def get_free_time_periods(self, time_slot_duration: Union[float, int], start_time: Optional[np.datetime64] = None,
-                              end_time: Optional[np.datetime64] = None, issue_id: int = None,
-                              long_time_reservation_duration=None, after_issue=None) -> \
-            np.array([[np.datetime64, np.datetime64], ]):
-        """Get free time_slots based on the own _process_execution_plan"""
+    def get_free_time_periods(
+        self,
+        time_slot_duration: Union[float, int],
+        start_time: Optional[np.datetime64] = None,
+        end_time: Optional[np.datetime64] = None,
+        issue_id: int = None,
+        long_time_reservation_duration=None,
+        after_issue=None,
+    ) -> np.array(
+        [
+            [np.datetime64, np.datetime64],
+        ]
+    ):
+        """Get free time_slots based on the own _availability_plan"""
 
         time_slot_duration = np.timedelta64(int(time_slot_duration), "s")
 
-        if (end_time - start_time) < time_slot_duration and not isinstance(self.reference_objects[0], ConveyorBelt):
+        if (end_time - start_time) < time_slot_duration and not isinstance(
+            self.reference_objects[0], ConveyorBelt
+        ):
             return np.array([[]])
 
-        if self._process_execution_plan_copy is not None:
-            reference_object = self._process_execution_plan_copy
+        if self._availability_plan_copy is not None:
+            reference_object = self._availability_plan_copy
         else:
             reference_object = self.reference_objects[0]
 
@@ -502,41 +643,56 @@ class EntityPreference(Preference):
             issue_df = reference_object.get_time_slots_from_issue(issue_id=after_issue)
             if issue_df.shape[0] > 0:
                 last_time_stamp = issue_df["End"][-1]
-                if isinstance(reference_object, ProcessExecutionPlanConveyorBelt):
+                if isinstance(reference_object, AvailabilityPlanConveyorBelt):
                     pass  # the time_stamp should be the same like the timeslot requested before (with the same issue)
                     # last_time_stamp = reference_object.get_next_possible_start_time(last_time_stamp)
 
                     time_slot_duration = np.timedelta64(0, "s")
-                free_periods_calendar_extract = reference_object.get_free_time_from(last_time_stamp,
-                                                                                    issue_id=after_issue)
+                free_periods_calendar_extract = reference_object.get_free_time_from(
+                    last_time_stamp, issue_id=after_issue
+                )
                 if free_periods_calendar_extract.shape[0] > 0:
-                    mask = (free_periods_calendar_extract[1] - free_periods_calendar_extract[0] >= time_slot_duration)
+                    mask = (
+                        free_periods_calendar_extract[1]
+                        - free_periods_calendar_extract[0]
+                        >= time_slot_duration
+                    )
                     free_periods_calendar_extract = free_periods_calendar_extract[mask]
                     if end_time and free_periods_calendar_extract.shape[0] > 0:
                         if free_periods_calendar_extract[-1, 1] > end_time:
                             free_periods_calendar_extract[-1, 1] = end_time
 
                 if free_periods_calendar_extract.dtype != "datetime64[s]":
-                    free_periods_calendar_extract = free_periods_calendar_extract.astype("datetime64[s]")
+                    free_periods_calendar_extract = (
+                        free_periods_calendar_extract.astype("datetime64[s]")
+                    )
 
                 return free_periods_calendar_extract
 
-        free_periods_calendar_extract = \
+        free_periods_calendar_extract = (
             reference_object.get_free_periods_calendar_extract(
-                start_time=start_time, end_time=end_time, issue_id=issue_id, time_slot_duration=time_slot_duration,
-                long_time_reservation_duration=long_time_reservation_duration)
+                start_time=start_time,
+                end_time=end_time,
+                issue_id=issue_id,
+                time_slot_duration=time_slot_duration,
+                long_time_reservation_duration=long_time_reservation_duration,
+            )
+        )
 
         if free_periods_calendar_extract.dtype != "datetime64[s]":
-            free_periods_calendar_extract = free_periods_calendar_extract.astype("datetime64[s]")
+            free_periods_calendar_extract = free_periods_calendar_extract.astype(
+                "datetime64[s]"
+            )
 
         return free_periods_calendar_extract
 
     def get_free_time_from(self, start_time_stamp, end_time_stamp=None) -> np.array:
         """Get free time period from the start_time_stamp until the next planned slot
-        Used for the process_executions_plan_copy"""
+        Used for the availability_plan_copy"""
 
-        free_time_from_timestamp = \
-            self._process_execution_plan_copy.get_free_time_from(start_time=start_time_stamp).copy()
+        free_time_from_timestamp = self._availability_plan_copy.get_free_time_from(
+            start_time=start_time_stamp
+        ).copy()
 
         if end_time_stamp is not None and free_time_from_timestamp.size != 0:
             end_time_stamp = convert_to_datetime(end_time_stamp)
@@ -545,9 +701,14 @@ class EntityPreference(Preference):
         return free_time_from_timestamp
 
     def check_clashing(self, start_time, end_time, issue_id, time_slot_duration):
-        clashing_blocker_names, clashing_process_execution_ids = \
-            self._process_execution_plan_copy._check_clash(start_time=start_time, end_time=end_time, issue_id=issue_id,
-                                                           time_slot_duration=time_slot_duration)
+        clashing_blocker_names, clashing_process_execution_ids = (
+            self._availability_plan_copy._check_clash(
+                start_time=start_time,
+                end_time=end_time,
+                issue_id=issue_id,
+                time_slot_duration=time_slot_duration,
+            )
+        )
 
         if clashing_blocker_names[0] is None:
             clash = False
@@ -556,7 +717,9 @@ class EntityPreference(Preference):
         return clash
 
 
-def _get_merged_time_periods_vertical(possible_time_periods, data_type="datetime64[ns]"):
+def _get_merged_time_periods_vertical(
+    possible_time_periods, data_type="datetime64[ns]"
+):
     """Merge the possible time periods vertical"""
 
     merged_time_periods = possible_time_periods
@@ -564,14 +727,19 @@ def _get_merged_time_periods_vertical(possible_time_periods, data_type="datetime
         new_merged_time_period = []
         for possible_time_period_idx in range(0, len(merged_time_periods), 2):
             if possible_time_period_idx + 1 < len(merged_time_periods):
-                overlaps = get_overlaps(merged_time_periods[possible_time_period_idx],
-                                        merged_time_periods[possible_time_period_idx + 1], data_type)
+                overlaps = get_overlaps(
+                    merged_time_periods[possible_time_period_idx],
+                    merged_time_periods[possible_time_period_idx + 1],
+                    data_type,
+                )
 
                 overlaps = overlaps.astype(data_type)
                 # overlaps.astype("datetime64[s]")
                 new_merged_time_period.append(overlaps)
             else:
-                new_merged_time_period.append(merged_time_periods[possible_time_period_idx])
+                new_merged_time_period.append(
+                    merged_time_periods[possible_time_period_idx]
+                )
 
         merged_time_periods = new_merged_time_period
 
@@ -581,10 +749,18 @@ def _get_merged_time_periods_vertical(possible_time_periods, data_type="datetime
 
 
 class ProcessExecutionPreference(Preference):
-
-    def __init__(self, reference_objects, accepted_time_periods: np.array([]), preference_values,
-                 expected_process_execution_time, origin, destination, lead_time=None, follow_up_time=None,
-                 long_time_reservation_duration: None | float = None):
+    def __init__(
+        self,
+        reference_objects,
+        accepted_time_periods: np.array([]),
+        preference_values,
+        expected_process_execution_time,
+        origin,
+        destination,
+        lead_time=None,
+        follow_up_time=None,
+        long_time_reservation_duration: None | float = None,
+    ):
         """
         :param accepted_time_periods: determined via start and end timestamps - needed to ensure preconditions
         (other processes) and accelerate the negotiation process through restrictions
@@ -593,14 +769,32 @@ class ProcessExecutionPreference(Preference):
         :param origin: position where the component starts
         :param destination: position where the component ends
         """
-        super(ProcessExecutionPreference, self).__init__(reference_objects=reference_objects)
+        super(ProcessExecutionPreference, self).__init__(
+            reference_objects=reference_objects
+        )
 
         if accepted_time_periods.dtype != "datetime64[s]":
             accepted_time_periods = accepted_time_periods.astype("datetime64[s]")
 
-        self._accepted_time_periods: np.array([[np.datetime64, np.datetime64], ]) = accepted_time_periods
-        self.last_accepted_time_periods: None | list[np.array([[np.datetime64, np.datetime64], ], str)] = None
-        self.accepted_time_periods_changed = False  # is used to determine if the price should be updated
+        self._accepted_time_periods: np.array(
+            [
+                [np.datetime64, np.datetime64],
+            ]
+        ) = accepted_time_periods
+        self.last_accepted_time_periods: (
+            None
+            | list[
+                np.array(
+                    [
+                        [np.datetime64, np.datetime64],
+                    ],
+                    str,
+                )
+            ]
+        ) = None
+        self.accepted_time_periods_changed = (
+            False  # is used to determine if the price should be updated
+        )
 
         if preference_values.shape[0] == 0:
             print("Preference values df empty", expected_process_execution_time)
@@ -609,7 +803,9 @@ class ProcessExecutionPreference(Preference):
         # the preference values related to goals are preference_values in vertical direction
         if expected_process_execution_time is None:
             expected_process_execution_time = 0
-        expected_process_execution_time = int(np.ceil(round(expected_process_execution_time, 1)))
+        expected_process_execution_time = int(
+            np.ceil(round(expected_process_execution_time, 1))
+        )
         self.expected_process_execution_time = expected_process_execution_time
 
         # used from the planning for adaptions
@@ -624,7 +820,9 @@ class ProcessExecutionPreference(Preference):
             follow_up_time = {}
         self.follow_up_time: dict[Entity | EntityType, int] = follow_up_time
 
-        self.long_time_reservation_duration: None | float = long_time_reservation_duration
+        self.long_time_reservation_duration: None | float = (
+            long_time_reservation_duration
+        )
 
         self.origin = origin
         self.destination = destination
@@ -666,9 +864,10 @@ class ProcessExecutionPreference(Preference):
             self._accepted_time_periods = np.array([[]])
             return
 
-        accepted_time_periods = \
-            accepted_time_periods[accepted_time_periods[:, 1] - accepted_time_periods[:, 0] >=
-                                  np.timedelta64(self.expected_process_execution_time, "s")]
+        accepted_time_periods = accepted_time_periods[
+            accepted_time_periods[:, 1] - accepted_time_periods[:, 0]
+            >= np.timedelta64(self.expected_process_execution_time, "s")
+        ]
 
         self._accepted_time_periods = accepted_time_periods.copy()
 
@@ -680,10 +879,16 @@ class ProcessExecutionPreference(Preference):
 
     def get_shift_time(self):
         if self.accepted_time_periods_adapted is not None:
-            return self.accepted_time_periods_adapted[0][0] - self.accepted_time_periods[-1][0]
+            return (
+                self.accepted_time_periods_adapted[0][0]
+                - self.accepted_time_periods[-1][0]
+            )
 
         if self.last_accepted_time_periods is not None:
-            return self.accepted_time_periods[0][0] - self.last_accepted_time_periods[-1][0][0][0]
+            return (
+                self.accepted_time_periods[0][0]
+                - self.last_accepted_time_periods[-1][0][0][0]
+            )
 
     def get_process_execution_time(self):
         """If required process_execution_time not specified, take the expected process_execution time"""
@@ -698,24 +903,39 @@ class ProcessExecutionPreference(Preference):
             return
 
         expansion_duration64 = np.timedelta64(expansion_duration, "s")
-        first_time_period = \
-            np.array([[self.accepted_time_periods[0][0] + expansion_duration64,
-                       self.accepted_time_periods[0][1]]])  # ensure to visit the property
-        self.accepted_time_periods = np.concatenate((first_time_period, self.accepted_time_periods[1:]), axis=0)
+        first_time_period = np.array(
+            [
+                [
+                    self.accepted_time_periods[0][0] + expansion_duration64,
+                    self.accepted_time_periods[0][1],
+                ]
+            ]
+        )  # ensure to visit the property
+        self.accepted_time_periods = np.concatenate(
+            (first_time_period, self.accepted_time_periods[1:]), axis=0
+        )
 
         # ToDo
 
-        date_range = \
-            pd.date_range(self.preference_values.head(1).index[0] + expansion_duration64,
-                          self._preference_values.head(1).index[0] - one_second64, freq="s")
+        date_range = pd.date_range(
+            self.preference_values.head(1).index[0] + expansion_duration64,
+            self._preference_values.head(1).index[0] - one_second64,
+            freq="s",
+        )
 
-        expansion_df = \
-            pd.DataFrame(np.repeat(self.preference_values.head(1).values, abs(expansion_duration)),
-                         index=date_range, columns=self.preference_values.columns)
+        expansion_df = pd.DataFrame(
+            np.repeat(self.preference_values.head(1).values, abs(expansion_duration)),
+            index=date_range,
+            columns=self.preference_values.columns,
+        )
 
-        self.preference_values = pd.concat([expansion_df, self.preference_values], axis=0)
+        self.preference_values = pd.concat(
+            [expansion_df, self.preference_values], axis=0
+        )
 
-    def get_preferences_with_durations(self, entity_type=None) -> (pd.DataFrame, int, float):
+    def get_preferences_with_durations(
+        self, entity_type=None
+    ) -> (pd.DataFrame, int, float):
         """
         :return preferences: preferences over period
         :return Duration: Duration needed to execute the process_executions_component
@@ -734,7 +954,9 @@ class ProcessExecutionPreference(Preference):
 
         return preferences, duration, support_time
 
-    def get_preferences_with_durations_planning(self, start_time=None, end_time=None) -> (pd.DataFrame, int, {}, {}):
+    def get_preferences_with_durations_planning(
+        self, start_time=None, end_time=None
+    ) -> (pd.DataFrame, int, {}, {}):
         """Get the preference_values for a process_execution to schedule"""
 
         preferences = self.get_preferences()
@@ -750,19 +972,27 @@ class ProcessExecutionPreference(Preference):
             pass
 
         elif preferences["Timestamp"][0] > accepted_time_periods[0][0]:
-            date_range_lst = [np.arange(accepted_time_period[0], accepted_time_period[1],
-                                        one_second64)
-                              for accepted_time_period in accepted_time_periods]
+            date_range_lst = [
+                np.arange(
+                    accepted_time_period[0], accepted_time_period[1], one_second64
+                )
+                for accepted_time_period in accepted_time_periods
+            ]
             time_stamps = np.concatenate(date_range_lst)
             time_stamps = time_stamps[time_stamps < preferences["Timestamp"][0]]
             values = np.repeat(preferences["Value"][0], time_stamps.size)
-            preference_values_data_type = np.dtype([("Timestamp", "datetime64[s]"),
-                                                    ("Value", "int8")])
-            pre_preference_values = np.empty(values.size, dtype=preference_values_data_type)
-            pre_preference_values['Timestamp'] = time_stamps
-            pre_preference_values['Value'] = values
+            preference_values_data_type = np.dtype(
+                [("Timestamp", "datetime64[s]"), ("Value", "int8")]
+            )
+            pre_preference_values = np.empty(
+                values.size, dtype=preference_values_data_type
+            )
+            pre_preference_values["Timestamp"] = time_stamps
+            pre_preference_values["Value"] = values
 
-            self.preference_values = np.concatenate([pre_preference_values, preferences], axis=0)
+            self.preference_values = np.concatenate(
+                [pre_preference_values, preferences], axis=0
+            )
 
         elif preferences["Timestamp"][0] < accepted_time_periods[0][0]:
             raise Exception
@@ -774,7 +1004,6 @@ class ProcessExecutionPreference(Preference):
     def _determine_support_times(self, entity_type=None):
         """Support times are the combination of lead_times and follow_up_times"""
         if entity_type is not None:
-
             if entity_type in self.lead_time:
                 lead_time = self.lead_time[entity_type]
             else:
@@ -799,10 +1028,14 @@ class ProcessExecutionPreference(Preference):
         return int(np.ceil(round(lead_time, 1))), int(np.ceil(round(follow_up_time, 1)))
 
     def determine_lead_time_entity_entity_types(self, entity_entity_types):
-        return determine_lead_time_entity_entity_types(entity_entity_types, self.lead_time)
+        return determine_lead_time_entity_entity_types(
+            entity_entity_types, self.lead_time
+        )
 
     def determine_follow_up_time_entity_entity_types(self, entity_entity_types):
-        return determine_follow_up_time_entity_entity_types(entity_entity_types, self.follow_up_time)
+        return determine_follow_up_time_entity_entity_types(
+            entity_entity_types, self.follow_up_time
+        )
 
     def update_lead_time_time(self, entity_entity_types, lead_time):
         if entity_entity_types is None or not self.lead_time:
@@ -818,7 +1051,9 @@ class ProcessExecutionPreference(Preference):
                 self.lead_time[entity_entity_types.entity_type] = lead_time
             elif entity_entity_types.entity_type is not None:
                 if entity_entity_types.entity_type.super_entity_type in self.lead_time:
-                    self.lead_time[entity_entity_types.entity_type.super_entity_type] = lead_time
+                    self.lead_time[
+                        entity_entity_types.entity_type.super_entity_type
+                    ] = lead_time
 
     def update_follow_up_time(self, entity_entity_types, follow_up_time):
         if entity_entity_types is None or not self.follow_up_time:
@@ -828,13 +1063,20 @@ class ProcessExecutionPreference(Preference):
             self.follow_up_time[entity_entity_types] = follow_up_time
         elif isinstance(entity_entity_types, EntityType):
             if entity_entity_types.super_entity_type in self.follow_up_time:
-                self.follow_up_time[entity_entity_types.super_entity_type] = follow_up_time
+                self.follow_up_time[entity_entity_types.super_entity_type] = (
+                    follow_up_time
+                )
         elif isinstance(entity_entity_types, Entity):
             if entity_entity_types.entity_type in self.follow_up_time:
                 self.follow_up_time[entity_entity_types.entity_type] = follow_up_time
             elif entity_entity_types.entity_type is not None:
-                if entity_entity_types.entity_type.super_entity_type in self.follow_up_time:
-                    self.follow_up_time[entity_entity_types.entity_type.super_entity_type] = follow_up_time
+                if (
+                    entity_entity_types.entity_type.super_entity_type
+                    in self.follow_up_time
+                ):
+                    self.follow_up_time[
+                        entity_entity_types.entity_type.super_entity_type
+                    ] = follow_up_time
 
     def get_preferences(self):
         """Return the mean over the preference values in the accepted time period"""
@@ -870,46 +1112,81 @@ class ProcessExecutionPreference(Preference):
 
         end_times = accepted_time_periods[:, 1][:, None]
         time_stamps_preferences = self.preference_values["Timestamp"]
-        time_stamps_preferences_tile = np.tile(time_stamps_preferences, (start_times.size, 1))
-        mask = ((start_times <= time_stamps_preferences_tile) & (time_stamps_preferences_tile <= end_times))
+        time_stamps_preferences_tile = np.tile(
+            time_stamps_preferences, (start_times.size, 1)
+        )
+        mask = (start_times <= time_stamps_preferences_tile) & (
+            time_stamps_preferences_tile <= end_times
+        )
 
         accepted_preference_values = self.preference_values[mask.max(axis=0)]
 
         return accepted_preference_values
 
-    def get_process_execution_preference_before(self, expected_process_execution_time, process_execution,
-                                                lead_time, follow_up_time, min_time_restriction64, take_min=False):
+    def get_process_execution_preference_before(
+        self,
+        expected_process_execution_time,
+        process_execution,
+        lead_time,
+        follow_up_time,
+        min_time_restriction64,
+        take_min=False,
+    ):
         # if not self.accepted_time_periods.size:
         #     return None
 
         preference_values = self.preference_values[["Timestamp", "Value"]].copy()
         if take_min:
-            new_accepted_time_periods = np.array([[min_time_restriction64, self.accepted_time_periods[-1][1]]])
+            new_accepted_time_periods = np.array(
+                [[min_time_restriction64, self.accepted_time_periods[-1][1]]]
+            )
 
         else:
-            new_accepted_time_periods = np.array([[self.accepted_time_periods[0][0],
-                                                   self.accepted_time_periods[-1][1]]])
+            new_accepted_time_periods = np.array(
+                [[self.accepted_time_periods[0][0], self.accepted_time_periods[-1][1]]]
+            )
 
-            if self.accepted_time_periods[0][0] == self.preference_values["Timestamp"][0]:
+            if (
+                self.accepted_time_periods[0][0]
+                == self.preference_values["Timestamp"][0]
+            ):
                 # the first start_time_stamp is in the accepted_time_periods -
                 # therefore the time_stamps before are also possible to be available
-                possible_duration = (min_time_restriction64 - self.accepted_time_periods[0][0]).item().seconds
-                pre_time_delta = int(np.ceil(max(np.round(np.array(list(follow_up_time.values())), 1).tolist() + [0])))
+                possible_duration = (
+                    (min_time_restriction64 - self.accepted_time_periods[0][0])
+                    .item()
+                    .seconds
+                )
+                pre_time_delta = int(
+                    np.ceil(
+                        max(
+                            np.round(
+                                np.array(list(follow_up_time.values())), 1
+                            ).tolist()
+                            + [0]
+                        )
+                    )
+                )
                 pre_time_delta = min(possible_duration, pre_time_delta)
                 if pre_time_delta:
-                    preference_values["Timestamp"] = (preference_values["Timestamp"] -
-                                                      np.timedelta64(pre_time_delta, "s"))
+                    preference_values["Timestamp"] = preference_values[
+                        "Timestamp"
+                    ] - np.timedelta64(pre_time_delta, "s")
                     new_accepted_time_periods -= np.timedelta64(pre_time_delta, "s")
 
         origin = process_execution.origin
         destination = process_execution.destination
-        process_execution_preference = \
-            ProcessExecutionPreference(reference_objects=process_execution,
-                                       accepted_time_periods=new_accepted_time_periods,
-                                       preference_values=preference_values, lead_time=lead_time,
-                                       expected_process_execution_time=expected_process_execution_time,
-                                       follow_up_time=follow_up_time, origin=origin, destination=destination,
-                                       long_time_reservation_duration=self.long_time_reservation_duration)
+        process_execution_preference = ProcessExecutionPreference(
+            reference_objects=process_execution,
+            accepted_time_periods=new_accepted_time_periods,
+            preference_values=preference_values,
+            lead_time=lead_time,
+            expected_process_execution_time=expected_process_execution_time,
+            follow_up_time=follow_up_time,
+            origin=origin,
+            destination=destination,
+            long_time_reservation_duration=self.long_time_reservation_duration,
+        )
 
         return process_execution_preference
 
@@ -917,14 +1194,26 @@ class ProcessExecutionPreference(Preference):
         # copy the self/ object
         new_process_execution_preference = copy(self)
         # overwrite attributes that are StaticModelGenerator
-        new_process_execution_preference.reference_objects = self.reference_objects.copy()
-        new_process_execution_preference._accepted_time_periods = self.accepted_time_periods.copy()
+        new_process_execution_preference.reference_objects = (
+            self.reference_objects.copy()
+        )
+        new_process_execution_preference._accepted_time_periods = (
+            self.accepted_time_periods.copy()
+        )
         if self.last_accepted_time_periods is not None:
-            new_process_execution_preference.last_accepted_time_periods = copy(self.last_accepted_time_periods)
+            new_process_execution_preference.last_accepted_time_periods = copy(
+                self.last_accepted_time_periods
+            )
         new_process_execution_preference.accepted_time_periods_changed = False
-        new_process_execution_preference.preference_values = self.preference_values.copy()
-        new_process_execution_preference.expected_process_execution_time = copy(self.expected_process_execution_time)
-        new_process_execution_preference.required_process_execution_time = copy(self.required_process_execution_time)
+        new_process_execution_preference.preference_values = (
+            self.preference_values.copy()
+        )
+        new_process_execution_preference.expected_process_execution_time = copy(
+            self.expected_process_execution_time
+        )
+        new_process_execution_preference.required_process_execution_time = copy(
+            self.required_process_execution_time
+        )
         new_process_execution_preference.lead_time = self.lead_time.copy()
         new_process_execution_preference.follow_up_time = self.follow_up_time.copy()
         new_process_execution_preference.origin = self.origin
@@ -932,8 +1221,13 @@ class ProcessExecutionPreference(Preference):
 
         return new_process_execution_preference
 
-    def get_process_execution_preference_after(self, expected_process_execution_time, process_execution,
-                                               lead_time, follow_up_time):
+    def get_process_execution_preference_after(
+        self,
+        expected_process_execution_time,
+        process_execution,
+        lead_time,
+        follow_up_time,
+    ):
         pass
 
     def merge_resource(self, resource_preference: EntityPreference):
@@ -958,41 +1252,60 @@ class ProcessExecutionPreference(Preference):
 
         accepted_time_periods = self.accepted_time_periods.copy()
         accepted_time_periods = accepted_time_periods.astype(dtype="datetime64[s]")
-        start_time = accepted_time_periods[0][0] - np.timedelta64(int(np.ceil(round(lead_time, 1))), "s")
-        end_time = accepted_time_periods[-1][1] + np.timedelta64(int(np.ceil(round(follow_up_time, 1))), "s")
-        time_slot_duration_free_periods = self.get_process_execution_time() + lead_time + follow_up_time
-        free_time_periods = \
-            resource_preference.get_free_time_periods(time_slot_duration=time_slot_duration_free_periods,
-                                                      start_time=start_time, end_time=end_time)
-        self.accepted_time_periods = get_overlaps(self.accepted_time_periods, free_time_periods)
+        start_time = accepted_time_periods[0][0] - np.timedelta64(
+            int(np.ceil(round(lead_time, 1))), "s"
+        )
+        end_time = accepted_time_periods[-1][1] + np.timedelta64(
+            int(np.ceil(round(follow_up_time, 1))), "s"
+        )
+        time_slot_duration_free_periods = (
+            self.get_process_execution_time() + lead_time + follow_up_time
+        )
+        free_time_periods = resource_preference.get_free_time_periods(
+            time_slot_duration=time_slot_duration_free_periods,
+            start_time=start_time,
+            end_time=end_time,
+        )
+        self.accepted_time_periods = get_overlaps(
+            self.accepted_time_periods, free_time_periods
+        )
 
     def merge_vertical(self, process_executions_preferences):
         # merge anything over preference_values{x} (preference_values is always from the requester)
 
-        possible_time_periods_components = self._get_possible_time_periods_vertical(process_executions_preferences)
+        possible_time_periods_components = self._get_possible_time_periods_vertical(
+            process_executions_preferences
+        )
 
-        merged_time_periods = _get_merged_time_periods_vertical(possible_time_periods_components,
-                                                                data_type="datetime64[s]")
+        merged_time_periods = _get_merged_time_periods_vertical(
+            possible_time_periods_components, data_type="datetime64[s]"
+        )
         if not merged_time_periods.any():
             self.accepted_time_periods = np.array([[]])
             return
 
-        possible_merged_time_periods = self._get_possible_merged_time_periods_vertical(merged_time_periods)
+        possible_merged_time_periods = self._get_possible_merged_time_periods_vertical(
+            merged_time_periods
+        )
         # if not possible_time_periods.any():  # debug
         #     print()
 
         # update the accepted_time_period
         self.accepted_time_periods = possible_merged_time_periods
         for process_executions_preference in process_executions_preferences:
-            process_executions_preference.accepted_time_periods = possible_merged_time_periods
+            process_executions_preference.accepted_time_periods = (
+                possible_merged_time_periods
+            )
 
             # if not possible_merged_time_periods.size:
             #     raise Exception
 
     def _get_possible_time_periods_vertical(self, process_executions_preferences):
         # goal can be more frequent
-        accepted_time_periods = [process_executions_preference.get_accepted_time_periods()
-                                 for process_executions_preference in process_executions_preferences]
+        accepted_time_periods = [
+            process_executions_preference.get_accepted_time_periods()
+            for process_executions_preference in process_executions_preferences
+        ]
         accepted_time_periods_self = self.get_accepted_time_periods()
         accepted_time_periods.append(accepted_time_periods_self)
 
@@ -1004,8 +1317,10 @@ class ProcessExecutionPreference(Preference):
 
     def _get_possible_merged_time_periods_vertical(self, merged_time_periods_complete):
         """Consider the expected_process_execution_time"""
-        mask = np.where(merged_time_periods_complete[:, 1] - merged_time_periods_complete[:, 0] >=
-                        np.timedelta64(self.get_process_execution_time(), "s"))
+        mask = np.where(
+            merged_time_periods_complete[:, 1] - merged_time_periods_complete[:, 0]
+            >= np.timedelta64(self.get_process_execution_time(), "s")
+        )
 
         possible_merged_time_periods = merged_time_periods_complete[mask]
 
@@ -1025,25 +1340,38 @@ class ProcessExecutionPreference(Preference):
         #     print
         # filter nan values and 0 values
         preference_times = preference_df.index
-        possible_time_periods = np.where(~(preference_times == np.float64(0)) |
-                                         (preference_times == np.array(np.nan)))[0]
+        possible_time_periods = np.where(
+            ~(preference_times == np.float64(0))
+            | (preference_times == np.array(np.nan))
+        )[0]
 
         if possible_time_periods.size:
             slices = arr_sequence_detection(possible_time_periods)
-            possible_time_periods_raw_flatten = preference_df.iloc[slices.flatten()].index.to_numpy()
-            possible_time_periods_raw_a = possible_time_periods_raw_flatten.reshape(slices.shape)
+            possible_time_periods_raw_flatten = preference_df.iloc[
+                slices.flatten()
+            ].index.to_numpy()
+            possible_time_periods_raw_a = possible_time_periods_raw_flatten.reshape(
+                slices.shape
+            )
 
             if self.get_accepted_time_periods().any():
-                possible_time_periods_raw_a = \
-                    get_overlaps_periods(arr_a=possible_time_periods_raw_a, arr_b=self.get_accepted_time_periods())
+                possible_time_periods_raw_a = get_overlaps_periods(
+                    arr_a=possible_time_periods_raw_a,
+                    arr_b=self.get_accepted_time_periods(),
+                )
 
         else:
             possible_time_periods_raw_a = np.array(())
 
         return possible_time_periods_raw_a
 
-    def merge_horizontal(self, preferences_before, connector_object_entity_type=None, path_link_type=None,
-                         shift_time=None):
+    def merge_horizontal(
+        self,
+        preferences_before,
+        connector_object_entity_type=None,
+        path_link_type=None,
+        shift_time=None,
+    ):
         """Merge horizontal means that a process chain is combined if possible"""
 
         if shift_time is not None:
@@ -1059,8 +1387,11 @@ class ProcessExecutionPreference(Preference):
         if not preferences_before:
             return
 
-        accepted_time_periods_components_merged = \
-            self._get_accepted_time_periods_components(preferences_before, connector_object_entity_type)
+        accepted_time_periods_components_merged = (
+            self._get_accepted_time_periods_components(
+                preferences_before, connector_object_entity_type
+            )
+        )
 
         if path_link_type == ProcessExecutionsPath.LINK_TYPES.LOOSE:
             self.merge_loose(accepted_time_periods_components_merged)
@@ -1082,7 +1413,9 @@ class ProcessExecutionPreference(Preference):
 
         accepted_time_periods = self.get_accepted_time_periods().copy()
         earliest_provision_time = accepted_time_periods_components_merged[0][0]
-        accepted_time_periods = accepted_time_periods[accepted_time_periods[:, 1] > earliest_provision_time]
+        accepted_time_periods = accepted_time_periods[
+            accepted_time_periods[:, 1] > earliest_provision_time
+        ]
         if accepted_time_periods.size == 0:
             self.accepted_time_periods = np.array([[]])
             return
@@ -1090,10 +1423,15 @@ class ProcessExecutionPreference(Preference):
         # if accepted_time_periods[0][0] > earliest_provision_time:
         #     accepted_time_periods[0][0] = earliest_provision_time
         expected_process_execution_time = self.get_process_execution_time()
-        expected_process_execution_time64 = np.timedelta64(expected_process_execution_time, "s")
-        possible_time_periods = \
-            accepted_time_periods[np.where(accepted_time_periods[:, 1] - accepted_time_periods[:, 0] >=
-                                           expected_process_execution_time64)]
+        expected_process_execution_time64 = np.timedelta64(
+            expected_process_execution_time, "s"
+        )
+        possible_time_periods = accepted_time_periods[
+            np.where(
+                accepted_time_periods[:, 1] - accepted_time_periods[:, 0]
+                >= expected_process_execution_time64
+            )
+        ]
         self.accepted_time_periods = possible_time_periods
 
         # case: the material delivery comes earlier than the earliest execution_time
@@ -1141,8 +1479,9 @@ class ProcessExecutionPreference(Preference):
         accepted_time_periods = self.get_accepted_time_periods().copy()
 
         # assumption: the accepted_time_periods of the predecessor and the successor must intersect each other
-        accepted_time_periods_combined = \
-            get_overlaps(accepted_time_periods, accepted_time_periods_horizontal_before).astype("datetime64[s]")
+        accepted_time_periods_combined = get_overlaps(
+            accepted_time_periods, accepted_time_periods_horizontal_before
+        ).astype("datetime64[s]")
 
         combi_accepted_time_periods = accepted_time_periods_combined
         if combi_accepted_time_periods.shape[0] == 0:
@@ -1157,15 +1496,20 @@ class ProcessExecutionPreference(Preference):
 
         slices_time_stamps = combi_accepted_time_periods
         if slices_time_stamps.any():
-            possible_time_periods = \
-                slices_time_stamps[np.where(slices_time_stamps[:, 1] - slices_time_stamps[:, 0] >=
-                                            np.timedelta64(int(path_time), "s"))]
+            possible_time_periods = slices_time_stamps[
+                np.where(
+                    slices_time_stamps[:, 1] - slices_time_stamps[:, 0]
+                    >= np.timedelta64(int(path_time), "s")
+                )
+            ]
         else:
             possible_time_periods = np.array([[]])
 
         self.accepted_time_periods = possible_time_periods
 
-    def _get_adapted_preference_values(self, process_executions_preferences, connector_object):
+    def _get_adapted_preference_values(
+        self, process_executions_preferences, connector_object
+    ):
         process_executions_preferences_adapted = []
 
         follow_up_time = []
@@ -1178,32 +1522,49 @@ class ProcessExecutionPreference(Preference):
             else:
                 preference_adapted = preference.copy()
 
-            shift_time = int(process_executions_preference.expected_process_execution_time + sum(follow_up_time))
+            shift_time = int(
+                process_executions_preference.expected_process_execution_time
+                + sum(follow_up_time)
+            )
             # shift only with expected process_execution_time because the preference_values are built on it
 
             preference_adapted.index += np.timedelta64(shift_time, "s")
             if process_executions_preference.required_process_execution_time:
-                process_executions_preference.update_follow_up_time(connector_object, sum(follow_up_time))
+                process_executions_preference.update_follow_up_time(
+                    connector_object, sum(follow_up_time)
+                )
 
-            follow_up_time.append(process_executions_preference.get_process_execution_time())
+            follow_up_time.append(
+                process_executions_preference.get_process_execution_time()
+            )
 
             process_executions_preferences_adapted.append(preference_adapted)
 
-        for idx, process_executions_preference in enumerate(process_executions_preferences[1:]):
+        for idx, process_executions_preference in enumerate(
+            process_executions_preferences[1:]
+        ):
             if self.required_process_execution_time:
-                process_executions_preference.update_lead_time(connector_object, sum(follow_up_time[idx + 1:]))
+                process_executions_preference.update_lead_time(
+                    connector_object, sum(follow_up_time[idx + 1 :])
+                )
 
         return process_executions_preferences_adapted
 
-    def _get_accepted_time_periods_components(self, process_executions_preferences, connector_object_entity_type):
+    def _get_accepted_time_periods_components(
+        self, process_executions_preferences, connector_object_entity_type
+    ):
         """Returns merged accepted time periods with consideration of expected time periods"""
 
         accepted_time_periods_components = []
         follow_up_time = []
         for process_executions_preference in reversed(process_executions_preferences):
-            accepted_time_periods = process_executions_preference.get_accepted_time_periods().copy()
+            accepted_time_periods = (
+                process_executions_preference.get_accepted_time_periods().copy()
+            )
 
-            expected_process_execution_time = process_executions_preference.expected_process_execution_time
+            expected_process_execution_time = (
+                process_executions_preference.expected_process_execution_time
+            )
             shift_time = int(expected_process_execution_time + sum(follow_up_time))
             try:
                 accepted_time_periods += np.timedelta64(shift_time, "s")
@@ -1213,53 +1574,74 @@ class ProcessExecutionPreference(Preference):
                 raise Exception
 
             if process_executions_preference.required_process_execution_time:
-                process_executions_preference.update_follow_up_time(connector_object_entity_type, sum(follow_up_time))
+                process_executions_preference.update_follow_up_time(
+                    connector_object_entity_type, sum(follow_up_time)
+                )
 
-            follow_up_time.append(process_executions_preference.get_process_execution_time())
+            follow_up_time.append(
+                process_executions_preference.get_process_execution_time()
+            )
 
             accepted_time_periods_components.append(accepted_time_periods)
 
-        for idx, process_executions_preference in enumerate(process_executions_preferences[1:]):
+        for idx, process_executions_preference in enumerate(
+            process_executions_preferences[1:]
+        ):
             if self.required_process_execution_time:
-                process_executions_preference.update_lead_time(connector_object_entity_type,
-                                                               sum(follow_up_time[idx + 1:]))
+                process_executions_preference.update_lead_time(
+                    connector_object_entity_type, sum(follow_up_time[idx + 1 :])
+                )
 
-        accepted_time_periods_components_merged = \
-            _get_merged_time_periods_vertical(accepted_time_periods_components, data_type="datetime64[s]")
+        accepted_time_periods_components_merged = _get_merged_time_periods_vertical(
+            accepted_time_periods_components, data_type="datetime64[s]"
+        )
 
         return accepted_time_periods_components_merged
 
     def get_accepted_start_period(self):
         start_ = np.min(self.accepted_time_periods)
-        end_ = np.max(self.accepted_time_periods) - np.timedelta64(self.get_process_execution_time(), "s")
+        end_ = np.max(self.accepted_time_periods) - np.timedelta64(
+            self.get_process_execution_time(), "s"
+        )
         return [start_, end_]
 
-    def get_predecessor_preference(self, process_execution, origin, destination, period_of_demand):
+    def get_predecessor_preference(
+        self, process_execution, origin, destination, period_of_demand
+    ):
         """Used for the material_supply that means that the material_supply should end (as a predecessor)
         before the demand occurs"""
         new_accepted_time_periods = period_of_demand.copy()
         # ToDo: maybe the time_period can be a little bit longer
 
-        preference_values = \
-            self.get_preference_values(new_accepted_time_periods, time_slot_duration=None, lead_times=None,
-                                       follow_up_times=None, process=None, destination=None,
-                                       preference_function=self._get_preference_value_predecessor_timestamp)
+        preference_values = self.get_preference_values(
+            new_accepted_time_periods,
+            time_slot_duration=None,
+            lead_times=None,
+            follow_up_times=None,
+            process=None,
+            destination=None,
+            preference_function=self._get_preference_value_predecessor_timestamp,
+        )
         expected_process_execution_time = None
 
         if preference_values.shape[0] == 0:
             successful = False
             return None, successful
 
-        process_execution_preference = \
-            ProcessExecutionPreference(reference_objects=process_execution,
-                                       accepted_time_periods=new_accepted_time_periods,
-                                       preference_values=preference_values,
-                                       expected_process_execution_time=expected_process_execution_time,
-                                       origin=origin, destination=destination)
+        process_execution_preference = ProcessExecutionPreference(
+            reference_objects=process_execution,
+            accepted_time_periods=new_accepted_time_periods,
+            preference_values=preference_values,
+            expected_process_execution_time=expected_process_execution_time,
+            origin=origin,
+            destination=destination,
+        )
         successful = True
         return process_execution_preference, successful
 
-    def _get_preference_value_predecessor_timestamp(self, time_stamp, start_period, len_period):
+    def _get_preference_value_predecessor_timestamp(
+        self, time_stamp, start_period, len_period
+    ):
         # it should be checked before if the timestamp is a free one
 
         if type(time_stamp) == datetime:
@@ -1272,19 +1654,25 @@ class ProcessExecutionPreference(Preference):
 
         return preference_value
 
-    def get_free_time_periods(self, time_slot_duration=None, start_time=None, end_time=None):
-        """Get free time_slots based on the own _process_execution_plan"""
+    def get_free_time_periods(
+        self, time_slot_duration=None, start_time=None, end_time=None
+    ):
+        """Get free time_slots based on the own _availability_plan"""
 
         accepted_time_periods = self.accepted_time_periods.copy()
         if start_time is not None:
-            accepted_time_periods = accepted_time_periods[accepted_time_periods[:, 1] >= start_time]
+            accepted_time_periods = accepted_time_periods[
+                accepted_time_periods[:, 1] >= start_time
+            ]
             if accepted_time_periods.size == 0:
                 return accepted_time_periods
             if accepted_time_periods[0][0] <= start_time:
                 accepted_time_periods[0][0] = start_time
 
         if end_time is not None:
-            accepted_time_periods = accepted_time_periods[accepted_time_periods[:, 0] <= end_time]
+            accepted_time_periods = accepted_time_periods[
+                accepted_time_periods[:, 0] <= end_time
+            ]
             if accepted_time_periods.size == 0:
                 return accepted_time_periods
             if accepted_time_periods[-1][1] >= end_time:
@@ -1317,7 +1705,9 @@ class ProcessExecutionPreference(Preference):
     def merge_free_time_period_into_accepted(self, free_time_periods):
         """Merge the free time period into the accepted_time_periods/ not free time is not considered as accepted"""
 
-        accepted_free_time_periods = get_overlaps(self.accepted_time_periods, free_time_periods)
+        accepted_free_time_periods = get_overlaps(
+            self.accepted_time_periods, free_time_periods
+        )
 
         self.accepted_time_periods = accepted_free_time_periods
 
@@ -1327,18 +1717,25 @@ class ProcessExecutionPreference(Preference):
         if self.accepted_time_periods.shape[0] == 0:
             return
         if self.accepted_time_periods[0, 0] < start_time:
-            first_time_period = \
-                np.array([[start_time, self.accepted_time_periods[0][1]]])  # ensure to visit the property
-            self.accepted_time_periods = np.concatenate((first_time_period, self.accepted_time_periods[1:]), axis=0)
+            first_time_period = np.array(
+                [[start_time, self.accepted_time_periods[0][1]]]
+            )  # ensure to visit the property
+            self.accepted_time_periods = np.concatenate(
+                (first_time_period, self.accepted_time_periods[1:]), axis=0
+            )
 
-        self.accepted_time_periods[self.accepted_time_periods[:, 0] < start_time, 0] = start_time
+        self.accepted_time_periods[self.accepted_time_periods[:, 0] < start_time, 0] = (
+            start_time
+        )
 
     def update_accepted_time_periods_with_successor(self, end_time):
         """Update the accepted time period based on the end_time determined by the successor"""
         if self.accepted_time_periods.shape[0] == 0:
             return
 
-        self.accepted_time_periods[self.accepted_time_periods[:, 1] > end_time, 1] = end_time
+        self.accepted_time_periods[self.accepted_time_periods[:, 1] > end_time, 1] = (
+            end_time
+        )
 
     def get_first_accepted_time_stamp(self):
         return self.accepted_time_periods[0][0]
@@ -1347,8 +1744,17 @@ class ProcessExecutionPreference(Preference):
         return self.accepted_time_periods[-1][1]
 
     # methods used for scheduling from in the coordination behaviour
-    def schedule_resources(self, resources_preferences_batch, predecessor_process_planned, successor_process_planned,
-                           process_execution_id, work_order_id, blocker_name, issue_id, block_before):
+    def schedule_resources(
+        self,
+        resources_preferences_batch,
+        predecessor_process_planned,
+        successor_process_planned,
+        process_execution_id,
+        work_order_id,
+        blocker_name,
+        issue_id,
+        block_before,
+    ):
         """
         Schedule a time slot for the process_execution (self: preference for the process_execution)
         on the resources got in the input parameters
@@ -1385,13 +1791,21 @@ class ProcessExecutionPreference(Preference):
         else:
             end_time = None
 
-        accepted_time_periods = self.get_free_time_periods(start_time=start_time, end_time=end_time)
+        accepted_time_periods = self.get_free_time_periods(
+            start_time=start_time, end_time=end_time
+        )
         if last_issue_id == issue_id and accepted_time_periods.size != 0 and start_time:
             if accepted_time_periods[0, 0] > start_time:
-                accepted_time_periods = self._expand_accepted_time_periods_planning(accepted_time_periods, start_time)
+                accepted_time_periods = self._expand_accepted_time_periods_planning(
+                    accepted_time_periods, start_time
+                )
 
-        process_execution_preference_values, time_slot_duration, lead_times, follow_up_times = \
-            self.get_preferences_with_durations_planning(start_time, end_time)
+        (
+            process_execution_preference_values,
+            time_slot_duration,
+            lead_times,
+            follow_up_times,
+        ) = self.get_preferences_with_durations_planning(start_time, end_time)
         if process_execution_preference_values.size == 0:
             successful = False
             best_matching_time_slot = (None, None)
@@ -1403,38 +1817,56 @@ class ProcessExecutionPreference(Preference):
         if successor_process_planned:
             follow_up_times = {}
 
-        successful, best_matching_time_slot, preference_df = \
-            self._get_best_matching_time_slot(process_execution_preference=process_execution_preference_values,
-                                              resources_preferences_batch=resources_preferences_batch,
-                                              time_slot_duration=time_slot_duration, lead_times=lead_times,
-                                              follow_up_times=follow_up_times,
-                                              accepted_time_periods=accepted_time_periods,
-                                              after_issue=issue_id)
+        successful, best_matching_time_slot, preference_df = (
+            self._get_best_matching_time_slot(
+                process_execution_preference=process_execution_preference_values,
+                resources_preferences_batch=resources_preferences_batch,
+                time_slot_duration=time_slot_duration,
+                lead_times=lead_times,
+                follow_up_times=follow_up_times,
+                accepted_time_periods=accepted_time_periods,
+                after_issue=issue_id,
+            )
+        )
 
-        conveyor_belt_involved = [resource_preference
-                                  for resource_preference in resources_preferences_batch
-                                  if isinstance(resource_preference.reference_objects[0], ConveyorBelt)]
+        conveyor_belt_involved = [
+            resource_preference
+            for resource_preference in resources_preferences_batch
+            if isinstance(resource_preference.reference_objects[0], ConveyorBelt)
+        ]
         if not successful and not conveyor_belt_involved:
             return successful, best_matching_time_slot
 
         if time_slot_duration <= 1 and successful:
-            successful, best_matching_time_slot = \
-                self._check_clash(resources_preferences_batch, best_matching_time_slot, time_slot_duration,
-                                  preference_df, issue_id)
+            successful, best_matching_time_slot = self._check_clash(
+                resources_preferences_batch,
+                best_matching_time_slot,
+                time_slot_duration,
+                preference_df,
+                issue_id,
+            )
 
         if not successful:
             if conveyor_belt_involved:
-                successful, best_matching_time_slot, preference_df = \
-                    self._get_best_matching_time_slot(process_execution_preference=process_execution_preference_values,
-                                                      resources_preferences_batch=resources_preferences_batch,
-                                                      time_slot_duration=time_slot_duration, lead_times=lead_times,
-                                                      follow_up_times=follow_up_times,
-                                                      accepted_time_periods=accepted_time_periods,
-                                                      after_issue=None)
+                successful, best_matching_time_slot, preference_df = (
+                    self._get_best_matching_time_slot(
+                        process_execution_preference=process_execution_preference_values,
+                        resources_preferences_batch=resources_preferences_batch,
+                        time_slot_duration=time_slot_duration,
+                        lead_times=lead_times,
+                        follow_up_times=follow_up_times,
+                        accepted_time_periods=accepted_time_periods,
+                        after_issue=None,
+                    )
+                )
                 if successful:
-                    successful, best_matching_time_slot = \
-                        self._check_clash(resources_preferences_batch, best_matching_time_slot, time_slot_duration,
-                                          preference_df, issue_id)
+                    successful, best_matching_time_slot = self._check_clash(
+                        resources_preferences_batch,
+                        best_matching_time_slot,
+                        time_slot_duration,
+                        preference_df,
+                        issue_id,
+                    )
 
         if not successful:
             # print("Not successful")
@@ -1449,21 +1881,33 @@ class ProcessExecutionPreference(Preference):
 
             return successful, best_matching_time_slot
 
-        self.accepted_time_periods_adapted = np.array([[best_matching_time_slot[0], best_matching_time_slot[1]]],
-                                                      dtype="datetime64[s]")
+        self.accepted_time_periods_adapted = np.array(
+            [[best_matching_time_slot[0], best_matching_time_slot[1]]],
+            dtype="datetime64[s]",
+        )
         for resource_preference in resources_preferences_batch:
-            successful = resource_preference.block_time_slot(best_matching_time_slot[0], best_matching_time_slot[1],
-                                                             blocker_name, process_execution_id, work_order_id,
-                                                             issue_id, block_before)
+            successful = resource_preference.block_time_slot(
+                best_matching_time_slot[0],
+                best_matching_time_slot[1],
+                blocker_name,
+                process_execution_id,
+                work_order_id,
+                issue_id,
+                block_before,
+            )
 
             if not successful:
                 return successful, best_matching_time_slot
 
         # 'update' (set the required) the expected process_execution time
         if predecessor_process_planned:
-            self.required_process_execution_time = (best_matching_time_slot[1] - start_time).seconds
+            self.required_process_execution_time = (
+                best_matching_time_slot[1] - start_time
+            ).seconds
         else:
-            self.required_process_execution_time = (best_matching_time_slot[1] - best_matching_time_slot[0]).seconds
+            self.required_process_execution_time = (
+                best_matching_time_slot[1] - best_matching_time_slot[0]
+            ).seconds
 
         return successful, best_matching_time_slot
 
@@ -1475,11 +1919,17 @@ class ProcessExecutionPreference(Preference):
         end_time = self.preference_values["Timestamp"][0] - one_second64
         times_before = np.arange(start_time, end_time, one_second64)
         if times_before.size > 0:  # ToDo
-            rows_before = pd.DataFrame(np.repeat(self.preference_values.values[0], times_before.shape[0], axis=0),
-                                       index=times_before)
+            rows_before = pd.DataFrame(
+                np.repeat(
+                    self.preference_values.values[0], times_before.shape[0], axis=0
+                ),
+                index=times_before,
+            )
             rows_before.columns = self.preference_values.columns
 
-            self.preference_values = pd.concat([rows_before, self.preference_values], axis=0)
+            self.preference_values = pd.concat(
+                [rows_before, self.preference_values], axis=0
+            )
 
         return accepted_time_periods
 
@@ -1501,57 +1951,94 @@ class ProcessExecutionPreference(Preference):
         else:
             end_time = None
 
-        process_execution_preference_values, duration, lead_times, follow_up_times = \
+        process_execution_preference_values, duration, lead_times, follow_up_times = (
             self.get_preferences_with_durations_planning(start_time, end_time)
+        )
 
-        successful, best_matching_time_slot, preference_df = \
-            self._determine_best_matching_time_slot(process_execution_preference_values, duration)
+        successful, best_matching_time_slot, preference_df = (
+            self._determine_best_matching_time_slot(
+                process_execution_preference_values, duration
+            )
+        )
 
         return successful, best_matching_time_slot
 
-    def _get_best_matching_time_slot(self, process_execution_preference,
-                                     resources_preferences_batch: list[EntityPreference],
-                                     time_slot_duration, lead_times, follow_up_times, accepted_time_periods,
-                                     after_issue):
+    def _get_best_matching_time_slot(
+        self,
+        process_execution_preference,
+        resources_preferences_batch: list[EntityPreference],
+        time_slot_duration,
+        lead_times,
+        follow_up_times,
+        accepted_time_periods,
+        after_issue,
+    ):
         """Returns the best matching time slot
         in relation to the process_execution preference and the resource preferences
         Return the start and the end time of the best matching time slot
         """
         # ToDo: lead_times and follow_up_times should be considered here
 
-        resources_preference_values = \
-            [pd.DataFrame(resource_preference.get_preference_values(
-                accepted_time_periods, time_slot_duration, lead_times=lead_times, follow_up_times=follow_up_times,
-                destination=self.destination, process=None, preference_function=self._get_preference_value_timestamp,
-                after_issue=after_issue)).set_index('Timestamp')
-             for resource_preference in resources_preferences_batch]
+        resources_preference_values = [
+            pd.DataFrame(
+                resource_preference.get_preference_values(
+                    accepted_time_periods,
+                    time_slot_duration,
+                    lead_times=lead_times,
+                    follow_up_times=follow_up_times,
+                    destination=self.destination,
+                    process=None,
+                    preference_function=self._get_preference_value_timestamp,
+                    after_issue=after_issue,
+                )
+            ).set_index("Timestamp")
+            for resource_preference in resources_preferences_batch
+        ]
 
-        process_resources_df = pd.concat([pd.DataFrame(process_execution_preference).set_index('Timestamp')] +
-                                         resources_preference_values, axis=1)
+        process_resources_df = pd.concat(
+            [pd.DataFrame(process_execution_preference).set_index("Timestamp")]
+            + resources_preference_values,
+            axis=1,
+        )
 
-        successful, best_matching_time_slot, preference_df = \
-            self._determine_best_matching_time_slot(process_resources_df, time_slot_duration)
+        successful, best_matching_time_slot, preference_df = (
+            self._determine_best_matching_time_slot(
+                process_resources_df, time_slot_duration
+            )
+        )
 
         return successful, best_matching_time_slot, preference_df
 
-    def _determine_best_matching_time_slot(self, process_resources_df, time_slot_duration):
+    def _determine_best_matching_time_slot(
+        self, process_resources_df, time_slot_duration
+    ):
         """Determine the best matching time slot based on the given preference values (df) and the time needed"""
 
         process_resources_df = process_resources_df.dropna()
         process_resources_combined_df = process_resources_df.mean(axis=1)
 
-        sequence_indexes = \
-            arr_sequence_detection((process_resources_combined_df.index.to_numpy(dtype="datetime64") -
-                                    np.datetime64('1970-01-01T00:00:00')) / np.timedelta64(1, 's'))
+        sequence_indexes = arr_sequence_detection(
+            (
+                process_resources_combined_df.index.to_numpy(dtype="datetime64")
+                - np.datetime64("1970-01-01T00:00:00")
+            )
+            / np.timedelta64(1, "s")
+        )
 
         # consider the durations (build a combination of preference values)
         time_slot_duration = int(time_slot_duration)
         if time_slot_duration == 0:
             time_slot_duration = 1
 
-        rolled_dfs = \
-            [self.get_preferences_over_time(process_resources_combined_df, time_slot_duration, start_period, end_period)
-             for start_period, end_period in sequence_indexes]
+        rolled_dfs = [
+            self.get_preferences_over_time(
+                process_resources_combined_df,
+                time_slot_duration,
+                start_period,
+                end_period,
+            )
+            for start_period, end_period in sequence_indexes
+        ]
 
         if not rolled_dfs:
             successful = False
@@ -1564,34 +2051,51 @@ class ProcessExecutionPreference(Preference):
             successful = False
             return successful, (None, None), pd.DataFrame()
 
-        start_time = end_time - np.timedelta64(time_slot_duration, 's')
+        start_time = end_time - np.timedelta64(time_slot_duration, "s")
         successful = True
         return successful, (start_time, end_time), preference_df
 
-    def get_preferences_over_time(self, process_resources_df, time_slot_duration, start_period, end_period):
+    def get_preferences_over_time(
+        self, process_resources_df, time_slot_duration, start_period, end_period
+    ):
         """Determine the preferences over time through consideration of the duration"""
 
-        preferences_over_time = \
-            process_resources_df.iloc[int(start_period): int(end_period + 1)].rolling(
-                window=time_slot_duration, min_periods=time_slot_duration).sum()[time_slot_duration - 1:]
+        preferences_over_time = (
+            process_resources_df.iloc[int(start_period) : int(end_period + 1)]
+            .rolling(window=time_slot_duration, min_periods=time_slot_duration)
+            .sum()[time_slot_duration - 1 :]
+        )
         return preferences_over_time
 
-    def _check_clash(self, resources_preferences_batch, best_matching_time_slot, time_slot_duration, preference_df,
-                     issue_id):
+    def _check_clash(
+        self,
+        resources_preferences_batch,
+        best_matching_time_slot,
+        time_slot_duration,
+        preference_df,
+        issue_id,
+    ):
         """needed because for one second or smaller time_slots
         (the preference value df has a sampling rate of 1 second)"""
 
         successful = True
         clash = True
         if time_slot_duration == 0:
-            best_matching_time_slot = (best_matching_time_slot[0], best_matching_time_slot[0])
-        time_slot_duration64 = np.timedelta64(time_slot_duration, 's')
+            best_matching_time_slot = (
+                best_matching_time_slot[0],
+                best_matching_time_slot[0],
+            )
+        time_slot_duration64 = np.timedelta64(time_slot_duration, "s")
         end_time = best_matching_time_slot[1]
         start_time = best_matching_time_slot[0]
         while clash:
             for resource_preference in resources_preferences_batch:
-                clash = resource_preference.check_clashing(start_time=start_time, end_time=end_time, issue_id=issue_id,
-                                                           time_slot_duration=time_slot_duration64)
+                clash = resource_preference.check_clashing(
+                    start_time=start_time,
+                    end_time=end_time,
+                    issue_id=issue_id,
+                    time_slot_duration=time_slot_duration64,
+                )
                 if clash:
                     break
 

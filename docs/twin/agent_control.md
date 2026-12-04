@@ -274,3 +274,33 @@ Therefore, different agents are defined in the files on the first level:
 
 
 # ToDo: Tree description in general (messages, proposal, process_execution_component, preference)
+# Agent control version 2
+
+Version 2 of the agent control (`ofact/twin/agent_control_v2`) runs a **Scenario**: a
+simulation configuration that references its two **Base Models** — the Static State
+Model and the **Agent Model** — and adds the simulation parameters and, optionally, an
+Availability Plan.
+
+```mermaid
+flowchart LR
+    S["Scenario"] --> SM["Static State Model<br/>(Base Model)"]
+    S --> AM["Agent Model<br/>(Base Model)"]
+    S --> P["simulation parameters<br/>release, Order / Resource Agents, engine"]
+    S --> AP["Availability Plan<br/>(optional)"]
+    SM --> R["run"]
+    AM --> R
+    P --> R
+    AP --> R
+    R --> D["Dynamic State Model<br/>(executed Process Executions)"]
+```
+
+- **Release.** The Order Pool Agent releases Orders by a release criterion (e.g. CONWIP)
+  and, optionally, up to a number of Orders.
+- **Planning.** For each released Order an Order Agent negotiates the Process Executions
+  with the Resource Agents. A Resource Agent offers a window of its own schedule that
+  keeps the working times of its Resource: the start follows the same start rule as the
+  execution and the window spans the pauses over blocked times.
+- **Execution.** The planned Process Executions are executed by the simulated
+  environment (see *Environment → Simulation*).
+- **Saving.** A Scenario changed in the Scenario Analytics is saved as its own file; a
+  changed State Model or Agent Model is saved as a new Base Model only when it changed.

@@ -39,31 +39,55 @@ class DashboardControllerSettings:
     simulation_func = None
     API_POST_SCENARIO_EXPORT_SCHEME = None
 
-    def __init__(self, API_GET_ORDERS_SCHEME: dict, API_GET_PRODUCTS_SCHEME: dict, API_GET_PROCESSES_SCHEME: dict,
-                 API_GET_RESOURCES_SCHEME: dict, API_GET_UTILIZATION_CHART_RESOURCES_SCHEME: dict,
-                 API_GET_LEAD_TIME_CHART: dict,
-                 API_GET_CURRENT_STATE_AVAILABLE: dict, API_SET_CURRENT_STATE_AVAILABLE: dict,
-                 API_GET_ENRICHED_TWIN_MODEL_SCHEME: dict,
-                 API_GET_SIMULATION_PARAMETER_SCENARIO_SCHEME: dict,
-                 API_SET_SIMULATION_PARAMETER_SCENARIO_SCHEME: list[dict],
-                 API_GET_SIMULATION_SCHEME: dict,
-                 API_HOST: str, API_PORT: str, PROJECT_PATH: str,
-                 update_digital_twin: callable, DATA_SOURCE_MODEL_NAME: str,
-                 DIGITAL_TWIN_FILE_PATH: Path,
-                 simulation_func: callable,
-                 API_POST_SCENARIO_EXPORT_SCHEME: dict) -> None:
+    def __init__(
+        self,
+        API_GET_ORDERS_SCHEME: dict,
+        API_GET_PRODUCTS_SCHEME: dict,
+        API_GET_PROCESSES_SCHEME: dict,
+        API_GET_RESOURCES_SCHEME: dict,
+        API_GET_UTILIZATION_CHART_RESOURCES_SCHEME: dict,
+        API_GET_LEAD_TIME_CHART: dict,
+        API_GET_CURRENT_STATE_AVAILABLE: dict,
+        API_SET_CURRENT_STATE_AVAILABLE: dict,
+        API_GET_ENRICHED_TWIN_MODEL_SCHEME: dict,
+        API_GET_SIMULATION_PARAMETER_SCENARIO_SCHEME: dict,
+        API_SET_SIMULATION_PARAMETER_SCENARIO_SCHEME: list[dict],
+        API_GET_SIMULATION_SCHEME: dict,
+        API_HOST: str,
+        API_PORT: str,
+        PROJECT_PATH: str,
+        update_digital_twin: callable,
+        DATA_SOURCE_MODEL_NAME: str,
+        DIGITAL_TWIN_FILE_PATH: Path,
+        simulation_func: callable,
+        API_POST_SCENARIO_EXPORT_SCHEME: dict,
+    ) -> None:
         type(self).API_GET_ORDERS_SCHEME = API_GET_ORDERS_SCHEME
         type(self).API_GET_PRODUCTS_SCHEME = API_GET_PRODUCTS_SCHEME
         type(self).API_GET_PROCESSES_SCHEME = API_GET_PROCESSES_SCHEME
         type(self).API_GET_RESOURCES_SCHEME = API_GET_RESOURCES_SCHEME
-        type(self).API_GET_UTILIZATION_CHART_RESOURCES_SCHEME = API_GET_UTILIZATION_CHART_RESOURCES_SCHEME
+        type(
+            self
+        ).API_GET_UTILIZATION_CHART_RESOURCES_SCHEME = (
+            API_GET_UTILIZATION_CHART_RESOURCES_SCHEME
+        )
         type(self).API_GET_LEAD_TIME_CHART = API_GET_LEAD_TIME_CHART
 
         type(self).API_GET_CURRENT_STATE_AVAILABLE = API_GET_CURRENT_STATE_AVAILABLE
         type(self).API_SET_CURRENT_STATE_AVAILABLE = API_SET_CURRENT_STATE_AVAILABLE
-        type(self).API_GET_ENRICHED_TWIN_MODEL_SCHEME = API_GET_ENRICHED_TWIN_MODEL_SCHEME
-        type(self).API_GET_SIMULATION_PARAMETER_SCENARIO_SCHEME = API_GET_SIMULATION_PARAMETER_SCENARIO_SCHEME
-        type(self).API_SET_SIMULATION_PARAMETER_SCENARIO_SCHEME = API_SET_SIMULATION_PARAMETER_SCENARIO_SCHEME
+        type(
+            self
+        ).API_GET_ENRICHED_TWIN_MODEL_SCHEME = API_GET_ENRICHED_TWIN_MODEL_SCHEME
+        type(
+            self
+        ).API_GET_SIMULATION_PARAMETER_SCENARIO_SCHEME = (
+            API_GET_SIMULATION_PARAMETER_SCENARIO_SCHEME
+        )
+        type(
+            self
+        ).API_SET_SIMULATION_PARAMETER_SCENARIO_SCHEME = (
+            API_SET_SIMULATION_PARAMETER_SCENARIO_SCHEME
+        )
         type(self).API_GET_SIMULATION_SCHEME = API_GET_SIMULATION_SCHEME
         type(self).API_HOST = API_HOST
         type(self).API_PORT = API_PORT

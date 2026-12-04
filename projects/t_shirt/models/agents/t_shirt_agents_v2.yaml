@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026
+# This file was developed with AI assistance.
+#
+# Agent model of the t_shirt project (schema: ADR 0035 §1 — base model,
+# referenced from models/scenarios/t_shirt.yaml).
+order_pool:
+  name: order_pool_agent
+resource_agents:
+- name: screen_printer_agent
+  resources:
+  - screen_printer_ws
+- name: dtg_printer_agent
+  resources:
+  - dtg_printer_ws
+- name: warehouse_agent
+  resources:
+  - main_warehouse_w
+- name: main_part_agv0_agent
+  resources:
+  - main_part_agv0_nsr
+- name: main_part_agv1_agent
+  resources:
+  - main_part_agv1_nsr
+- name: main_part_agv2_agent
+  resources:
+  - main_part_agv2_nsr
+- name: main_part_agv3_agent
+  resources:
+  - main_part_agv3_nsr
+- name: main_part_agv4_agent
+  resources:
+  - main_part_agv4_nsr
+- name: main_part_agv5_agent
+  resources:
+  - main_part_agv5_nsr
+- name: individual_part_agv0_agent
+  resources:
+  - individual_part_agv0_nsr
+- name: individual_part_agv1_agent
+  resources:
+  - individual_part_agv1_nsr
+- name: individual_part_agv2_agent
+  resources:
+  - individual_part_agv2_nsr
+- name: individual_part_agv3_agent
+  resources:
+  - individual_part_agv3_nsr
+- name: individual_part_agv4_agent
+  resources:
+  - individual_part_agv4_nsr
+- name: individual_part_agv5_agent
+  resources:
+  - individual_part_agv5_nsr

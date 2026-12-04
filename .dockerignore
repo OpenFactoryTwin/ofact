@@ -1,27 +1,77 @@
+# This file was developed with AI assistance.
 # Git and Docker specific files
 .git
 .gitignore
+.gitattributes
+.gitmodules
 .dockerignore
 Dockerfile
 docker-compose.yml
+.gitlab-ci.yml
+.github/
 
-# Python cache and virtual environment files
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-venv/
+# Repository meta-documentation, not needed at runtime
+docs/
+
+# Python cache and virtual environment files (any depth)
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
 .venv/
+.venv-wsl/
+venv/
 env/
 
-# IDE and OS specific files
+# IDE, OS and tooling state
 .idea/
 .vscode/
+.opencode/
+.pytest_cache/
+.ruff_cache/
+ofact.egg-info/
 .DS_Store
 
-# Local environment, state, and database files
+# Local environment, state, and database files (secrets never enter the image)
+.env
 *.env
 *.db
+**/*.db
+
+# Runtime logs
+**/logs/
+
+# Node build tooling — the bundle is built by the Dockerfile node stage; the
+# sources stay in the build context for that stage, node_modules and any
+# locally built dist are excluded (the image gets the stage-built dist)
+**/node_modules/
+ofact_ui/modules/factory_visualization/react/dist/
+
+# Project policy for the image: only tutorial, bicycle_world and t_shirt are baked in
+# (code plus source data such as Excel files). All other projects are
+# stripped from the build context; docker-compose.yml overlays the kept
+# projects with host mounts at runtime. Kept additionally:
+# projects/__init__.py (setuptools packages list) and projects/helper.py
+# (imported by both projects' settings.py).
+projects/**
+!projects/__init__.py
+!projects/helper.py
+!projects/tutorial
+!projects/tutorial/**
+!projects/bicycle_world
+!projects/bicycle_world/**
+!projects/t_shirt
+!projects/t_shirt/**
+
+# Pickle files never enter the image at any depth; state models and results
+# are regenerated from source data or arrive via the project volume mounts
+**/*.pkl
+
+# Heavy test/demo data not needed inside the image
+ofact/planning_services/scenario_analytics/test_env/files/
+ofact/planning_services/model_generation/test_env/files/
+ofact/twin/state_model/test/
+ofact/twin/state_model/State Model.pdf
 
 # Unused dependency lock files for this project
 poetry.lock

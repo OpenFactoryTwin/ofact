@@ -1,0 +1,872 @@
+characteristics:
+  main_part_agv0_nsr_amr name:
+    blocks: 27
+    operations: 269
+    observed_days: 1
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 1
+      Tuesday: 0
+      Wednesday: 0
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Monday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  main_part_agv1_nsr_amr name:
+    blocks: 27
+    operations: 267
+    observed_days: 1
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 1
+      Tuesday: 0
+      Wednesday: 0
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Monday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  main_part_agv2_nsr_amr name:
+    blocks: 29
+    operations: 254
+    observed_days: 1
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 1
+      Tuesday: 0
+      Wednesday: 0
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Monday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  main_warehouse_w_sr name:
+    blocks: 79
+    operations: 294
+    observed_days: 1
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 1
+      Tuesday: 0
+      Wednesday: 0
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Monday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  label_attacher_ws_sr name:
+    blocks: 47
+    operations: 99
+    observed_days: 1
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 1
+      Tuesday: 0
+      Wednesday: 0
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Monday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  dtg_printer_ws_sr name:
+    blocks: 8
+    operations: 141
+    observed_days: 1
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 1
+      Tuesday: 0
+      Wednesday: 0
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Monday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  screen_printer_ws_sr name:
+    blocks: 19
+    operations: 54
+    observed_days: 1
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 1
+      Tuesday: 0
+      Wednesday: 0
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Monday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+blocks:
+  main_part_agv0_nsr_amr name:
+  - start: '2026-12-07T07:00:01'
+    end: '2026-12-07T07:12:05'
+    operations: 6
+  - start: '2026-12-07T07:22:05'
+    end: '2026-12-07T07:40:25'
+    operations: 8
+  - start: '2026-12-07T07:47:25'
+    end: '2026-12-07T08:05:48'
+    operations: 8
+  - start: '2026-12-07T08:17:48'
+    end: '2026-12-07T08:41:48'
+    operations: 8
+  - start: '2026-12-07T08:48:48'
+    end: '2026-12-07T09:11:31'
+    operations: 8
+  - start: '2026-12-07T09:25:31'
+    end: '2026-12-07T09:44:51'
+    operations: 8
+  - start: '2026-12-07T09:56:51'
+    end: '2026-12-07T10:20:51'
+    operations: 8
+  - start: '2026-12-07T10:27:51'
+    end: '2026-12-07T11:09:54'
+    operations: 16
+  - start: '2026-12-07T11:16:54'
+    end: '2026-12-07T11:39:14'
+    operations: 8
+  - start: '2026-12-07T11:53:14'
+    end: '2026-12-07T12:46:57'
+    operations: 23
+  - start: '2026-12-07T13:19:34'
+    end: '2026-12-07T13:24:34'
+    operations: 1
+  - start: '2026-12-07T13:38:34'
+    end: '2026-12-07T13:56:54'
+    operations: 8
+  - start: '2026-12-07T14:02:54'
+    end: '2026-12-07T14:16:17'
+    operations: 7
+  - start: '2026-12-07T14:22:17'
+    end: '2026-12-07T14:27:17'
+    operations: 1
+  - start: '2026-12-07T14:39:17'
+    end: '2026-12-07T15:38:23'
+    operations: 24
+  - start: '2026-12-07T15:48:23'
+    end: '2026-12-07T16:12:23'
+    operations: 8
+  - start: '2026-12-07T16:24:23'
+    end: '2026-12-07T16:48:23'
+    operations: 8
+  - start: '2026-12-07T17:00:23'
+    end: '2026-12-07T17:24:23'
+    operations: 8
+  - start: '2026-12-07T17:31:23'
+    end: '2026-12-07T18:08:26'
+    operations: 15
+  - start: '2026-12-07T18:15:26'
+    end: '2026-12-07T18:20:26'
+    operations: 1
+  - start: '2026-12-07T18:32:26'
+    end: '2026-12-07T18:46:46'
+    operations: 7
+  - start: '2026-12-07T19:36:26'
+    end: '2026-12-07T19:41:26'
+    operations: 1
+  - start: '2026-12-07T19:53:26'
+    end: '2026-12-07T20:30:09'
+    operations: 16
+  - start: '2026-12-07T20:37:09'
+    end: '2026-12-07T20:59:29'
+    operations: 8
+  - start: '2026-12-07T21:13:29'
+    end: '2026-12-07T22:23:49'
+    operations: 24
+  - start: '2026-12-07T22:30:49'
+    end: '2026-12-07T23:11:52'
+    operations: 16
+  - start: '2026-12-07T23:17:52'
+    end: '2026-12-07T23:49:35'
+    operations: 15
+  main_part_agv1_nsr_amr name:
+  - start: '2026-12-07T07:00:01'
+    end: '2026-12-07T07:17:05'
+    operations: 6
+  - start: '2026-12-07T07:29:05'
+    end: '2026-12-07T07:47:25'
+    operations: 8
+  - start: '2026-12-07T07:53:25'
+    end: '2026-12-07T08:06:48'
+    operations: 7
+  - start: '2026-12-07T08:12:48'
+    end: '2026-12-07T08:17:48'
+    operations: 1
+  - start: '2026-12-07T08:29:48'
+    end: '2026-12-07T09:06:31'
+    operations: 16
+  - start: '2026-12-07T09:18:31'
+    end: '2026-12-07T09:56:51'
+    operations: 16
+  - start: '2026-12-07T10:08:51'
+    end: '2026-12-07T10:45:34'
+    operations: 16
+  - start: '2026-12-07T10:52:34'
+    end: '2026-12-07T11:34:14'
+    operations: 16
+  - start: '2026-12-07T11:46:14'
+    end: '2026-12-07T12:10:14'
+    operations: 8
+  - start: '2026-12-07T12:17:14'
+    end: '2026-12-07T12:34:34'
+    operations: 7
+  - start: '2026-12-07T13:14:34'
+    end: '2026-12-07T13:19:34'
+    operations: 1
+  - start: '2026-12-07T13:31:34'
+    end: '2026-12-07T13:49:54'
+    operations: 8
+  - start: '2026-12-07T13:56:54'
+    end: '2026-12-07T14:15:17'
+    operations: 8
+  - start: '2026-12-07T14:27:17'
+    end: '2026-12-07T14:51:17'
+    operations: 8
+  - start: '2026-12-07T14:58:17'
+    end: '2026-12-07T15:20:00'
+    operations: 8
+  - start: '2026-12-07T15:30:00'
+    end: '2026-12-07T15:48:23'
+    operations: 8
+  - start: '2026-12-07T16:00:23'
+    end: '2026-12-07T16:24:23'
+    operations: 8
+  - start: '2026-12-07T16:36:23'
+    end: '2026-12-07T17:00:23'
+    operations: 8
+  - start: '2026-12-07T17:12:23'
+    end: '2026-12-07T18:08:26'
+    operations: 24
+  - start: '2026-12-07T18:20:26'
+    end: '2026-12-07T18:44:26'
+    operations: 8
+  - start: '2026-12-07T19:41:26'
+    end: '2026-12-07T20:05:26'
+    operations: 8
+  - start: '2026-12-07T20:12:26'
+    end: '2026-12-07T20:54:29'
+    operations: 16
+  - start: '2026-12-07T21:06:29'
+    end: '2026-12-07T21:30:29'
+    operations: 8
+  - start: '2026-12-07T21:37:29'
+    end: '2026-12-07T21:59:49'
+    operations: 8
+  - start: '2026-12-07T22:11:49'
+    end: '2026-12-07T22:48:32'
+    operations: 16
+  - start: '2026-12-07T22:55:32'
+    end: '2026-12-07T23:42:15'
+    operations: 16
+  - start: '2026-12-07T23:49:35'
+    end: '2026-12-07T23:58:21'
+    operations: 5
+  main_part_agv2_nsr_amr name:
+  - start: '2026-12-07T07:00:01'
+    end: '2026-12-07T07:01:31'
+    operations: 3
+  - start: '2026-12-07T07:11:31'
+    end: '2026-12-07T07:22:05'
+    operations: 3
+  - start: '2026-12-07T07:36:05'
+    end: '2026-12-07T07:55:25'
+    operations: 8
+  - start: '2026-12-07T08:05:48'
+    end: '2026-12-07T08:29:48'
+    operations: 8
+  - start: '2026-12-07T08:41:48'
+    end: '2026-12-07T09:01:08'
+    operations: 8
+  - start: '2026-12-07T09:11:31'
+    end: '2026-12-07T09:25:51'
+    operations: 7
+  - start: '2026-12-07T09:32:31'
+    end: '2026-12-07T09:37:31'
+    operations: 1
+  - start: '2026-12-07T09:44:51'
+    end: '2026-12-07T10:08:51'
+    operations: 8
+  - start: '2026-12-07T10:20:51'
+    end: '2026-12-07T10:40:11'
+    operations: 8
+  - start: '2026-12-07T10:45:34'
+    end: '2026-12-07T11:29:14'
+    operations: 16
+  - start: '2026-12-07T11:39:14'
+    end: '2026-12-07T11:53:34'
+    operations: 7
+  - start: '2026-12-07T12:00:14'
+    end: '2026-12-07T13:14:34'
+    operations: 9
+  - start: '2026-12-07T13:24:34'
+    end: '2026-12-07T13:38:54'
+    operations: 7
+  - start: '2026-12-07T13:45:34'
+    end: '2026-12-07T14:09:54'
+    operations: 9
+  - start: '2026-12-07T14:15:17'
+    end: '2026-12-07T14:39:17'
+    operations: 8
+  - start: '2026-12-07T14:51:17'
+    end: '2026-12-07T15:30:00'
+    operations: 16
+  - start: '2026-12-07T15:36:00'
+    end: '2026-12-07T15:49:23'
+    operations: 7
+  - start: '2026-12-07T15:55:23'
+    end: '2026-12-07T16:00:23'
+    operations: 1
+  - start: '2026-12-07T16:12:23'
+    end: '2026-12-07T16:36:23'
+    operations: 8
+  - start: '2026-12-07T16:48:23'
+    end: '2026-12-07T17:12:23'
+    operations: 8
+  - start: '2026-12-07T17:24:23'
+    end: '2026-12-07T18:01:06'
+    operations: 16
+  - start: '2026-12-07T18:08:26'
+    end: '2026-12-07T18:32:26'
+    operations: 8
+  - start: '2026-12-07T18:44:26'
+    end: '2026-12-07T19:53:26'
+    operations: 8
+  - start: '2026-12-07T20:05:26'
+    end: '2026-12-07T20:24:46'
+    operations: 8
+  - start: '2026-12-07T20:30:09'
+    end: '2026-12-07T20:49:29'
+    operations: 8
+  - start: '2026-12-07T20:59:29'
+    end: '2026-12-07T21:13:49'
+    operations: 7
+  - start: '2026-12-07T21:20:29'
+    end: '2026-12-07T22:11:49'
+    operations: 17
+  - start: '2026-12-07T22:23:49'
+    end: '2026-12-07T22:43:09'
+    operations: 8
+  - start: '2026-12-07T22:48:32'
+    end: '2026-12-07T23:49:35'
+    operations: 24
+  main_warehouse_w_sr name:
+  - start: '2026-12-07T07:00:58'
+    end: '2026-12-07T07:01:00'
+    operations: 3
+  - start: '2026-12-07T07:30:06'
+    end: '2026-12-07T07:30:20'
+    operations: 3
+  - start: '2026-12-07T07:37:06'
+    end: '2026-12-07T07:37:20'
+    operations: 3
+  - start: '2026-12-07T07:44:06'
+    end: '2026-12-07T07:44:20'
+    operations: 3
+  - start: '2026-12-07T07:54:29'
+    end: '2026-12-07T07:54:43'
+    operations: 3
+  - start: '2026-12-07T08:00:29'
+    end: '2026-12-07T08:00:43'
+    operations: 3
+  - start: '2026-12-07T08:13:49'
+    end: '2026-12-07T08:14:03'
+    operations: 3
+  - start: '2026-12-07T08:25:49'
+    end: '2026-12-07T08:26:03'
+    operations: 3
+  - start: '2026-12-07T08:37:49'
+    end: '2026-12-07T08:38:03'
+    operations: 3
+  - start: '2026-12-07T08:49:49'
+    end: '2026-12-07T08:50:03'
+    operations: 3
+  - start: '2026-12-07T08:55:12'
+    end: '2026-12-07T08:57:03'
+    operations: 6
+  - start: '2026-12-07T09:19:32'
+    end: '2026-12-07T09:19:46'
+    operations: 3
+  - start: '2026-12-07T09:26:32'
+    end: '2026-12-07T09:26:46'
+    operations: 3
+  - start: '2026-12-07T09:33:32'
+    end: '2026-12-07T09:33:46'
+    operations: 3
+  - start: '2026-12-07T09:43:55'
+    end: '2026-12-07T09:44:09'
+    operations: 3
+  - start: '2026-12-07T09:52:52'
+    end: '2026-12-07T09:53:06'
+    operations: 3
+  - start: '2026-12-07T10:04:52'
+    end: '2026-12-07T10:05:06'
+    operations: 3
+  - start: '2026-12-07T10:16:52'
+    end: '2026-12-07T10:17:06'
+    operations: 3
+  - start: '2026-12-07T10:28:52'
+    end: '2026-12-07T10:29:06'
+    operations: 3
+  - start: '2026-12-07T10:34:15'
+    end: '2026-12-07T10:36:06'
+    operations: 6
+  - start: '2026-12-07T10:53:35'
+    end: '2026-12-07T11:00:49'
+    operations: 9
+  - start: '2026-12-07T11:17:55'
+    end: '2026-12-07T11:25:09'
+    operations: 9
+  - start: '2026-12-07T11:47:15'
+    end: '2026-12-07T11:47:29'
+    operations: 3
+  - start: '2026-12-07T11:54:15'
+    end: '2026-12-07T11:54:29'
+    operations: 3
+  - start: '2026-12-07T12:01:15'
+    end: '2026-12-07T12:01:29'
+    operations: 3
+  - start: '2026-12-07T12:18:15'
+    end: '2026-12-07T12:18:52'
+    operations: 6
+  - start: '2026-12-07T12:25:15'
+    end: '2026-12-07T12:25:29'
+    operations: 3
+  - start: '2026-12-07T12:40:38'
+    end: '2026-12-07T12:40:52'
+    operations: 3
+  - start: '2026-12-07T13:32:35'
+    end: '2026-12-07T13:32:49'
+    operations: 3
+  - start: '2026-12-07T13:39:35'
+    end: '2026-12-07T13:39:49'
+    operations: 3
+  - start: '2026-12-07T13:46:35'
+    end: '2026-12-07T13:46:49'
+    operations: 3
+  - start: '2026-12-07T13:58:35'
+    end: '2026-12-07T13:58:49'
+    operations: 3
+  - start: '2026-12-07T14:03:58'
+    end: '2026-12-07T14:04:12'
+    operations: 3
+  - start: '2026-12-07T14:09:58'
+    end: '2026-12-07T14:10:12'
+    operations: 3
+  - start: '2026-12-07T14:23:18'
+    end: '2026-12-07T14:23:32'
+    operations: 3
+  - start: '2026-12-07T14:35:18'
+    end: '2026-12-07T14:35:32'
+    operations: 3
+  - start: '2026-12-07T14:47:18'
+    end: '2026-12-07T14:47:32'
+    operations: 3
+  - start: '2026-12-07T14:59:18'
+    end: '2026-12-07T14:59:32'
+    operations: 3
+  - start: '2026-12-07T15:04:41'
+    end: '2026-12-07T15:06:32'
+    operations: 6
+  - start: '2026-12-07T15:18:38'
+    end: '2026-12-07T15:18:52'
+    operations: 3
+  - start: '2026-12-07T15:27:04'
+    end: '2026-12-07T15:27:18'
+    operations: 3
+  - start: '2026-12-07T15:37:04'
+    end: '2026-12-07T15:37:18'
+    operations: 3
+  - start: '2026-12-07T15:43:04'
+    end: '2026-12-07T15:43:18'
+    operations: 3
+  - start: '2026-12-07T15:56:24'
+    end: '2026-12-07T15:56:38'
+    operations: 3
+  - start: '2026-12-07T16:08:24'
+    end: '2026-12-07T16:08:38'
+    operations: 3
+  - start: '2026-12-07T16:20:24'
+    end: '2026-12-07T16:20:38'
+    operations: 3
+  - start: '2026-12-07T16:32:24'
+    end: '2026-12-07T16:32:38'
+    operations: 3
+  - start: '2026-12-07T16:44:24'
+    end: '2026-12-07T16:44:38'
+    operations: 3
+  - start: '2026-12-07T16:56:24'
+    end: '2026-12-07T16:56:38'
+    operations: 3
+  - start: '2026-12-07T17:08:24'
+    end: '2026-12-07T17:08:38'
+    operations: 3
+  - start: '2026-12-07T17:20:24'
+    end: '2026-12-07T17:20:38'
+    operations: 3
+  - start: '2026-12-07T17:32:24'
+    end: '2026-12-07T17:32:38'
+    operations: 3
+  - start: '2026-12-07T17:37:47'
+    end: '2026-12-07T17:39:38'
+    operations: 6
+  - start: '2026-12-07T17:49:47'
+    end: '2026-12-07T17:50:01'
+    operations: 3
+  - start: '2026-12-07T17:57:07'
+    end: '2026-12-07T18:00:24'
+    operations: 6
+  - start: '2026-12-07T18:16:27'
+    end: '2026-12-07T18:16:41'
+    operations: 3
+  - start: '2026-12-07T18:28:27'
+    end: '2026-12-07T18:28:41'
+    operations: 3
+  - start: '2026-12-07T18:40:27'
+    end: '2026-12-07T18:40:41'
+    operations: 3
+  - start: '2026-12-07T19:37:27'
+    end: '2026-12-07T19:37:41'
+    operations: 3
+  - start: '2026-12-07T19:49:27'
+    end: '2026-12-07T19:49:41'
+    operations: 3
+  - start: '2026-12-07T20:01:27'
+    end: '2026-12-07T20:01:41'
+    operations: 3
+  - start: '2026-12-07T20:13:27'
+    end: '2026-12-07T20:13:41'
+    operations: 3
+  - start: '2026-12-07T20:18:50'
+    end: '2026-12-07T20:20:41'
+    operations: 6
+  - start: '2026-12-07T20:38:10'
+    end: '2026-12-07T20:45:24'
+    operations: 9
+  - start: '2026-12-07T21:07:30'
+    end: '2026-12-07T21:07:44'
+    operations: 3
+  - start: '2026-12-07T21:14:30'
+    end: '2026-12-07T21:14:44'
+    operations: 3
+  - start: '2026-12-07T21:21:30'
+    end: '2026-12-07T21:21:44'
+    operations: 3
+  - start: '2026-12-07T21:38:30'
+    end: '2026-12-07T21:39:07'
+    operations: 6
+  - start: '2026-12-07T21:45:30'
+    end: '2026-12-07T21:45:44'
+    operations: 3
+  - start: '2026-12-07T21:55:53'
+    end: '2026-12-07T21:56:07'
+    operations: 3
+  - start: '2026-12-07T22:07:50'
+    end: '2026-12-07T22:08:04'
+    operations: 3
+  - start: '2026-12-07T22:19:50'
+    end: '2026-12-07T22:20:04'
+    operations: 3
+  - start: '2026-12-07T22:31:50'
+    end: '2026-12-07T22:32:04'
+    operations: 3
+  - start: '2026-12-07T22:37:13'
+    end: '2026-12-07T22:39:04'
+    operations: 6
+  - start: '2026-12-07T22:56:33'
+    end: '2026-12-07T23:03:47'
+    operations: 9
+  - start: '2026-12-07T23:18:56'
+    end: '2026-12-07T23:19:10'
+    operations: 3
+  - start: '2026-12-07T23:24:56'
+    end: '2026-12-07T23:26:07'
+    operations: 6
+  - start: '2026-12-07T23:38:16'
+    end: '2026-12-07T23:42:33'
+    operations: 6
+  - start: '2026-12-07T23:57:36'
+    end: '2026-12-07T23:57:50'
+    operations: 3
+  label_attacher_ws_sr name:
+  - start: '2026-12-07T07:01:31'
+    end: '2026-12-07T07:16:31'
+    operations: 3
+  - start: '2026-12-07T07:30:51'
+    end: '2026-12-07T07:49:51'
+    operations: 3
+  - start: '2026-12-07T07:55:14'
+    end: '2026-12-07T08:06:14'
+    operations: 2
+  - start: '2026-12-07T08:14:34'
+    end: '2026-12-07T08:19:34'
+    operations: 1
+  - start: '2026-12-07T08:26:34'
+    end: '2026-12-07T08:31:34'
+    operations: 1
+  - start: '2026-12-07T08:38:34'
+    end: '2026-12-07T08:43:34'
+    operations: 1
+  - start: '2026-12-07T08:50:34'
+    end: '2026-12-07T09:05:57'
+    operations: 3
+  - start: '2026-12-07T09:20:17'
+    end: '2026-12-07T09:39:17'
+    operations: 3
+  - start: '2026-12-07T09:44:40'
+    end: '2026-12-07T09:58:37'
+    operations: 2
+  - start: '2026-12-07T10:05:37'
+    end: '2026-12-07T10:10:37'
+    operations: 1
+  - start: '2026-12-07T10:17:37'
+    end: '2026-12-07T10:22:37'
+    operations: 1
+  - start: '2026-12-07T10:29:37'
+    end: '2026-12-07T10:45:00'
+    operations: 3
+  - start: '2026-12-07T10:54:20'
+    end: '2026-12-07T11:09:20'
+    operations: 3
+  - start: '2026-12-07T11:18:40'
+    end: '2026-12-07T11:33:40'
+    operations: 3
+  - start: '2026-12-07T11:48:00'
+    end: '2026-12-07T12:07:00'
+    operations: 3
+  - start: '2026-12-07T12:19:00'
+    end: '2026-12-07T12:34:00'
+    operations: 3
+  - start: '2026-12-07T12:41:23'
+    end: '2026-12-07T12:46:23'
+    operations: 1
+  - start: '2026-12-07T13:33:20'
+    end: '2026-12-07T13:52:20'
+    operations: 3
+  - start: '2026-12-07T13:59:20'
+    end: '2026-12-07T14:15:43'
+    operations: 3
+  - start: '2026-12-07T14:24:03'
+    end: '2026-12-07T14:29:03'
+    operations: 1
+  - start: '2026-12-07T14:36:03'
+    end: '2026-12-07T14:41:03'
+    operations: 1
+  - start: '2026-12-07T14:48:03'
+    end: '2026-12-07T14:53:03'
+    operations: 1
+  - start: '2026-12-07T15:00:03'
+    end: '2026-12-07T15:48:49'
+    operations: 7
+  - start: '2026-12-07T15:57:09'
+    end: '2026-12-07T16:02:09'
+    operations: 1
+  - start: '2026-12-07T16:09:09'
+    end: '2026-12-07T16:14:09'
+    operations: 1
+  - start: '2026-12-07T16:21:09'
+    end: '2026-12-07T16:26:09'
+    operations: 1
+  - start: '2026-12-07T16:33:09'
+    end: '2026-12-07T16:38:09'
+    operations: 1
+  - start: '2026-12-07T16:45:09'
+    end: '2026-12-07T16:50:09'
+    operations: 1
+  - start: '2026-12-07T16:57:09'
+    end: '2026-12-07T17:02:09'
+    operations: 1
+  - start: '2026-12-07T17:09:09'
+    end: '2026-12-07T17:14:09'
+    operations: 1
+  - start: '2026-12-07T17:21:09'
+    end: '2026-12-07T17:26:09'
+    operations: 1
+  - start: '2026-12-07T17:33:09'
+    end: '2026-12-07T18:07:52'
+    operations: 6
+  - start: '2026-12-07T18:17:12'
+    end: '2026-12-07T18:22:12'
+    operations: 1
+  - start: '2026-12-07T18:29:12'
+    end: '2026-12-07T18:34:12'
+    operations: 1
+  - start: '2026-12-07T18:41:12'
+    end: '2026-12-07T18:46:12'
+    operations: 1
+  - start: '2026-12-07T19:38:12'
+    end: '2026-12-07T19:43:12'
+    operations: 1
+  - start: '2026-12-07T19:50:12'
+    end: '2026-12-07T19:55:12'
+    operations: 1
+  - start: '2026-12-07T20:02:12'
+    end: '2026-12-07T20:07:12'
+    operations: 1
+  - start: '2026-12-07T20:14:12'
+    end: '2026-12-07T20:29:35'
+    operations: 3
+  - start: '2026-12-07T20:38:55'
+    end: '2026-12-07T20:53:55'
+    operations: 3
+  - start: '2026-12-07T21:08:15'
+    end: '2026-12-07T21:27:15'
+    operations: 3
+  - start: '2026-12-07T21:39:15'
+    end: '2026-12-07T22:01:38'
+    operations: 4
+  - start: '2026-12-07T22:08:35'
+    end: '2026-12-07T22:13:35'
+    operations: 1
+  - start: '2026-12-07T22:20:35'
+    end: '2026-12-07T22:25:35'
+    operations: 1
+  - start: '2026-12-07T22:32:35'
+    end: '2026-12-07T22:47:58'
+    operations: 3
+  - start: '2026-12-07T22:57:18'
+    end: '2026-12-07T23:12:18'
+    operations: 3
+  - start: '2026-12-07T23:19:41'
+    end: '2026-12-07T23:49:01'
+    operations: 5
+  dtg_printer_ws_sr name:
+  - start: '2026-12-07T07:07:05'
+    end: '2026-12-07T07:43:05'
+    operations: 6
+  - start: '2026-12-07T07:50:25'
+    end: '2026-12-07T07:55:25'
+    operations: 1
+  - start: '2026-12-07T08:00:48'
+    end: '2026-12-07T13:57:34'
+    operations: 51
+  - start: '2026-12-07T14:04:54'
+    end: '2026-12-07T15:17:37'
+    operations: 12
+  - start: '2026-12-07T15:33:23'
+    end: '2026-12-07T17:38:23'
+    operations: 20
+  - start: '2026-12-07T17:44:06'
+    end: '2026-12-07T21:44:29'
+    operations: 32
+  - start: '2026-12-07T21:49:49'
+    end: '2026-12-07T23:02:32'
+    operations: 12
+  - start: '2026-12-07T23:12:52'
+    end: '2026-12-07T23:56:35'
+    operations: 7
+  screen_printer_ws_sr name:
+  - start: '2026-12-07T07:36:25'
+    end: '2026-12-07T07:59:25'
+    operations: 4
+  - start: '2026-12-07T08:44:08'
+    end: '2026-12-07T08:54:08'
+    operations: 2
+  - start: '2026-12-07T09:32:51'
+    end: '2026-12-07T09:42:51'
+    operations: 2
+  - start: '2026-12-07T10:23:11'
+    end: '2026-12-07T10:33:11'
+    operations: 2
+  - start: '2026-12-07T10:45:34'
+    end: '2026-12-07T10:55:34'
+    operations: 2
+  - start: '2026-12-07T11:09:54'
+    end: '2026-12-07T11:19:54'
+    operations: 2
+  - start: '2026-12-07T12:07:34'
+    end: '2026-12-07T12:17:34'
+    operations: 2
+  - start: '2026-12-07T12:29:34'
+    end: '2026-12-07T12:39:34'
+    operations: 2
+  - start: '2026-12-07T13:45:54'
+    end: '2026-12-07T14:08:54'
+    operations: 4
+  - start: '2026-12-07T14:53:37'
+    end: '2026-12-07T15:03:37'
+    operations: 2
+  - start: '2026-12-07T15:11:00'
+    end: '2026-12-07T15:42:00'
+    operations: 6
+  - start: '2026-12-07T17:26:43'
+    end: '2026-12-07T17:59:06'
+    operations: 6
+  - start: '2026-12-07T20:07:46'
+    end: '2026-12-07T20:17:46'
+    operations: 2
+  - start: '2026-12-07T20:30:09'
+    end: '2026-12-07T20:40:09'
+    operations: 2
+  - start: '2026-12-07T21:27:49'
+    end: '2026-12-07T21:37:49'
+    operations: 2
+  - start: '2026-12-07T21:44:49'
+    end: '2026-12-07T21:54:49'
+    operations: 2
+  - start: '2026-12-07T22:26:09'
+    end: '2026-12-07T22:36:09'
+    operations: 2
+  - start: '2026-12-07T22:48:32'
+    end: '2026-12-07T23:23:52'
+    operations: 6
+  - start: '2026-12-07T23:31:15'
+    end: '2026-12-07T23:41:15'
+    operations: 2
+proposal:
+  main_part_agv0_nsr_amr name:
+    mode: skipped
+  main_part_agv1_nsr_amr name:
+    mode: skipped
+  main_part_agv2_nsr_amr name:
+    mode: skipped
+  main_warehouse_w_sr name:
+    mode: skipped
+  label_attacher_ws_sr name:
+    mode: skipped
+  dtg_printer_ws_sr name:
+    mode: skipped
+  screen_printer_ws_sr name:
+    mode: skipped

@@ -11,10 +11,10 @@ Only the models are stored in an additional folder inside the project, since her
 
 | Area         | Component       | Brief Summary                                 |
 |--------------|-----------------|-----------------------------------------------|
-| **projects** | *template*      | an example for the digital twin usage         |
+| **projects** | *tutoril*       | a brief tutorial                              |
+|              | *template*      | an example for the digital twin usage         |
 |              | *bicycle world* | Industrie 4.0 use case for a bicycle assembly |
-|              | ...             | *your project specific                        
- adaptions*   |
+|              | ...             | *your project specific adaptions*             |
 
 ***
 

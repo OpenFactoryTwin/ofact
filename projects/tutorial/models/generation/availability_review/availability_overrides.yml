@@ -1,0 +1,947 @@
+characteristics:
+  _main_part_agv4_nsr_amr name:
+    blocks: 1
+    operations: 8
+    observed_days: 1
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 0
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _main_warehouse_w_sr name:
+    blocks: 19
+    operations: 56
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _body_kit_as_sr name:
+    blocks: 25
+    operations: 111
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 1
+  _painting_as_sr name:
+    blocks: 9
+    operations: 20
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _main_part_agv3_nsr_amr name:
+    blocks: 16
+    operations: 168
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _main_part_agv2_nsr_amr name:
+    blocks: 15
+    operations: 169
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _main_part_agv5_nsr_amr name:
+    blocks: 22
+    operations: 172
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _main_part_agv1_nsr_amr name:
+    blocks: 18
+    operations: 128
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 1
+  _gear_shift_brakes_as_sr name:
+    blocks: 25
+    operations: 80
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _wheel_as_sr name:
+    blocks: 20
+    operations: 109
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _main_part_agv_nsr_amr name:
+    blocks: 15
+    operations: 165
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+  _lightning_pedal_saddle_as_sr name:
+    blocks: 23
+    operations: 114
+    observed_days: 2
+    observed_weeks: 1
+    days_per_weekday:
+      Monday: 0
+      Tuesday: 1
+      Wednesday: 1
+      Thursday: 0
+      Friday: 0
+      Saturday: 0
+      Sunday: 0
+    weekday_dispersion_min:
+      Tuesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+      Wednesday:
+        days: 1
+        start_std_min: null
+        end_std_min: null
+    week_jaccard: {}
+    midnight_spanning_blocks: 0
+blocks:
+  _main_part_agv4_nsr_amr name:
+  - start: '2024-10-22T21:27:41'
+    end: '2024-10-22T21:44:17'
+    operations: 8
+  _main_warehouse_w_sr name:
+  - start: '2024-10-22T21:28:01'
+    end: '2024-10-22T21:28:02'
+    operations: 1
+  - start: '2024-10-22T21:54:24'
+    end: '2024-10-22T21:55:49'
+    operations: 3
+  - start: '2024-10-22T22:08:00'
+    end: '2024-10-22T22:08:01'
+    operations: 1
+  - start: '2024-10-22T22:16:45'
+    end: '2024-10-22T22:16:46'
+    operations: 1
+  - start: '2024-10-22T23:32:09'
+    end: '2024-10-22T23:32:21'
+    operations: 3
+  - start: '2024-10-22T23:37:32'
+    end: '2024-10-22T23:38:24'
+    operations: 6
+  - start: '2024-10-22T23:55:25'
+    end: '2024-10-22T23:55:37'
+    operations: 3
+  - start: '2024-10-23T00:51:19'
+    end: '2024-10-23T00:51:31'
+    operations: 3
+  - start: '2024-10-23T01:12:38'
+    end: '2024-10-23T01:12:50'
+    operations: 3
+  - start: '2024-10-23T01:32:04'
+    end: '2024-10-23T01:32:16'
+    operations: 3
+  - start: '2024-10-23T01:40:27'
+    end: '2024-10-23T01:40:39'
+    operations: 3
+  - start: '2024-10-23T02:57:47'
+    end: '2024-10-23T03:00:32'
+    operations: 6
+  - start: '2024-10-23T09:05:03'
+    end: '2024-10-23T09:05:15'
+    operations: 3
+  - start: '2024-10-23T09:16:07'
+    end: '2024-10-23T09:16:19'
+    operations: 3
+  - start: '2024-10-23T09:32:06'
+    end: '2024-10-23T09:33:15'
+    operations: 6
+  - start: '2024-10-23T11:04:23'
+    end: '2024-10-23T11:04:34'
+    operations: 2
+  - start: '2024-10-23T11:14:41'
+    end: '2024-10-23T11:14:52'
+    operations: 2
+  - start: '2024-10-23T11:41:46'
+    end: '2024-10-23T11:41:57'
+    operations: 2
+  - start: '2024-10-23T11:49:04'
+    end: '2024-10-23T11:49:15'
+    operations: 2
+  _body_kit_as_sr name:
+  - start: '2024-10-22T21:28:22'
+    end: '2024-10-22T21:33:33'
+    operations: 3
+  - start: '2024-10-22T21:54:46'
+    end: '2024-10-22T22:10:12'
+    operations: 10
+  - start: '2024-10-22T22:15:36'
+    end: '2024-10-22T22:24:23'
+    operations: 6
+  - start: '2024-10-22T22:32:57'
+    end: '2024-10-22T22:39:42'
+    operations: 3
+  - start: '2024-10-22T23:09:11'
+    end: '2024-10-22T23:10:27'
+    operations: 1
+  - start: '2024-10-22T23:21:31'
+    end: '2024-10-22T23:21:52'
+    operations: 1
+  - start: '2024-10-22T23:30:55'
+    end: '2024-10-22T23:49:37'
+    operations: 13
+  - start: '2024-10-22T23:55:57'
+    end: '2024-10-23T00:01:05'
+    operations: 3
+  - start: '2024-10-23T00:12:10'
+    end: '2024-10-23T00:13:39'
+    operations: 1
+  - start: '2024-10-23T00:19:12'
+    end: '2024-10-23T00:20:46'
+    operations: 1
+  - start: '2024-10-23T00:28:56'
+    end: '2024-10-23T00:30:30'
+    operations: 1
+  - start: '2024-10-23T00:46:17'
+    end: '2024-10-23T00:55:56'
+    operations: 5
+  - start: '2024-10-23T01:03:00'
+    end: '2024-10-23T01:24:25'
+    operations: 8
+  - start: '2024-10-23T01:32:36'
+    end: '2024-10-23T01:44:37'
+    operations: 7
+  - start: '2024-10-23T02:12:48'
+    end: '2024-10-23T02:16:01'
+    operations: 2
+  - start: '2024-10-23T02:34:16'
+    end: '2024-10-23T02:41:52'
+    operations: 3
+  - start: '2024-10-23T02:53:04'
+    end: '2024-10-23T03:10:23'
+    operations: 10
+  - start: '2024-10-23T04:12:09'
+    end: '2024-10-23T04:13:38'
+    operations: 1
+  - start: '2024-10-23T09:05:35'
+    end: '2024-10-23T09:35:57'
+    operations: 16
+  - start: '2024-10-23T09:56:20'
+    end: '2024-10-23T10:07:57'
+    operations: 4
+  - start: '2024-10-23T10:24:00'
+    end: '2024-10-23T10:25:16'
+    operations: 1
+  - start: '2024-10-23T10:34:54'
+    end: '2024-10-23T10:41:19'
+    operations: 4
+  - start: '2024-10-23T10:54:04'
+    end: '2024-10-23T10:54:54'
+    operations: 1
+  - start: '2024-10-23T11:11:53'
+    end: '2024-10-23T11:19:35'
+    operations: 5
+  - start: '2024-10-23T11:45:46'
+    end: '2024-10-23T11:46:49'
+    operations: 1
+  _painting_as_sr name:
+  - start: '2024-10-22T21:37:35'
+    end: '2024-10-22T21:44:17'
+    operations: 1
+  - start: '2024-10-22T22:02:12'
+    end: '2024-10-22T22:22:39'
+    operations: 3
+  - start: '2024-10-22T22:29:07'
+    end: '2024-10-22T22:42:30'
+    operations: 2
+  - start: '2024-10-22T23:38:45'
+    end: '2024-10-22T23:59:06'
+    operations: 3
+  - start: '2024-10-23T01:30:13'
+    end: '2024-10-23T01:57:06'
+    operations: 4
+  - start: '2024-10-23T03:15:01'
+    end: '2024-10-23T03:21:42'
+    operations: 1
+  - start: '2024-10-23T03:27:08'
+    end: '2024-10-23T03:33:50'
+    operations: 1
+  - start: '2024-10-23T09:12:13'
+    end: '2024-10-23T09:42:03'
+    operations: 4
+  - start: '2024-10-23T10:27:48'
+    end: '2024-10-23T10:34:37'
+    operations: 1
+  _main_part_agv3_nsr_amr name:
+  - start: '2024-10-22T21:54:04'
+    end: '2024-10-22T22:52:48'
+    operations: 33
+  - start: '2024-10-22T23:15:25'
+    end: '2024-10-22T23:19:36'
+    operations: 2
+  - start: '2024-10-22T23:29:27'
+    end: '2024-10-22T23:45:26'
+    operations: 13
+  - start: '2024-10-23T00:12:17'
+    end: '2024-10-23T00:53:49'
+    operations: 27
+  - start: '2024-10-23T01:00:28'
+    end: '2024-10-23T01:17:07'
+    operations: 12
+  - start: '2024-10-23T01:31:19'
+    end: '2024-10-23T01:31:39'
+    operations: 1
+  - start: '2024-10-23T01:43:35'
+    end: '2024-10-23T01:51:24'
+    operations: 6
+  - start: '2024-10-23T02:10:57'
+    end: '2024-10-23T02:21:58'
+    operations: 8
+  - start: '2024-10-23T02:29:18'
+    end: '2024-10-23T03:00:11'
+    operations: 13
+  - start: '2024-10-23T03:17:05'
+    end: '2024-10-23T03:21:32'
+    operations: 5
+  - start: '2024-10-23T09:03:18'
+    end: '2024-10-23T09:18:54'
+    operations: 11
+  - start: '2024-10-23T09:46:27'
+    end: '2024-10-23T09:48:09'
+    operations: 2
+  - start: '2024-10-23T09:53:59'
+    end: '2024-10-23T10:05:38'
+    operations: 8
+  - start: '2024-10-23T10:26:25'
+    end: '2024-10-23T10:42:59'
+    operations: 13
+  - start: '2024-10-23T10:48:59'
+    end: '2024-10-23T10:52:30'
+    operations: 4
+  - start: '2024-10-23T10:58:54'
+    end: '2024-10-23T11:14:42'
+    operations: 10
+  _main_part_agv2_nsr_amr name:
+  - start: '2024-10-22T21:54:04'
+    end: '2024-10-22T22:20:41'
+    operations: 16
+  - start: '2024-10-22T22:27:08'
+    end: '2024-10-22T22:49:15'
+    operations: 19
+  - start: '2024-10-22T23:15:54'
+    end: '2024-10-22T23:20:37'
+    operations: 2
+  - start: '2024-10-22T23:30:00'
+    end: '2024-10-22T23:59:06'
+    operations: 14
+  - start: '2024-10-23T00:33:14'
+    end: '2024-10-23T00:55:09'
+    operations: 10
+  - start: '2024-10-23T01:01:34'
+    end: '2024-10-23T01:04:02'
+    operations: 1
+  - start: '2024-10-23T01:15:03'
+    end: '2024-10-23T01:44:37'
+    operations: 27
+  - start: '2024-10-23T03:20:26'
+    end: '2024-10-23T03:20:46'
+    operations: 1
+  - start: '2024-10-23T03:27:08'
+    end: '2024-10-23T03:34:51'
+    operations: 7
+  - start: '2024-10-23T04:11:40'
+    end: '2024-10-23T04:13:38'
+    operations: 2
+  - start: '2024-10-23T09:03:18'
+    end: '2024-10-23T09:35:57'
+    operations: 31
+  - start: '2024-10-23T09:59:25'
+    end: '2024-10-23T10:06:13'
+    operations: 2
+  - start: '2024-10-23T10:27:28'
+    end: '2024-10-23T10:41:14'
+    operations: 8
+  - start: '2024-10-23T10:50:26'
+    end: '2024-10-23T11:21:15'
+    operations: 18
+  - start: '2024-10-23T11:32:09'
+    end: '2024-10-23T11:49:05'
+    operations: 11
+  _main_part_agv5_nsr_amr name:
+  - start: '2024-10-22T21:55:28'
+    end: '2024-10-22T22:48:36'
+    operations: 28
+  - start: '2024-10-22T23:15:25'
+    end: '2024-10-22T23:52:25'
+    operations: 27
+  - start: '2024-10-23T00:18:58'
+    end: '2024-10-23T00:22:53'
+    operations: 4
+  - start: '2024-10-23T00:28:27'
+    end: '2024-10-23T00:32:38'
+    operations: 4
+  - start: '2024-10-23T00:37:50'
+    end: '2024-10-23T00:56:48'
+    operations: 14
+  - start: '2024-10-23T01:02:40'
+    end: '2024-10-23T01:07:00'
+    operations: 4
+  - start: '2024-10-23T01:21:02'
+    end: '2024-10-23T01:38:35'
+    operations: 17
+  - start: '2024-10-23T01:44:53'
+    end: '2024-10-23T01:45:13'
+    operations: 1
+  - start: '2024-10-23T01:50:17'
+    end: '2024-10-23T02:02:16'
+    operations: 3
+  - start: '2024-10-23T02:12:26'
+    end: '2024-10-23T02:21:21'
+    operations: 7
+  - start: '2024-10-23T02:28:14'
+    end: '2024-10-23T02:31:00'
+    operations: 2
+  - start: '2024-10-23T02:38:07'
+    end: '2024-10-23T02:39:11'
+    operations: 1
+  - start: '2024-10-23T02:45:45'
+    end: '2024-10-23T03:01:25'
+    operations: 11
+  - start: '2024-10-23T09:00:07'
+    end: '2024-10-23T09:08:34'
+    operations: 6
+  - start: '2024-10-23T09:13:53'
+    end: '2024-10-23T09:32:25'
+    operations: 12
+  - start: '2024-10-23T09:56:05'
+    end: '2024-10-23T09:58:32'
+    operations: 2
+  - start: '2024-10-23T10:23:31'
+    end: '2024-10-23T10:25:16'
+    operations: 2
+  - start: '2024-10-23T10:37:57'
+    end: '2024-10-23T10:39:28'
+    operations: 2
+  - start: '2024-10-23T10:49:17'
+    end: '2024-10-23T11:10:01'
+    operations: 7
+  - start: '2024-10-23T11:15:14'
+    end: '2024-10-23T11:22:43'
+    operations: 6
+  - start: '2024-10-23T11:34:54'
+    end: '2024-10-23T11:37:34'
+    operations: 1
+  - start: '2024-10-23T11:43:38'
+    end: '2024-10-23T11:53:26'
+    operations: 11
+  _main_part_agv1_nsr_amr name:
+  - start: '2024-10-22T22:07:40'
+    end: '2024-10-22T22:10:12'
+    operations: 4
+  - start: '2024-10-22T22:17:07'
+    end: '2024-10-22T22:22:32'
+    operations: 2
+  - start: '2024-10-22T22:28:47'
+    end: '2024-10-22T22:43:46'
+    operations: 10
+  - start: '2024-10-22T23:08:42'
+    end: '2024-10-22T23:13:48'
+    operations: 8
+  - start: '2024-10-22T23:20:31'
+    end: '2024-10-22T23:22:41'
+    operations: 3
+  - start: '2024-10-22T23:31:05'
+    end: '2024-10-22T23:40:23'
+    operations: 8
+  - start: '2024-10-22T23:46:47'
+    end: '2024-10-23T00:01:05'
+    operations: 16
+  - start: '2024-10-23T01:28:03'
+    end: '2024-10-23T01:28:23'
+    operations: 1
+  - start: '2024-10-23T01:36:54'
+    end: '2024-10-23T01:49:26'
+    operations: 5
+  - start: '2024-10-23T02:09:31'
+    end: '2024-10-23T02:15:54'
+    operations: 3
+  - start: '2024-10-23T02:21:16'
+    end: '2024-10-23T02:28:43'
+    operations: 8
+  - start: '2024-10-23T02:33:47'
+    end: '2024-10-23T02:38:07'
+    operations: 4
+  - start: '2024-10-23T02:43:55'
+    end: '2024-10-23T03:10:23'
+    operations: 19
+  - start: '2024-10-23T09:12:10'
+    end: '2024-10-23T09:12:30'
+    operations: 1
+  - start: '2024-10-23T09:18:54'
+    end: '2024-10-23T09:25:36'
+    operations: 1
+  - start: '2024-10-23T09:49:45'
+    end: '2024-10-23T10:03:46'
+    operations: 11
+  - start: '2024-10-23T10:24:53'
+    end: '2024-10-23T10:45:17'
+    operations: 18
+  - start: '2024-10-23T10:53:35'
+    end: '2024-10-23T11:04:24'
+    operations: 6
+  _gear_shift_brakes_as_sr name:
+  - start: '2024-10-22T22:09:21'
+    end: '2024-10-22T22:11:43'
+    operations: 2
+  - start: '2024-10-22T22:18:25'
+    end: '2024-10-22T22:20:11'
+    operations: 2
+  - start: '2024-10-22T22:25:29'
+    end: '2024-10-22T22:49:15'
+    operations: 7
+  - start: '2024-10-22T23:22:14'
+    end: '2024-10-22T23:24:23'
+    operations: 1
+  - start: '2024-10-22T23:29:47'
+    end: '2024-10-22T23:35:57'
+    operations: 4
+  - start: '2024-10-22T23:53:57'
+    end: '2024-10-22T23:55:01'
+    operations: 1
+  - start: '2024-10-23T00:03:02'
+    end: '2024-10-23T00:05:11'
+    operations: 1
+  - start: '2024-10-23T00:10:54'
+    end: '2024-10-23T00:23:17'
+    operations: 4
+  - start: '2024-10-23T00:30:31'
+    end: '2024-10-23T00:34:36'
+    operations: 2
+  - start: '2024-10-23T00:44:46'
+    end: '2024-10-23T01:03:59'
+    operations: 6
+  - start: '2024-10-23T01:24:00'
+    end: '2024-10-23T01:35:00'
+    operations: 4
+  - start: '2024-10-23T01:45:33'
+    end: '2024-10-23T01:51:24'
+    operations: 4
+  - start: '2024-10-23T02:00:09'
+    end: '2024-10-23T02:02:16'
+    operations: 1
+  - start: '2024-10-23T02:09:31'
+    end: '2024-10-23T02:10:33'
+    operations: 1
+  - start: '2024-10-23T02:18:50'
+    end: '2024-10-23T02:19:52'
+    operations: 1
+  - start: '2024-10-23T02:37:11'
+    end: '2024-10-23T02:43:17'
+    operations: 2
+  - start: '2024-10-23T02:48:53'
+    end: '2024-10-23T03:00:11'
+    operations: 4
+  - start: '2024-10-23T03:20:46'
+    end: '2024-10-23T03:34:51'
+    operations: 4
+  - start: '2024-10-23T09:00:27'
+    end: '2024-10-23T09:15:42'
+    operations: 4
+  - start: '2024-10-23T09:23:00'
+    end: '2024-10-23T09:32:59'
+    operations: 4
+  - start: '2024-10-23T09:50:05'
+    end: '2024-10-23T10:05:38'
+    operations: 5
+  - start: '2024-10-23T10:32:48'
+    end: '2024-10-23T10:59:23'
+    operations: 9
+  - start: '2024-10-23T11:08:43'
+    end: '2024-10-23T11:18:45'
+    operations: 4
+  - start: '2024-10-23T11:40:24'
+    end: '2024-10-23T11:41:03'
+    operations: 1
+  - start: '2024-10-23T11:48:05'
+    end: '2024-10-23T11:51:46'
+    operations: 2
+  _wheel_as_sr name:
+  - start: '2024-10-22T22:12:39'
+    end: '2024-10-22T22:15:33'
+    operations: 2
+  - start: '2024-10-22T22:22:41'
+    end: '2024-10-22T22:50:19'
+    operations: 12
+  - start: '2024-10-22T23:11:26'
+    end: '2024-10-22T23:22:41'
+    operations: 5
+  - start: '2024-10-22T23:30:00'
+    end: '2024-10-22T23:40:23'
+    operations: 3
+  - start: '2024-10-22T23:49:21'
+    end: '2024-10-22T23:52:32'
+    operations: 2
+  - start: '2024-10-23T00:13:09'
+    end: '2024-10-23T00:15:07'
+    operations: 1
+  - start: '2024-10-23T00:23:37'
+    end: '2024-10-23T00:25:35'
+    operations: 1
+  - start: '2024-10-23T00:32:27'
+    end: '2024-10-23T01:07:00'
+    operations: 18
+  - start: '2024-10-23T01:19:28'
+    end: '2024-10-23T01:25:48'
+    operations: 2
+  - start: '2024-10-23T02:10:41'
+    end: '2024-10-23T03:01:25'
+    operations: 23
+  - start: '2024-10-23T03:19:37'
+    end: '2024-10-23T03:21:32'
+    operations: 1
+  - start: '2024-10-23T03:27:14'
+    end: '2024-10-23T03:29:12'
+    operations: 1
+  - start: '2024-10-23T09:04:03'
+    end: '2024-10-23T09:15:50'
+    operations: 7
+  - start: '2024-10-23T09:20:51'
+    end: '2024-10-23T09:28:07'
+    operations: 4
+  - start: '2024-10-23T09:51:00'
+    end: '2024-10-23T09:57:32'
+    operations: 4
+  - start: '2024-10-23T10:31:00'
+    end: '2024-10-23T10:42:59'
+    operations: 5
+  - start: '2024-10-23T10:50:15'
+    end: '2024-10-23T11:10:01'
+    operations: 8
+  - start: '2024-10-23T11:15:50'
+    end: '2024-10-23T11:22:43'
+    operations: 5
+  - start: '2024-10-23T11:32:09'
+    end: '2024-10-23T11:41:09'
+    operations: 4
+  - start: '2024-10-23T11:52:06'
+    end: '2024-10-23T11:53:26'
+    operations: 1
+  _main_part_agv_nsr_amr name:
+  - start: '2024-10-22T22:16:25'
+    end: '2024-10-22T22:24:23'
+    operations: 5
+  - start: '2024-10-22T22:30:56'
+    end: '2024-10-22T22:42:30'
+    operations: 2
+  - start: '2024-10-23T00:02:42'
+    end: '2024-10-23T00:16:26'
+    operations: 12
+  - start: '2024-10-23T00:26:50'
+    end: '2024-10-23T00:55:56'
+    operations: 26
+  - start: '2024-10-23T01:23:31'
+    end: '2024-10-23T01:23:51'
+    operations: 1
+  - start: '2024-10-23T01:30:13'
+    end: '2024-10-23T01:50:22'
+    operations: 7
+  - start: '2024-10-23T02:10:21'
+    end: '2024-10-23T02:19:40'
+    operations: 10
+  - start: '2024-10-23T02:27:44'
+    end: '2024-10-23T03:08:39'
+    operations: 26
+  - start: '2024-10-23T03:15:01'
+    end: '2024-10-23T03:29:12'
+    operations: 10
+  - start: '2024-10-23T09:04:03'
+    end: '2024-10-23T09:42:03'
+    operations: 32
+  - start: '2024-10-23T10:05:00'
+    end: '2024-10-23T10:07:57'
+    operations: 4
+  - start: '2024-10-23T10:32:28'
+    end: '2024-10-23T10:37:45'
+    operations: 2
+  - start: '2024-10-23T10:43:44'
+    end: '2024-10-23T11:08:03'
+    operations: 10
+  - start: '2024-10-23T11:14:07'
+    end: '2024-10-23T11:20:18'
+    operations: 8
+  - start: '2024-10-23T11:31:12'
+    end: '2024-10-23T11:41:47'
+    operations: 10
+  _lightning_pedal_saddle_as_sr name:
+  - start: '2024-10-22T22:20:29'
+    end: '2024-10-22T22:52:48'
+    operations: 15
+  - start: '2024-10-22T23:10:40'
+    end: '2024-10-22T23:13:48'
+    operations: 2
+  - start: '2024-10-22T23:20:00'
+    end: '2024-10-22T23:20:56'
+    operations: 2
+  - start: '2024-10-22T23:28:05'
+    end: '2024-10-22T23:37:45'
+    operations: 4
+  - start: '2024-10-22T23:51:59'
+    end: '2024-10-22T23:53:17'
+    operations: 1
+  - start: '2024-10-23T00:09:47'
+    end: '2024-10-23T00:16:26'
+    operations: 4
+  - start: '2024-10-23T00:21:40'
+    end: '2024-10-23T00:29:39'
+    operations: 3
+  - start: '2024-10-23T00:36:24'
+    end: '2024-10-23T00:53:14'
+    operations: 10
+  - start: '2024-10-23T01:15:23'
+    end: '2024-10-23T01:17:21'
+    operations: 2
+  - start: '2024-10-23T01:23:08'
+    end: '2024-10-23T01:41:51'
+    operations: 8
+  - start: '2024-10-23T01:47:02'
+    end: '2024-10-23T01:49:01'
+    operations: 2
+  - start: '2024-10-23T02:11:51'
+    end: '2024-10-23T02:21:58'
+    operations: 7
+  - start: '2024-10-23T02:28:18'
+    end: '2024-10-23T02:30:48'
+    operations: 2
+  - start: '2024-10-23T02:44:15'
+    end: '2024-10-23T02:59:12'
+    operations: 7
+  - start: '2024-10-23T03:17:45'
+    end: '2024-10-23T03:25:26'
+    operations: 4
+  - start: '2024-10-23T03:32:41'
+    end: '2024-10-23T03:33:38'
+    operations: 1
+  - start: '2024-10-23T09:03:11'
+    end: '2024-10-23T09:23:23'
+    operations: 9
+  - start: '2024-10-23T09:30:44'
+    end: '2024-10-23T09:32:02'
+    operations: 1
+  - start: '2024-10-23T09:47:12'
+    end: '2024-10-23T09:48:09'
+    operations: 1
+  - start: '2024-10-23T09:53:59'
+    end: '2024-10-23T09:55:12'
+    operations: 1
+  - start: '2024-10-23T10:05:45'
+    end: '2024-10-23T10:06:30'
+    operations: 1
+  - start: '2024-10-23T10:25:33'
+    end: '2024-10-23T11:15:09'
+    operations: 20
+  - start: '2024-10-23T11:31:32'
+    end: '2024-10-23T11:49:29'
+    operations: 7
+proposal:
+  _main_part_agv4_nsr_amr name:
+    mode: skipped
+  _main_warehouse_w_sr name:
+    mode: skipped
+  _body_kit_as_sr name:
+    mode: skipped
+  _painting_as_sr name:
+    mode: skipped
+  _main_part_agv3_nsr_amr name:
+    mode: skipped
+  _main_part_agv2_nsr_amr name:
+    mode: skipped
+  _main_part_agv5_nsr_amr name:
+    mode: skipped
+  _main_part_agv1_nsr_amr name:
+    mode: skipped
+  _gear_shift_brakes_as_sr name:
+    mode: skipped
+  _wheel_as_sr name:
+    mode: skipped
+  _main_part_agv_nsr_amr name:
+    mode: skipped
+  _lightning_pedal_saddle_as_sr name:
+    mode: skipped

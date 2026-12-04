@@ -1,0 +1,18 @@
+# This file was developed with AI assistance.
+reviewed_at: '2026-11-21T11:56:48'
+proposal:
+  process: {}
+  resource:
+    dtg_printer_ws: StationaryResource'
+    label_attacher_ws: StationaryResource'
+    main_part_agv0_nsr: NonStationaryResource'
+    main_part_agv1_nsr: NonStationaryResource'
+    main_part_agv2_nsr: NonStationaryResource'
+    main_part_agv3_nsr: NonStationaryResource'
+    main_part_agv4_nsr: NonStationaryResource'
+    main_part_agv5_nsr: NonStationaryResource'
+    main_warehouse_w: StationaryResource'
+    screen_printer_ws: StationaryResource'
+overrides:
+  process: {}
+  resource: {}

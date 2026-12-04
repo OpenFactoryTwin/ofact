@@ -12,11 +12,13 @@ from projects.helper import get_project_path
 # constants and settings
 
 PROJECT_NAME = "bicycle_world"
-PROJECT_PATH = get_project_path(PROJECT_NAME)
+# PROJECT_PATH = get_project_path(PROJECT_NAME)
+from pathlib import Path
+PROJECT_PATH = Path(__file__).parent 
 print("Project Path:", PROJECT_PATH)
 
 # localhost
-localhost = "127.0.0.1"
+localhost = "localhost"
 # localhost = "10.0.2.2"
 
 # XMPP

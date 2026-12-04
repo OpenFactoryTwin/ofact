@@ -1,3 +1,4 @@
+<!-- This file was developed with AI assistance. -->
 <!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
 <a id="readme-top"></a>
 
@@ -8,15 +9,19 @@
    <h4>Open source Digital Twin Framework for Production and Logistics</h4>
 
   [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+  <img alt="GitHub Issues" src="https://img.shields.io/github/issues/OpenFactoryTwin/ofact">
+  <img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/OpenFactoryTwin/ofact">
+  <img alt="GitHub commit activity]" src="https://img.shields.io/github/commit-activity/t/OpenFactoryTwin/ofact">
+  <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/OpenFactoryTwin/ofact">
 
 </div>
 
 <p align="center">
   <br />
-  <a href="https://openfactorytwin.github.io/ofact/"><strong>Explore the docs »</strong></a>
+  <a href="https://www.isst.fraunhofer.de/en/fields-of-application/industrial-manufacturing/technologies/openfactorytwin.html"><strong>Explore the docs »</strong></a>
   <br />
   <br />
-  <a href="https://www.isst.fraunhofer.de/de/abteilungen/industrial-manufacturing/technologien/OFacT.html">View Demo</a>
+  <a href="https://www.isst.fraunhofer.de/en/fields-of-application/industrial-manufacturing/technologies/openfactorytwin.html">View Demo</a>
   ·
   <a href="https://github.com/OpenFactoryTwin/ofact/issues/new?assignees=&labels=Bug%2CNeeds+Triage&projects=&template=bug_report.yml&title=BUG%3A+">Report Bug</a>
   ·
@@ -84,14 +89,14 @@ twin that can be adapted to the specific requirements of the production system. 
 of the model from the data of the real system. 
 
 <div align="center">
-  <img src="ofact/docs/assets/imgs/OFacT_Ecosystem.png" width="1000" height="600" />
+  <img src="docs/assets/imgs/OFacT_Ecosystem.png" width="1000" />
   <h3>Digital Twin Ecosystem</h3> 
 </div>
 
 The OFacT framework consists of the following super components:
 - **Environment**: provides components to interact with all kinds of environments (real and virtual) and to integrate data
   - **Data Integration**: provides tools to integrate data into the digital twin including consistency checks and update
-  mechanisms with the use of Machine Learning/ Artificial Intelligence technics for faster and more accurate digital twin model generation
+  mechanisms
   - **Work Instruction**: provides tools to pass work instructions (planned process executions) back to the physical 
   world (closed loop system)
   - **Simulation**: is a virtual environment, that mimics the behavior of the real world and can be used to evaluate
@@ -128,21 +133,60 @@ file, located in the corresponding subfolders.
 
 ### System Prerequisites
 
-The following things are necessary to run this application:
+- Python `>= 3.12`
+- [uv](https://docs.astral.sh/uv/) *(recommended)* or pip `>= 23.0`
 
-- tested on Python 3.12
-- requirements.txt
+### Installation
+
+```bash
+
+### Install uv (once)
+
+pip install uv
+
+### Core only
+
+uv pip install -e .
+
+### With optional modules
+
+uv pip install -e ".[agents]"             # Multi-Agent (ofact/twin/agent_control/)
+uv pip install -e ".[ofact_ui]"           # Operator Dashboard (ofact_ui/)
+uv pip install -e ".[ofact_ui-analytics]" # Scenario Analytics API
+uv pip install -e ".[learning]"           # ML / Model Learning
+uv pip install -e ".[embeddings]"         # Preprocessing
+uv pip install -e ".[grouping]"           # Value Grouping
+uv pip install -e ".[llm]"                # LLM connection
+uv pip install -e ".[tutorial]"           # Jupyter Notebooks
+uv pip install -e ".[fv-build]"           # Factory Visualization
+
+### Everything
+
+uv pip install -e ".[all]"
+```
 
 ### Quick Start
 
-The current release of the open factory twin contains 
-- the data model (state model component)
-- (auto) model generation
-- data integration
-- the agent control
-- scenario analytics
+The first release of the open factory twin contains the data model (digital twin state model component) 
+and therefore next to the agent control, one of the two core elements of the digital twin.
 The state model can be filled with two sample use cases that can be found in the `projects` folder:
 The models are provided in the `{project_name}/model/twin/` folder, modeled in Excel files.
+
+### Quick Start with Docker-Compose 
+---
+
+**1. Build & Run Services**
+
+```bash
+docker-compose up --build
+```
+
+**4. Stop Services**
+
+```bash
+docker-compose down
+```
+---
 
 #### Tutorial
 
@@ -175,10 +219,7 @@ This projects contains two variants, one with and one without material supply.
 
 ## Release Notes
 
-As stated before, the first release, contains only the data model (state model).
-However, soon further parts of the project will become open source.
-The aim is to offer an example case (bicycle world) that can be simulated (agent control) 
-and analyzed (scenario analytics).
+Agent Control is in the restructuring process. The current release contains therefore less features.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -199,6 +240,10 @@ Winter Simulation Conference (WSC), 2024
 **[Automated Adaptation of Digital Twins for Production Line Design by Adapting Existing Models Through LLM-Guided Expert Interviews](https://doi.org/10.25368/2025.247)**  
 *Schipper, Schwede*  
 21. ASIM-Fachtagung Simulation in Produktion und Logistik, 2025
+
+**[Classification of Resources by Mobility Behavior in the Context of Autogenerating Digital Twins for Production Systems](https://doi.org/10.1016/j.procs.2026.10.673)**
+*Khan, Freiter and Schwede*
+EUROSIM, 2026
 
 📖 **Full publication list**: See [PUBLICATIONS.md](PUBLICATIONS.md)  
 
@@ -221,11 +266,15 @@ This work is licensed under the Apache 2.0 license.
 See `LICENSE` file for more information.
 
 Parts of the project are created within the scope of
-the [Center of Excellence Logistics and It](https://ce-logit.com/) - Nationales Leistungszentrum Logistik und IT and 
-the Fraunhofer Cluster of Excellence Cognitive Internet Technologies.
+the [Center of Excellence Logistics and It](https://ce-logit.com/) and 
+the [Fraunhofer Cluster of Excellence Cognitive Internet Technologies CCIT](https://www.cit.fraunhofer.de/en.html).
 
 <div align="center">
    <img src="docs/assets/imgs/leistungszentrum-600x200.png" width="600" height="200" />
+</div>
+
+<div align="center">
+   <img src="docs/assets/imgs/ccit.png" width="600" height="200" />
 </div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -234,15 +283,18 @@ the Fraunhofer Cluster of Excellence Cognitive Internet Technologies.
 
 ## Developers
 
+Active:
 - Christian Schwede ([HSBI](https://www.hsbi.de/en) | [Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
 - Jan Cirullies ([FH Dortmund](https://www.fh-dortmund.de/index.php?loc=en) | [Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
 - Adrian Freiter ([Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
+- Alekhya Penubakula
+- Rabigh Khan
 
-## Alumni
-
+### Alumni:
 - Roman Sliwinski ([HSBI](https://www.hsbi.de/en))
-- Jannik Hartog
-- Niklas Müller
+- Jannik Hartog ([Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
+
+- Niklas Müller ([Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

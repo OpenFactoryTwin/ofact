@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026
+# This file was developed with AI assistance.
+#
+# t_shirt scenario without flexibility (E-027; schema: ADR 0021, base models: ADR 0035).
+# State model: like t_shirt_flexibility, but basic printing (produce black t shirt +
+# screen printing) runs only on the screen printer: no DTG alternative in
+# screen_printer_rm and screen_printer_tsm. Same Orders, agents and release as
+# t_shirt_flexibility, for the comparison with vs. without flexibility. Failures
+# (MTTF / MTTR per resource) are set in the Scenario Analytics page.
+# Read with: ScenarioConfig.from_file("scenarios/t_shirt_no_flexibility.yaml")
+version: 1
+scenario:
+  name: t_shirt_no_flexibility
+  state_model: ../state/t_shirt_factory_no_flexibility.xlsx
+  start: 2026-11-28 07:00:00
+  end:
+    all_orders_finished: true
+  tick: 1s
+  agent_model: ../agents/t_shirt_factory_flexibility_agents_v2.yaml
+runtime:
+  time_provider: in_process
+  transport: in_process
+profile: fast
+release:
+  trigger:
+    mode: event
+  criterion:
+    type: CONWIP
+    target_con_wip: 4
+    wip_measure: ACTIVE_ORDER_AGENTS
+  priority:
+    strategy: urgency
+    descending: true
+  execution:
+    max_simultaneously_released: 1
+  termination:
+    max_released_orders: 100
+  init:
+    seed_orders: true
+    reconstruct_wip: true
+order_agent:
+  retry_budget: 2
+  retry_shift: 1min
+  vap_selection_rule: least_utilized
+engine:
+  start_mode: pull_forward
+  max_delay: null
+  failure_policy: advance

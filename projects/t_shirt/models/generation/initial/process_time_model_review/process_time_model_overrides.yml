@@ -1,0 +1,187 @@
+proposal:
+  transport_access_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 1.612203
+    evidence:
+      executions: 3
+      mean: 1.612
+      std: 0.0
+      min: 1.612
+      max: 1.612
+      outlier_ratio: 0.0
+      unit: s per distance / speed
+  white_t_shirt_loading_warehouse_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 2.0
+    evidence:
+      executions: 72
+      mean: 2.0
+      std: 0.0
+      min: 2.0
+      max: 2.0
+      outlier_ratio: 0.0
+  main_part_transport_w_l_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 2.026533
+    evidence:
+      executions: 100
+      mean: 2.027
+      std: 0.0
+      min: 2.027
+      max: 2.027
+      outlier_ratio: 0.0
+      unit: s per distance / speed
+  label_attaching_white_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 300.0
+    evidence:
+      executions: 72
+      mean: 300.0
+      std: 0.0
+      min: 300.0
+      max: 300.0
+      outlier_ratio: 0.0
+  main_part_transport_l_d_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 2.0
+    evidence:
+      executions: 72
+      mean: 2.0
+      std: 0.0
+      min: 2.0
+      max: 2.0
+      outlier_ratio: 0.0
+      unit: s per distance / speed
+  white_t_shirt_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 300.0
+    evidence:
+      executions: 70
+      mean: 300.0
+      std: 0.0
+      min: 300.0
+      max: 300.0
+      outlier_ratio: 0.0
+      outliers:
+      - 3000.0
+  dtg_printing_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 420.0
+    evidence:
+      executions: 69
+      mean: 420.0
+      std: 0.0
+      min: 420.0
+      max: 420.0
+      outlier_ratio: 0.0
+      outliers:
+      - 3120.0
+  main_part_transport_d_w_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 2.005668
+    evidence:
+      executions: 70
+      mean: 2.006
+      std: 0.0
+      min: 2.006
+      max: 2.006
+      outlier_ratio: 0.0
+      unit: s per distance / speed
+  main_part_unloading_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 2.0
+    evidence:
+      executions: 97
+      mean: 2.0
+      std: 0.0
+      min: 2.0
+      max: 2.0
+      outlier_ratio: 0.0
+  customer_delivery_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 10.0
+    evidence:
+      executions: 97
+      mean: 10.0
+      std: 0.0
+      min: 10.0
+      max: 10.0
+      outlier_ratio: 0.0
+  black_t_shirt_loading_warehouse_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 2.0
+    evidence:
+      executions: 28
+      mean: 2.0
+      std: 0.0
+      min: 2.0
+      max: 2.0
+      outlier_ratio: 0.0
+  label_attaching_black_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 300.0
+    evidence:
+      executions: 27
+      mean: 300.0
+      std: 0.0
+      min: 300.0
+      max: 300.0
+      outlier_ratio: 0.0
+  main_part_transport_l_s_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 2.054015
+    evidence:
+      executions: 27
+      mean: 2.054
+      std: 0.0
+      min: 2.054
+      max: 2.054
+      outlier_ratio: 0.0
+      unit: s per distance / speed
+  black_t_shirt_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 240.0
+    evidence:
+      executions: 27
+      mean: 240.0
+      std: 0.0
+      min: 240.0
+      max: 240.0
+      outlier_ratio: 0.0
+  screen_printing_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 360.0
+    evidence:
+      executions: 27
+      mean: 360.0
+      std: 0.0
+      min: 360.0
+      max: 360.0
+      outlier_ratio: 0.0
+  main_part_transport_s_w_p_vap name:
+    model_type: SingleValue
+    parameters:
+      value: 2.023858
+    evidence:
+      executions: 27
+      mean: 2.024
+      std: 0.0
+      min: 2.024
+      max: 2.024
+      outlier_ratio: 0.0
+      unit: s per distance / speed

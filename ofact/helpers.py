@@ -6,6 +6,7 @@ Functions:
     colored_print: colored print in the console
 @last update: ?.?.2022
 """
+
 # Imports Part 1: Standard Imports
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ import pytz
 import numpy as np
 
 # Imports Part 3: Project Imports
+from ofact.twin.utils import setup_dual_logger  # noqa: F401  re-export for v2 callers
 
 
 # code used for debugging
@@ -40,7 +42,7 @@ def profile(fnc):
         retval = fnc(*args, **kwargs)
         pr.disable()
         s = io.StringIO()
-        sortby = 'cumulative'
+        sortby = "cumulative"
         ps = pstats.Stats(pr, stream=s).sort_stats(sortby)
         ps.print_stats()
         print(s.getvalue()[:max_characters])
@@ -65,6 +67,7 @@ class Singleton(type):
     print(x)  # print "1" as it was first time initialized
     print(y)  # will print also "1" because MyClass was already instantiated so x will be referenced
     """
+
     _instances = WeakValueDictionary()
 
     def __call__(cls, *args, **kwargs):
@@ -74,30 +77,32 @@ class Singleton(type):
         return cls._instances[cls]
 
 
-def convert_to_datetime(input_: Union[datetime, np.datetime64, int, float, str]) -> datetime:
-    """Conversion to np.datetime64"""
+def convert_to_datetime(input_: datetime | np.datetime64 | str) -> datetime:
+    """Convert a supported time representation into a native datetime.datetime."""
     if isinstance(input_, datetime):
         return input_
-    elif isinstance(input_, np.datetime64):
-        biased_time = (input_ - np.datetime64('1970-01-01T00:00:00')) \
-                if input_ != np.datetime64('0001-01-01T00:00:00') else np.timedelta64(0, "s")
-        datetime_object = datetime.utcfromtimestamp(biased_time / np.timedelta64(1, 's'))
 
-        return datetime_object
-    elif isinstance(input_, int) or isinstance(input_, float):
+    if isinstance(input_, np.datetime64):
+        # Cast to microsecond resolution first: datetime cannot hold nanoseconds,
+        # and ns-resolution values raise OverflowError in NumPy 2.x.
+        # .item() then returns a native datetime.datetime.
+        return input_.astype("datetime64[us]").item()
+
+    if isinstance(input_, str):
+        return datetime.strptime(input_, "%Y-%m-%d %H:%M:%S.%f")
+
+    if isinstance(input_, (int, float)):
         raise NotImplementedError("More information like unit needed!", input_)
-        # return np.datetime64(input_)
-    elif isinstance(input_, str):
-        # for more than one time format see:
-        # https://stackoverflow.com/questions/23581128/how-to-format-date-string-via-multiple-formats-in-python
-        return datetime.strptime(input_, '%Y-%m-%d %H:%M:%S.%f')
-    elif input_ is None:
-        ValueError("None cannot be converted!")
 
-    raise ValueError("Format is not compatible!")
+    if input_ is None:
+        raise ValueError("None cannot be converted!")
+
+    raise ValueError(f"Format is not compatible: {type(input_)!r}")
 
 
-def conversion_to_timedelta(input_: timedelta | np.datetime64 | int | float) -> timedelta:
+def conversion_to_timedelta(
+    input_: timedelta | np.datetime64 | int | float,
+) -> timedelta:
     """Conversion to np.timedelta64"""
     if isinstance(input_, timedelta):
         return input_
@@ -121,8 +126,8 @@ def colored_print(print_string):
     style = 0
     foreground = 37
     background = 40
-    start = f'\x1b[{style};{foreground};{background}m'
-    end = '\x1b[0m'
+    start = f"\x1b[{style};{foreground};{background}m"
+    end = "\x1b[0m"
     print(start + print_string + end)
 
 

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import logging
 from abc import abstractmethod, ABCMeta
-from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Optional
 
 # Imports Part 2: PIP Imports
@@ -26,9 +25,9 @@ logger = logging.getLogger("OrderPool")
 def _get_unfinished_orders(order_pool):
     # features_requested is not really usable for the project Schmaus
 
-    unfinished_order_pool = [order
-                             for order in order_pool
-                             if order.delivery_date_actual is None]
+    unfinished_order_pool = [
+        order for order in order_pool if order.delivery_date_actual is None
+    ]
 
     return unfinished_order_pool
 
@@ -52,15 +51,25 @@ class OrderPool(DigitalTwinCyclicBehaviour):
         """
         super(OrderPool, self).__init__()
 
-        request_template = {"metadata": {"performative": "request",
-                                         "ontology": "ORDER",
-                                         "language": "OWL-S"}}
+        request_template = {
+            "metadata": {
+                "performative": "request",
+                "ontology": "ORDER",
+                "language": "OWL-S",
+            }
+        }
         self.templates = [request_template]
 
-        self.metadata_conditions = {"performative": "request", "ontology": "ORDER", "language": "OWL-S"}
+        self.metadata_conditions = {
+            "performative": "request",
+            "ontology": "ORDER",
+            "language": "OWL-S",
+        }
         self.order_pool: Optional[list[Order]] = None
 
-        self.orders_limit: Optional[int] = None  # limit of orders that define the simulation_end if set
+        self.orders_limit: Optional[int] = (
+            None  # limit of orders that define the simulation_end if set
+        )
 
         # object that track the progress and can send them to the front end
         self.number_of_orders_at_start = None  # if the value is static
@@ -69,7 +78,6 @@ class OrderPool(DigitalTwinCyclicBehaviour):
         self.capacity_control_behaviour = NoCapacityControl()
         self.release_behaviour = UrgencyBasedRelease()
         self.sequence_creation_behaviour = DeliveryDateBasedSequenceCreation()
-        self.round_orders_released = {}
 
     def get_current_time(self):
         return self.agent.change_handler.get_current_time()
@@ -77,46 +85,51 @@ class OrderPool(DigitalTwinCyclicBehaviour):
     async def run(self):
         await super().run()
 
-        msg_received = await self.agent.receive_msg(self, timeout=10,
-                                                    metadata_conditions=self.metadata_conditions)
+        msg_received = await self.agent.receive_msg(
+            self, timeout=10, metadata_conditions=self.metadata_conditions
+        )
         if not msg_received:
             return
 
         msg_content, requester_agent_name, msg_ontology, msg_performative = msg_received
 
-        new_release_allowed, agent_message = self.capacity_control_behaviour.new_release_allowed(requester_agent_name)
+        new_release_allowed, agent_message = (
+            self.capacity_control_behaviour.new_release_allowed(requester_agent_name)
+        )
         if not new_release_allowed:
             print("No new release allowed")
             await self._send_new_order(agent_message, requester_agent_name)
             return
 
         if self.order_pool is None:
-            self.number_of_orders_at_start, self.order_pool, orders_with_planned_release = (
-                self.sequence_creation_behaviour.get_order_pool(self.agent.order_pool, self.get_current_time()))
+            (
+                self.number_of_orders_at_start,
+                self.order_pool,
+                orders_with_planned_release,
+            ) = self.sequence_creation_behaviour.get_order_pool(
+                self.agent.order_pool, self.get_current_time()
+            )
         else:
             self.order_pool, orders_with_planned_release = (
-                self.sequence_creation_behaviour.update_order_pool(self.order_pool, self.get_current_time()))
+                self.sequence_creation_behaviour.update_order_pool(
+                    self.order_pool, self.get_current_time()
+                )
+            )
         if orders_with_planned_release is not None:
             for order in orders_with_planned_release:
                 self._plan_order_release(order)
 
-        new_order = True
-        new_order_or_earliest_order_date = None
-        if self.agent.agents.current_round_id not in self.round_orders_released:
-            self.round_orders_released[self.agent.agents.current_round_id] = 1
-        elif self.round_orders_released[self.agent.agents.current_round_id] > 1:
-            new_order_or_earliest_order_date = self.get_current_time() + timedelta(seconds=1)
-            new_order = False
-        else:
-           self.round_orders_released[self.agent.agents.current_round_id] += 1
-
-        if new_order:
-            # query if an order exists
-            self.order_pool, new_order_or_earliest_order_date = (
-                self.release_behaviour.get_new_order(requester_name=requester_agent_name, order_pool=self.order_pool,
-                                                     current_time=self.get_current_time(), agent_name=self.agent.name,
-                                                     agents_organization=self.agent.agents,
-                                                     change_handler=self.agent.change_handler))
+        # query if an order exists
+        self.order_pool, new_order_or_earliest_order_date = (
+            self.release_behaviour.get_new_order(
+                requester_name=requester_agent_name,
+                order_pool=self.order_pool,
+                current_time=self.get_current_time(),
+                agent_name=self.agent.name,
+                agents_organization=self.agent.agents,
+                change_handler=self.agent.change_handler,
+            )
+        )
 
         if isinstance(new_order_or_earliest_order_date, Order):
             self._release_order(new_order_or_earliest_order_date)
@@ -126,7 +139,9 @@ class OrderPool(DigitalTwinCyclicBehaviour):
         await self._check_termination()
         self.track_progress()
 
-        await self._send_new_order(new_order_or_earliest_order_date, requester_agent_name)
+        await self._send_new_order(
+            new_order_or_earliest_order_date, requester_agent_name
+        )
 
     def _plan_order_release(self, order: Order):
         self.agent.plan_order_release(order)
@@ -161,10 +176,16 @@ class OrderPool(DigitalTwinCyclicBehaviour):
         else:
             msg_body = new_order_or_agent_message
 
-        await self.agent.send_msg(behaviour=self, receiver_list=providers, msg_body=msg_body,
-                                  message_metadata={"performative": "inform",
-                                                    "ontology": "ORDER",
-                                                    "language": "OWL-S"})
+        await self.agent.send_msg(
+            behaviour=self,
+            receiver_list=providers,
+            msg_body=msg_body,
+            message_metadata={
+                "performative": "inform",
+                "ontology": "ORDER",
+                "language": "OWL-S",
+            },
+        )
 
     def set_orders_limit(self, orders_limit):
         self.orders_limit = orders_limit
@@ -219,18 +240,24 @@ class OrderPool(DigitalTwinCyclicBehaviour):
             simulation_end = self.agent.agents.simulation_end[1][1]
             simulation_start = self.agent.agents.simulation_end[1][0]
             whole_simulation_time_delta = simulation_end - simulation_start
-            current_progress_time_delta = self.agent.agents.get_current_time() - simulation_start
-            progress_value = 100 * round(biased(current_progress_time_delta.total_seconds()) /
-                                   biased(whole_simulation_time_delta.total_seconds()), 1)
+            current_progress_time_delta = (
+                self.agent.agents.get_current_time() - simulation_start
+            )
+            progress_value = 100 * round(
+                biased(current_progress_time_delta.total_seconds())
+                / biased(whole_simulation_time_delta.total_seconds()),
+                1,
+            )
         else:
-            raise NotImplemented("Choose another simulation and or implement another method.")
+            raise NotImplemented(
+                "Choose another simulation and or implement another method."
+            )
 
         progress_value *= 100  # percent
         return progress_value
 
 
 class CapacityControl(metaclass=ABCMeta):
-
     def __init__(self):
         self.active_oder_agents = set()
 
@@ -244,7 +271,6 @@ class CapacityControl(metaclass=ABCMeta):
 
 
 class ConWIPCapacityControl(CapacityControl):
-
     def __init__(self):
         super().__init__()
         self.target_con_wip: Optional[int] = None
@@ -276,7 +302,6 @@ class ConWIPCapacityControl(CapacityControl):
 
 
 class NoCapacityControl(CapacityControl):
-
     def set_capacity_control_settings(self, settings):
         pass
 
@@ -288,19 +313,32 @@ class NoCapacityControl(CapacityControl):
 
 
 class Release(metaclass=ABCMeta):
-
     def __init__(self):
-        self.last_request = {"round": 0,
-                             "requesters": []}
+        self.last_request = {"round": 0, "requesters": []}
 
     @abstractmethod
-    def get_new_order(self, requester_name, order_pool, current_time, agent_name, agents_organization, change_handler):
+    def get_new_order(
+        self,
+        requester_name,
+        order_pool,
+        current_time,
+        agent_name,
+        agents_organization,
+        change_handler,
+    ):
         pass
 
 
 class UrgencyBasedRelease(Release):
-
-    def get_new_order(self, requester_name, order_pool, current_time, agent_name, agents_organization, change_handler):
+    def get_new_order(
+        self,
+        requester_name,
+        order_pool,
+        current_time,
+        agent_name,
+        agents_organization,
+        change_handler,
+    ):
         """
         Used to determine the next order.
         To achieve this, currently the order with the earliest delivery_date_planned is taken
@@ -340,7 +378,9 @@ class UrgencyBasedRelease(Release):
             #       f" Orders to process: {len(self.order_pool)}")
         else:
             # case order_pool is empty
-            print(get_debug_str(agent_name, self.__class__.__name__) + " Order Pool empty")
+            print(
+                get_debug_str(agent_name, self.__class__.__name__) + " Order Pool empty"
+            )
 
         if order_not_ordered_until_now:
             order_pool = order_not_ordered_until_now + order_pool
@@ -348,26 +388,35 @@ class UrgencyBasedRelease(Release):
         # handle the case that no order is currently available but maybe in a few minutes
         # since the order date is in the future
         if next_order is None and order_pool:
-
-            order_dates = [order.order_date
-                           for order in order_pool
-                           if order.order_date is not None]
-            next_order = min(order_dates)
+            order_dates = [
+                order.order_date for order in order_pool if order.order_date is not None
+            ]
+            if order_dates:
+                next_order = min(order_dates)
+            else:
+                next_order = None
             # print("Determine earliest order creation date of the current order pool.",
             #       self.get_current_time(), next_order)
 
             # if all order agents has requested an order last round, change the current time ..
-            if self.last_request["round"] < agents_organization.current_round_id:
+
+            # if self.last_request["round"] < agents_organization.round_management.current_round_id:
+            if self.last_request["round"] < agents_organization.current_round_cycle:
                 responder_requester_agent_names, responder_provider_agent_names = (
-                    agents_organization.get_responder_agent_names())
+                    agents_organization.get_responder_agent_names()
+                )
                 amount_requester_agents = len(responder_requester_agent_names)
 
                 if len(self.last_request["requesters"]) == amount_requester_agents:
                     change_handler.set_current_time(next_order)
 
                 # reset
-                self.last_request = {"round": agents_organization.current_round_id,
-                                     "requesters": []}
+                # self.last_request = {"round": agents_organization.round_management.current_round_id,
+                #                      "requesters": []}
+                self.last_request = {
+                    "round": agents_organization.current_round_cycle,
+                    "requesters": [],
+                }
 
             self.last_request["requesters"].append(requester_name)
 
@@ -375,7 +424,6 @@ class UrgencyBasedRelease(Release):
 
 
 class SequenceCreation(metaclass=ABCMeta):
-
     @abstractmethod
     def get_order_pool(self, order_pool=None, current_time=None):
         pass
@@ -385,7 +433,6 @@ class SequenceCreation(metaclass=ABCMeta):
 
 
 class DeliveryDateBasedSequenceCreation(SequenceCreation):
-
     def __init__(self):
         pass
 
@@ -397,7 +444,9 @@ class DeliveryDateBasedSequenceCreation(SequenceCreation):
         orders_with_planned_release = self._make_release_plan(order_pool, current_time)
         order_pool = list(set(order_pool))
         orders_already_started = get_orders_in_progress(order_pool, at=current_time)
-        order_not_started = list(set(order_pool).difference(set(orders_already_started)))
+        order_not_started = list(
+            set(order_pool).difference(set(orders_already_started))
+        )
         orders_already_started = self._sort_order_pool(orders_already_started)
         order_not_started = self._sort_order_pool(order_not_started)
         order_pool = orders_already_started + order_not_started
@@ -406,32 +455,39 @@ class DeliveryDateBasedSequenceCreation(SequenceCreation):
         return number_of_orders_at_start, order_pool, orders_with_planned_release
 
     def _make_release_plan(self, order_pool, current_time=None):
-        order_for_release_planned = [order
-                                     for order in order_pool
-                                     if order.release_date_planned is not None and
-                                     order.release_date_actual is None]
-        orders_with_planned_release = [order
-                                       for order in order_for_release_planned
-                                       if order.release_date_planned > current_time]
+        order_for_release_planned = [
+            order
+            for order in order_pool
+            if order.release_date_planned is not None
+            and order.release_date_actual is None
+        ]
+        orders_with_planned_release = [
+            order
+            for order in order_for_release_planned
+            if order.release_date_planned > current_time
+        ]
         return orders_with_planned_release
 
     def _sort_order_pool(self, order_pool):
         # _according_delivery_date_planned
-        orders_with_delivery_date_planned = [order
-                                             for order in order_pool
-                                             if order.delivery_date_planned is not None]
-        orders_without_delivery_date_planned = [order
-                                                for order in order_pool
-                                                if order.delivery_date_planned is None]
+        orders_with_delivery_date_planned = [
+            order for order in order_pool if order.delivery_date_planned is not None
+        ]
+        orders_without_delivery_date_planned = [
+            order for order in order_pool if order.delivery_date_planned is None
+        ]
 
-        order_pool = sorted(orders_with_delivery_date_planned, key=lambda order: order.delivery_date_planned)
+        order_pool = sorted(
+            orders_with_delivery_date_planned,
+            key=lambda order: order.delivery_date_planned,
+        )
         order_pool += orders_without_delivery_date_planned
-        orders_with_release_date = [order
-                                    for order in order_pool
-                                    if order.release_date_actual is not None]
-        orders_without_release_date = [order
-                                       for order in order_pool
-                                       if order.release_date_actual is None]
+        orders_with_release_date = [
+            order for order in order_pool if order.release_date_actual is not None
+        ]
+        orders_without_release_date = [
+            order for order in order_pool if order.release_date_actual is None
+        ]
         order_pool = orders_with_release_date + orders_without_release_date
 
         return order_pool

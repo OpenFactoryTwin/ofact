@@ -2,9 +2,15 @@
 *.iml
 .idea/
 __pycache__/
+.env
+/logs
 
-main.py
-helper.py
 .gitmodules
-# MkDocs build output
-site/
+
+# build artifacts & outputs
+docs/source/build/
+*.log
+
+# factory_visualization React bundle & npm (FV build tooling only)
+ofact_ui/modules/factory_visualization/react/dist/
+ofact_ui/modules/factory_visualization/react/node_modules/

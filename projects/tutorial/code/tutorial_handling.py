@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 import pandas as pd
 from ipydatagrid import DataGrid, TextRenderer
 from ipywidgets import Button, VBox, HBox, IntText, Output, Layout
@@ -5,12 +6,23 @@ from IPython.display import display
 
 from projects.tutorial.settings import PROJECT_PATH
 
+
+def _unique_column_names(names) -> list[str]:
+    """Number repeated column descriptions, the DataGrid needs unique column names."""
+    seen: dict[str, int] = {}
+    unique = []
+    for name in names:
+        name = str(name)
+        seen[name] = seen.get(name, 0) + 1
+        unique.append(name if seen[name] == 1 else f"{name} ({seen[name]})")
+    return unique
+
+
 def get_table(source_file: str, sheet_name: str, target_file: str):
     # Load Excel file
     global df
-    df = pd.read_excel(str(PROJECT_PATH) + source_file,
-                       sheet_name=sheet_name)
-    df.columns = df.iloc[0]
+    df = pd.read_excel(str(PROJECT_PATH) + source_file, sheet_name=sheet_name)
+    df.columns = _unique_column_names(df.iloc[0])
     df = df.loc[:, (df.iloc[4] != "no") & (df.iloc[4] != "no ")]
 
     # ToDo: skiprow is sheet dependent
@@ -29,7 +41,7 @@ def get_table(source_file: str, sheet_name: str, target_file: str):
         df_description,
         base_column_size=100,
         base_row_size=30,
-        selection_mode='cell',
+        selection_mode="cell",
         editable=False,
     )
 
@@ -38,15 +50,13 @@ def get_table(source_file: str, sheet_name: str, target_file: str):
         df,
         base_column_size=100,
         base_row_size=30,
-        selection_mode='cell',
+        selection_mode="cell",
         editable=True,
     )
 
     # Input field for the row index
     row_index_input = IntText(
-        value=0,
-        description='Row index:',
-        layout={'width': '200px'}
+        value=0, description="Row index:", layout={"width": "200px"}
     )
 
     # Output for messages
@@ -61,7 +71,7 @@ def get_table(source_file: str, sheet_name: str, target_file: str):
             df,
             base_column_size=100,
             base_row_size=30,
-            selection_mode='cell',
+            selection_mode="cell",
             editable=True,
         )
         # Add new grid to main display
@@ -116,23 +126,23 @@ def get_table(source_file: str, sheet_name: str, target_file: str):
 
     # Buttons for adding and deleting
     add_row_button = Button(
-        description='Add row',
-        layout={'width': '150px'},
-        button_style='success'  # Green button
+        description="Add row",
+        layout={"width": "150px"},
+        button_style="success",  # Green button
         # Or use custom color:
         # style={'button_color': '#28a745'}
     )
     delete_row_button = Button(
-        description='Delete row',
-        layout={'width': '150px'},
-        button_style='danger'  # Red button
+        description="Delete row",
+        layout={"width": "150px"},
+        button_style="danger",  # Red button
         # Or use custom color:
         # style={'button_color': '#dc3545'}
     )
     save_button = Button(
-        description='Save changes',
-        layout={'width': '200px'},
-        button_style='primary'  # Blue button
+        description="Save changes",
+        layout={"width": "200px"},
+        button_style="primary",  # Blue button
         # Or use custom color:
         # style={'button_color': '#007bff'}
     )
@@ -143,7 +153,9 @@ def get_table(source_file: str, sheet_name: str, target_file: str):
     save_button.on_click(save_changes)
 
     # Display buttons and input field
-    control_panel = HBox([row_index_input, add_row_button, delete_row_button, save_button])
+    control_panel = HBox(
+        [row_index_input, add_row_button, delete_row_button, save_button]
+    )
     display(VBox([grid_description], layout=Layout(height="200px")))
     # Display everything together
     main_display = VBox([control_panel, output, grid])
@@ -152,8 +164,10 @@ def get_table(source_file: str, sheet_name: str, target_file: str):
 
 def get_solution(source_file: str, sheet_name: str):
     solution_df = pd.read_excel(str(PROJECT_PATH) + source_file, sheet_name=sheet_name)
-    solution_df.columns = solution_df.iloc[0]
-    solution_df = solution_df.loc[:, (solution_df.iloc[4] != "no") & (solution_df.iloc[4] != "no ")]
+    solution_df.columns = _unique_column_names(solution_df.iloc[0])
+    solution_df = solution_df.loc[
+        :, (solution_df.iloc[4] != "no") & (solution_df.iloc[4] != "no ")
+    ]
     solution_df.loc[:, :] = solution_df.fillna("")
     # solution_df = solution_df.loc[:, ~solution_df.iloc[4].astype(str).str.contains('^no$|^$', na=False)]
     solution_df = solution_df.iloc[5:]
@@ -164,14 +178,14 @@ def get_solution(source_file: str, sheet_name: str):
         solution_df,
         base_column_size=150,
         base_row_size=30,
-        selection_mode='cell',
+        selection_mode="cell",
         editable=False,
     )
 
     grid_solution.column_sizes = {
-        'Description': 300,  # Example: Adjust the width of the 'Description' column
-        'Name': 200,
-        'Value': 250,
+        "Description": 300,  # Example: Adjust the width of the 'Description' column
+        "Name": 200,
+        "Value": 250,
         # Add more columns as needed
     }
 
@@ -180,14 +194,19 @@ def get_solution(source_file: str, sheet_name: str):
 
     # Assign the TextRenderer with line wrapping to specific columns
     grid_solution.cell_renderers = {
-        ('Description', 'body'): wrapped_text_renderer,  # Example for the 'Description' column
+        (
+            "Description",
+            "body",
+        ): wrapped_text_renderer,  # Example for the 'Description' column
         # Add more columns as needed
     }
 
     display(VBox([grid_solution], layout=Layout(height="200px")))
 
-if __name__ == '__main__':
-    get_table("/models/mini_model.xlsx",
-              sheet_name="Sales",
-              target_file="Sales_modeled.xlsx")
 
+if __name__ == "__main__":
+    get_table(
+        "/models/state/mini_model.xlsx",
+        sheet_name="Sales",
+        target_file="Sales_modeled.xlsx",
+    )

@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026
+# This file was developed with AI assistance.
+#
+# Scenario of the board game factory (tutorial section 04): the State Model and the
+# Agent Model as Base Models plus the simulation parameters (schema ADR 0021 / 0035).
+version: 1
+scenario:
+  name: board_game
+  state_model: ../state/mini_model.xlsx
+  start: 2025-01-01 07:00:00
+  end:
+    all_orders_finished: true
+  tick: 1s
+  agent_model: ../agents/board_game_agents_v2.yaml
+runtime:
+  time_provider: in_process
+  transport: in_process
+profile: fast
+release:
+  trigger:
+    mode: event
+  criterion:
+    type: CONWIP
+    target_con_wip: 2
+    wip_measure: ACTIVE_ORDER_AGENTS
+  priority:
+    strategy: urgency
+    descending: true
+  execution:
+    max_simultaneously_released: 1
+  termination:
+    max_released_orders: 5
+  init:
+    seed_orders: true
+    reconstruct_wip: true
+# Gameboard and Gamepieces (standard parts) are requested from the Order Agent and
+# brought to the packaging station instead of being taken from its stock
+resource_agent:
+  allocation_mode:
+    main_resource: pre-planned
+    further_resources: pre-planned
+    main_part: pre-planned
+    order_specific_parts: pre-planned
+    standard_parts: pre-planned
+order_agent:
+  retry_budget: 2
+  retry_shift: 1min
+  vap_selection_rule: least_utilized
+engine:
+  start_mode: pull_forward
+  max_delay: null
+  failure_policy: advance

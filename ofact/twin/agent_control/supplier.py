@@ -18,11 +18,21 @@ class SupplierResourceDigitalTwinAgent(DigitalTwinAgent):
     # ToDo
     """
 
-    def __init__(self, name: str, organization, change_handler, password_xmpp_server: str,
-                 ip_address_xmpp_server: str):
-        super().__init__(name=name, organization=organization, change_handler=change_handler,
-                         password_xmpp_server=password_xmpp_server,
-                         ip_address_xmpp_server=ip_address_xmpp_server)
+    def __init__(
+        self,
+        name: str,
+        organization,
+        change_handler,
+        password_xmpp_server: str,
+        ip_address_xmpp_server: str,
+    ):
+        super().__init__(
+            name=name,
+            organization=organization,
+            change_handler=change_handler,
+            password_xmpp_server=password_xmpp_server,
+            ip_address_xmpp_server=ip_address_xmpp_server,
+        )
 
         # self.address_book = address_book
         # self.digital_twin = digital_twin
@@ -63,7 +73,9 @@ class SupplierResourceDigitalTwinAgent(DigitalTwinAgent):
             # ToDo
 
     async def setup(self):
-        print(f"[{self.name}] Hello World! I'm agent {str(self.jid)} \n {type(self).__name__} \n")
+        print(
+            f"[{self.name}] Hello World! I'm agent {str(self.jid)} \n {type(self).__name__} \n"
+        )
         # templates
         # ToDo: What is necessary
 

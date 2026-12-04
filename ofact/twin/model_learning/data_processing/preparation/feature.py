@@ -18,7 +18,7 @@ def letter_to_int(letter):
     :param letter: The letter for which the integer value needs to be determined.
     :return: The integer value associated with the given letter.
     """
-    alphabet = list('ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+    alphabet = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     integer_associated_with_letter = alphabet.index(letter) + 1
 
     return integer_associated_with_letter
@@ -32,7 +32,9 @@ def replace_comma_by_dot(str_to_adapt: str):
     return adapted_str
 
 
-def get_elements_of_string(str_to_adapt: str, start: int = 0, end: int = -1) -> Union[str, np.nan]:
+def get_elements_of_string(
+    str_to_adapt: str, start: int = 0, end: int = -1
+) -> Union[str, np.nan]:
     """
     Get a portion of a given string.
     :param str_to_adapt: The string to adapt.
@@ -54,7 +56,9 @@ def get_hash_of_string(str_to_hash, amount_of_categories):
     pass
 
 
-def get_storage_place_containing_name_from_resource(resource: Resource, storage_place_name: str):
+def get_storage_place_containing_name_from_resource(
+    resource: Resource, storage_place_name: str
+):
     """
     Take the storage places from resource and check if one of the storage places
     has the string 'storage_place_name' as substring in the name.
@@ -64,9 +68,7 @@ def get_storage_place_containing_name_from_resource(resource: Resource, storage_
     """
 
     storages = resource.get_storages_without_entity_types()
-    storages = [storage
-                for storage in storages
-                if storage_place_name in storage.name]
+    storages = [storage for storage in storages if storage_place_name in storage.name]
 
     if len(storages) != 1:
         raise Exception([storage.name for storage in storages])
@@ -76,9 +78,9 @@ def get_storage_place_containing_name_from_resource(resource: Resource, storage_
 
 
 def get_resource_of_type(resources, resource_type):
-    resources_filtered = [resource
-                          for resource in resources
-                          if isinstance(resource, resource_type)]
+    resources_filtered = [
+        resource for resource in resources if isinstance(resource, resource_type)
+    ]
     if len(resources_filtered) == 1:
         resource = resources_filtered[0]
     else:
@@ -104,10 +106,10 @@ def get_one_hot_encoding_mapping(possible_entries, additional_elements_possible=
     if additional_elements_possible:
         feature_length += 1
 
-    one_hot_encoding_mapping = {possible_entry:
-                                    np.array([0 if i != idx else 1
-                                              for i in range(feature_length)])
-                                for idx, possible_entry in enumerate(possible_entries)}
+    one_hot_encoding_mapping = {
+        possible_entry: np.array([0 if i != idx else 1 for i in range(feature_length)])
+        for idx, possible_entry in enumerate(possible_entries)
+    }
 
     if additional_elements_possible:
         additional_element_array = np.zeros(feature_length)

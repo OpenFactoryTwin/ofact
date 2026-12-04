@@ -16,6 +16,9 @@ SPDX-License-Identifier: Apache-2.0
 classes:
     ObjectCache
 """
+
+# This file was developed with AI assistance.
+
 from typing import Optional
 
 from ofact.env.data_integration.generation_and_integration.helper import get_attr_value
@@ -23,7 +26,6 @@ from ofact.twin.state_model.basic_elements import DigitalTwinObject
 
 
 class CacheEntry:
-
     def __init__(self, object_, tags: Optional[list] = None):
         self.object_id = self._get_object_id(object_)
         self.object = object_
@@ -52,12 +54,19 @@ class ObjectCache:
     """
 
     def __init__(self):
-        self._object_memory: dict[str: dict[tuple: list[dict | object]]] = {}
+        self._object_memory: dict[str, dict[tuple, list[dict | object]]] = {}
 
     def _get_object_id_key(self, name_space, external_id):
         return (name_space, str(external_id))
 
-    def cache_object(self, class_name, name_space, external_id, object_dict, tags: Optional[list] = None):
+    def cache_object(
+        self,
+        class_name,
+        name_space,
+        external_id,
+        object_dict,
+        tags: Optional[list] = None,
+    ):
         """Store an object (can be a dict or a custom python object)"""
 
         if class_name not in self._object_memory:
@@ -68,8 +77,9 @@ class ObjectCache:
 
         object_id_key = self._get_object_id_key(name_space, external_id)
         cache_entry = CacheEntry(object_dict, tags)
-        self._object_memory[class_name].setdefault(object_id_key,
-                                                   []).append(cache_entry)
+        self._object_memory[class_name].setdefault(object_id_key, []).append(
+            cache_entry
+        )
 
     def remove_object(self, class_name, name_space, external_id):
         """remove objects that are for example not filled enough to be loaded"""
@@ -81,13 +91,17 @@ class ObjectCache:
         if object_id_key not in self._object_memory[class_name]:
             return
 
-        del self._object_memory[class_name][object_id_key]  # ToDo: delete the whole list
+        del self._object_memory[class_name][
+            object_id_key
+        ]  # ToDo: delete the whole list
 
     def _get_objects(self, class_name, object_id_key, tag):
         cache_entries = self._object_memory[class_name][object_id_key]
-        return [cache_entry.get_object(tag)
-                for cache_entry in cache_entries
-                if cache_entry.get_object(tag)]
+        return [
+            cache_entry.get_object(tag)
+            for cache_entry in cache_entries
+            if cache_entry.get_object(tag)
+        ]
 
     def get_objects_by_class(self, class_name):
         if class_name not in self._object_memory:
@@ -95,8 +109,9 @@ class ObjectCache:
 
         return self._get_objects_from(class_name)
 
-    def get_object(self, name_space="static_model", class_name=None, id_=None, tag: Optional = None) -> (
-            object | None):
+    def get_object(
+        self, name_space="static_model", class_name=None, id_=None, tag: Optional = None
+    ) -> object | None:
         if class_name not in self._object_memory:
             return None
 
@@ -112,15 +127,21 @@ class ObjectCache:
 
     def _get_objects_from(self, class_name):
         cache_entry_lists = self._object_memory[class_name]
-        return [cache_entry.get_object()
-                for lst in list(cache_entry_lists.values())
-                for cache_entry in lst]
+        return [
+            cache_entry.get_object()
+            for lst in list(cache_entry_lists.values())
+            for cache_entry in lst
+        ]
 
     def empty(self):
         if any(list(self._object_memory.values())):
             return False
         else:
             return True
+
+    def clear(self) -> None:
+        """Drop every cached object, e.g. when a new generation run starts."""
+        self._object_memory = {}
 
     def get_passive_moving_resources(self):
         if "PassiveMovingResource" in self._object_memory:
@@ -136,7 +157,6 @@ class ObjectCache:
 
 
 class ObjectCacheDataIntegration(ObjectCache):
-
     def __init__(self):
         super().__init__()
 
@@ -146,14 +166,40 @@ class ObjectCacheDataIntegration(ObjectCache):
 
         # instantiation sequence is needed because ProcessExecution needs EntityType, ActiveM.., Ass.., Part etc.
         # already initialized (to use them as attributes) -> adaptable for other objects
-        self._instantiation_sequence = ['Feature', 'Customer', 'Part', 'Order', 'EntityType', 'PartType',
-                                        'Resource', 'StationaryResource', 'Storage', 'Warehouse',
-                                        'ActiveMovingResource', 'PassiveMovingResource',
-                                        'WorkStation', 'Process', 'ValueAddedProcess', 'ProcessExecution']
+        self._instantiation_sequence = [
+            "Feature",
+            "Customer",
+            "Part",
+            "Order",
+            "EntityType",
+            "PartType",
+            "Resource",
+            "StationaryResource",
+            "Storage",
+            "Warehouse",
+            "ActiveMovingResource",
+            "PassiveMovingResource",
+            "WorkStation",
+            "Process",
+            "ValueAddedProcess",
+            "ProcessExecution",
+        ]
 
-    def cache_object(self, class_name, external_id, sm_object, tags: Optional[list] = None, name_space="static_model"):
-        super().cache_object(class_name=class_name, name_space=name_space, external_id=external_id,
-                             object_dict=sm_object, tags=tags)
+    def cache_object(
+        self,
+        class_name,
+        external_id,
+        sm_object,
+        tags: Optional[list] = None,
+        name_space="static_model",
+    ):
+        super().cache_object(
+            class_name=class_name,
+            name_space=name_space,
+            external_id=external_id,
+            object_dict=sm_object,
+            tags=tags,
+        )
 
         if class_name != "ProcessExecution":
             return
@@ -161,10 +207,11 @@ class ObjectCacheDataIntegration(ObjectCache):
         self._map_process_executions_to_orders(sm_object)
 
     def cache_object_already_planned(self, type_: str, object_):
-        self._objects_already_planned.setdefault(type_,
-                                                 []).append(object_)
+        self._objects_already_planned.setdefault(type_, []).append(object_)
 
-    def get_objects(self, name_space="static_model", class_name = None, id_ = None, tag: Optional = None):
+    def get_objects(
+        self, name_space="static_model", class_name=None, id_=None, tag: Optional = None
+    ):
         """
         Generally, it is possible that more than one object exists with the same id
         (e.g., if it is stated that x elements exist from the "id_")
@@ -215,8 +262,7 @@ class ObjectCacheDataIntegration(ObjectCache):
             order_ids = []
 
         for order_id in order_ids:
-            self._order_process_executions.setdefault(order_id,
-                                                      []).append(object_dict)
+            self._order_process_executions.setdefault(order_id, []).append(object_dict)
 
     def pop(self) -> tuple[str | None, list[dict] | None]:
         """pop element from object_cache"""
@@ -230,9 +276,7 @@ class ObjectCacheDataIntegration(ObjectCache):
 
             del self._object_memory[type_]
 
-            elem_batch = [obj
-                          for obj in dict_of_objects
-                          if isinstance(obj, dict)]
+            elem_batch = [obj for obj in dict_of_objects if isinstance(obj, dict)]
 
             if not elem_batch:
                 continue
@@ -245,15 +289,16 @@ class ObjectCacheDataIntegration(ObjectCache):
 
 
 class ObjectCacheAutoModelling(ObjectCache):
-
     def __init__(self):
         super().__init__()
 
-    #def get_object(self, name_space="static_model", class_name = None, id_ = None, tag: Optional = None) -> (
+    # def get_object(self, name_space="static_model", class_name = None, id_ = None, tag: Optional = None) -> (
     #        object | None):
     #    return super().get_object(name_space, str(id_), class_name)
 
-    def get_objects(self, name_space="static_model", class_name = None, id_ = None, tag: Optional = None):
+    def get_objects(
+        self, name_space="static_model", class_name=None, id_=None, tag: Optional = None
+    ):
         """
         Generally, it is possible that more than one object exists with the same id
         (e.g., if it is stated that x elements exist from the "id_")
@@ -267,7 +312,14 @@ class ObjectCacheAutoModelling(ObjectCache):
 
         return objects
 
-    def cache_object(self, class_name, external_id, sm_object, name_space="static_model", tags: Optional[list] = None):
+    def cache_object(
+        self,
+        class_name,
+        external_id,
+        sm_object,
+        name_space="static_model",
+        tags: Optional[list] = None,
+    ):
 
         if class_name not in self._object_memory:
             self._object_memory[class_name] = {}
@@ -277,8 +329,9 @@ class ObjectCacheAutoModelling(ObjectCache):
         cache_entry = CacheEntry(sm_object, tags)
         # if object_id_key in self._object_memory[class_name]:
         #     raise Exception(f"Object with internal id {object_id_key} already exists", external_id)
-        self._object_memory[class_name].setdefault(object_id_key,
-                                                   []).append(cache_entry)
+        self._object_memory[class_name].setdefault(object_id_key, []).append(
+            cache_entry
+        )
 
     def remove_object(self, class_name, name_space, external_id):
         """remove objects that are for example not filled enough to be loaded"""

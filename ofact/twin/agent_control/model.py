@@ -1,15 +1,24 @@
-from ofact.twin.agent_control.behaviours.planning.tree.preference import EntityPreference
+from ofact.twin.agent_control.behaviours.planning.tree.preference import (
+    EntityPreference,
+)
 
 
 def get_keys_by_value(dictionary, value):
-    return [key
-            for key, val in dictionary.items()
-            if val == value]
+    return [key for key, val in dictionary.items() if val == value]
+
 
 class AgentsModel:
-
-    def __init__(self, order_pool_agents, order_agents, resource_agents, work_station_agents, warehouse_agents,
-                 transport_agents, scheduling_coordinator_agents, information_service_agents):
+    def __init__(
+        self,
+        order_pool_agents,
+        order_agents,
+        resource_agents,
+        work_station_agents,
+        warehouse_agents,
+        transport_agents,
+        scheduling_coordinator_agents,
+        information_service_agents,
+    ):
 
         self._order_pool_agents = order_pool_agents
         self._order_agents = order_agents
@@ -25,27 +34,45 @@ class AgentsModel:
     def update_agent_model_through_state_model(self, state_model):
         all_processes = state_model.get_all_processes()
         resources_required = self._get_resources_required(all_processes)
-        resource_entity_types_required = self._get_resource_entity_types_required(all_processes)
+        resource_entity_types_required = self._get_resource_entity_types_required(
+            all_processes
+        )
         all_resources = state_model.get_all_resources()
         for resource in all_resources:
             if resource.entity_type in resource_entity_types_required:
                 resources_required.add(resource)
-            elif resource.entity_type.super_entity_type in resource_entity_types_required:
+            elif (
+                resource.entity_type.super_entity_type in resource_entity_types_required
+            ):
                 resources_required.add(resource)
 
-        all_resource_agents = (self._resource_agents | self._work_station_agents |
-                               self._warehouse_agents | self._transport_agents)
+        all_resource_agents = (
+            self._resource_agents
+            | self._work_station_agents
+            | self._warehouse_agents
+            | self._transport_agents
+        )
 
-        resource_agent_match, resources_to_remove = (
-            self._match_resources_with_agents(all_resource_agents, resources_required))
-        resource_entity_types_required |= set(resource.entity_type
-                                              for resource in resources_required)
+        resource_agent_match, resources_to_remove = self._match_resources_with_agents(
+            all_resource_agents, resources_required
+        )
+        resource_entity_types_required |= set(
+            resource.entity_type for resource in resources_required
+        )
 
         resource_entity_types_agent_match, resource_entity_types_to_remove = (
-            self._match_resource_entity_types_with_agents(all_resource_agents, resource_entity_types_required))
+            self._match_resource_entity_types_with_agents(
+                all_resource_agents, resource_entity_types_required
+            )
+        )
 
-        self._adapt_agents(all_resource_agents, resource_entity_types_agent_match, resource_entity_types_to_remove,
-                           resource_agent_match, resources_to_remove)
+        self._adapt_agents(
+            all_resource_agents,
+            resource_entity_types_agent_match,
+            resource_entity_types_to_remove,
+            resource_agent_match,
+            resources_to_remove,
+        )
 
     def _get_resources_required(self, all_processes):
         resources_required = set()
@@ -86,11 +113,15 @@ class AgentsModel:
         resource_agent_match = {}
         for resource_required in resources_required:
             if resource_required.entity_type in resource_entity_types_agent_match:
-                resource_agent_match[resource_required] = resource_entity_types_agent_match[resource_required.entity_type]
+                resource_agent_match[resource_required] = (
+                    resource_entity_types_agent_match[resource_required.entity_type]
+                )
 
         return resource_agent_match, resources_to_remove
 
-    def _match_resource_entity_types_with_agents(self, all_resource_agents, resource_entity_types_required):
+    def _match_resource_entity_types_with_agents(
+        self, all_resource_agents, resource_entity_types_required
+    ):
 
         resource_entity_types_required_interim = resource_entity_types_required.copy()
         resource_entity_types_agent_match = {}
@@ -101,28 +132,45 @@ class AgentsModel:
 
                 resource_entity_types_agent_match[resource.entity_type] = resource_agent
                 if resource.entity_type.super_entity_type is not None:
-                    resource_entity_types_agent_match[resource.entity_type.super_entity_type] = resource_agent
+                    resource_entity_types_agent_match[
+                        resource.entity_type.super_entity_type
+                    ] = resource_agent
 
-        resource_entity_types_to_remove = (
-            set(resource_entity_types_agent_match.keys()).difference(resource_entity_types_required_interim))
+        resource_entity_types_to_remove = set(
+            resource_entity_types_agent_match.keys()
+        ).difference(resource_entity_types_required_interim)
 
         return resource_entity_types_agent_match, resource_entity_types_to_remove
 
-    def _adapt_agents(self, all_resource_agents, resource_entity_types_agent_match, resource_entity_types_to_remove,
-                      resource_agent_match, resources_to_remove):
+    def _adapt_agents(
+        self,
+        all_resource_agents,
+        resource_entity_types_agent_match,
+        resource_entity_types_to_remove,
+        resource_agent_match,
+        resources_to_remove,
+    ):
 
-        address_book_extension = resource_entity_types_agent_match | resource_agent_match   # ToDo
+        address_book_extension = (
+            resource_entity_types_agent_match | resource_agent_match
+        )  # ToDo
         address_book_removal = resource_entity_types_to_remove | resources_to_remove
 
         for (agent_type, agent_name), resource_agent in all_resource_agents.items():
-
             for resource_et in address_book_extension:
-                if resource_et.get_static_model_id()[1:] not in resource_agent.address_book:
-                    resource_agent.address_book[resource_et.get_static_model_id()[1:]] = resource_agent.name
+                if (
+                    resource_et.get_static_model_id()[1:]
+                    not in resource_agent.address_book
+                ):
+                    resource_agent.address_book[
+                        resource_et.get_static_model_id()[1:]
+                    ] = resource_agent.name
 
             for resource_et in address_book_removal:
                 if resource_et.get_static_model_id()[1:] in resource_agent.address_book:
-                    del resource_agent.address_book[resource_et.get_static_model_id()[1:]]
+                    del resource_agent.address_book[
+                        resource_et.get_static_model_id()[1:]
+                    ]
 
             resources_adapted = resource_agent._resources.copy()
             preferences_adapted = list(resource_agent.preferences.values())
@@ -134,9 +182,11 @@ class AgentsModel:
                     resources_changed = True
                     resources_adapted.remove(resource)
                     resources_removed.append(resource)
-            preferences_adapted = [preference
-                                    for preference in preferences_adapted
-                                    if preference.reference_objects[0] not in resources_removed]
+            preferences_adapted = [
+                preference
+                for preference in preferences_adapted
+                if preference.reference_objects[0] not in resources_removed
+            ]
 
             new_resources = get_keys_by_value(resource_agent_match, agent_name)
             for new_resource in new_resources:
@@ -144,9 +194,13 @@ class AgentsModel:
                     print("Add:", new_resource.name)
                     resources_changed = True
                     resources_adapted.append(new_resource)
-                    new_resource_preference = EntityPreference(reference_objects=[new_resource],
-                                                               accepted_time_horizont=self.accepted_time_horizont_preference)
+                    new_resource_preference = EntityPreference(
+                        reference_objects=[new_resource],
+                        accepted_time_horizont=self.accepted_time_horizont_preference,
+                    )
                     preferences_adapted.append(new_resource_preference)
 
             if resources_changed:
-                resource_agent.update_resource_related_variables(resources_adapted, preferences_adapted)
+                resource_agent.update_resource_related_variables(
+                    resources_adapted, preferences_adapted
+                )

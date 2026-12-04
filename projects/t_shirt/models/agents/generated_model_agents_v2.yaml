@@ -1,0 +1,20 @@
+order_pool:
+  name: order_pool_agent
+resource_agents:
+- name: label_attacher_et_name_agent
+  resources:
+  - label_attacher_ws_sr
+- name: dtg_printer_et_name_agent
+  resources:
+  - dtg_printer_ws_sr
+- name: warehouse_et_name_agent
+  resources:
+  - main_warehouse_w_sr
+- name: screen_printer_et_name_agent
+  resources:
+  - screen_printer_ws_sr
+- name: main_part_agv_et_name_agent
+  resources:
+  - main_part_agv0_nsr_amr
+  - main_part_agv1_nsr_amr
+  - main_part_agv2_nsr_amr

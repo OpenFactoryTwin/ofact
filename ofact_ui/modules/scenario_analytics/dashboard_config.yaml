@@ -1,0 +1,279 @@
+# This file was developed with AI assistance.
+# ─────────────────────────────────────────────────────────────────────────────
+# OFacT Workspace Dashboard Configuration
+# Common config for ALL projects — paths resolved dynamically
+# ─────────────────────────────────────────────────────────────────────────────
+
+dashboard:
+  title:    "OFacT Workflow Dashboard"
+  subtitle: "Simulate and analyze production workflows"
+  theme:    "BOOTSTRAP"
+  icons:    "FONT_AWESOME"
+  port:     8050
+  debug:    true
+
+
+# ── Default project (loaded on startup) ──────────────────────────────────────
+# base_module points to default project for initial function loading
+project:
+  base_module: "projects.t_shirt"
+  functions:
+    # Schedule / KPIs come from ofact (ADR 0039)
+    deserialize_model:        "ofact.planning_services.model_generation.persistence.deserialize_state_model"
+
+
+# ── Project structure validation ──────────────────────────────────────────────
+# Files/folders that MUST exist for simulation to be enabled
+project_structure:
+  # v1 main.py is no longer run from Scenario Analytics (E-022 T-0186)
+  required_files: []
+  required_folders:
+    - "models/state"
+    - "models/state/resource"
+
+
+# ── Workspace navigation ──────────────────────────────────────────────────────
+workspace:
+  base_path:         null        # auto-detected from app location
+  default_project:   "t_shirt"
+  default_subfolder: null        # t_shirt has no scenarios/ folder
+  default_scenario:  null
+  exclude:
+    - "aynik_checkpoints"
+    - "auf"
+    - "helper"
+  connected:
+    - "bicycle_world"
+    - "t_shirt"
+  scenario_config:
+    t_shirt:
+      factory_file: "t_shirt_factory"
+      agents_file:  "t_shirt_factory_agents"
+
+
+# ── Scenario color pool ───────────────────────────────────────────────────────
+scenarios:
+  color_pool:
+    - "#0d6efd"
+    - "#198754"
+    - "#fd7e14"
+    - "#6f42c1"
+    - "#20c997"
+    - "#e83e8c"
+    - "#0dcaf0"
+    - "#ffc107"
+
+
+# ── Data stores ───────────────────────────────────────────────────────────────
+stores:
+  shared:
+    - id: "scenarios-state"
+    - id: "all-scenarios-results"
+      data: {}
+
+  per_scenario:
+    - id: "schedule-data"
+    - id: "simulation-results"
+    - id: "simulation-running"
+      data: false
+    - id: "order-pool"
+
+# ── Use Case Template building blocks (ADR 0038) ─────────────────────────────
+# Areas of the Scenario Creation card (fixed set, display order) and the
+# editing panels. Input fields, KPIs and charts come from the sections below.
+use_case_catalog:
+  areas:
+    - id:         "base_models"
+      label:      "Base Models"
+      assignable: false
+      inputs:     ["factory-file", "agents-file"]
+    # Grouping area of the three State Model Adaption areas below; it
+    # holds no elements of its own
+    - id:         "state_model_adaption"
+      label:      "State Model Adaption"
+      assignable: false
+    - id:    "sales"
+      label: "Sales Area"
+      parent: "state_model_adaption"
+    - id:    "resource"
+      label: "Resource Area"
+      parent: "state_model_adaption"
+    - id:    "process"
+      label: "Process Area"
+      parent: "state_model_adaption"
+    # Editing area of the agent configuration: holds the "agent-control"
+    # panel (the configurator's Control sections)
+    - id:    "agents_model"
+      label: "Agents Model Adaption"
+    - id:    "simulation_parameters"
+      label: "Simulation Configuration"
+  # Inputs of the config section that are never shown
+  hidden_inputs: ["schedule-name"]
+  # Editing panels of the State Model Adaption areas and of the Agents
+  # Model Adaption area (the configurator's Control sections)
+  panels:
+    - id:    "resource-duplication"
+      label: "New Resource"
+    - id:    "resource-failures"
+      label: "Resource Failures"
+    - id:    "process-model"
+      label: "Process Model"
+    - id:    "agent-control"
+      label: "Control"
+
+# ── Dashboard sections ────────────────────────────────────────────────────────
+sections:
+
+  - id:           "config"
+    order:        3
+    title:        "Scenario Creation"
+    icon:         "fas fa-cog"
+    per_scenario: true
+    components:
+      # ── Section: Base Models ──────────────────────────────────────────────
+      - type:     "text_input"
+        id:       "factory-file"
+        label:    "State Model"
+        default:  "t_shirt_factory"
+        disabled: false
+        width:    4
+
+      - type:     "text_input"
+        id:       "agents-file"
+        label:    "Agents Model"
+        default:  "t_shirt_factory_agents"
+        disabled: false
+        width:    4
+
+      # ── Section: Sales Area (exactly one order source) ────────────────────
+      - type:    "radio_order_source"
+        id:      "order-source"
+        label:   "Sales Area — Order Source"
+        width:   12
+
+      - type:     "text_input"
+        id:       "order-notification-file"
+        label:    "Order Notifications File"
+        default:  ""
+        disabled: false
+        width:    4
+
+      # ── Section: Resource Area (availability plan, required) ──────────────
+      - type:     "text_input"
+        id:       "schedule-name"
+        label:    "Schedule Name"
+        default:  "schedule_s1.xlsx"
+        disabled: true
+        width:    4
+
+      - type:    "dropdown_input"
+        id:      "availability-plan"
+        label:   "Availability Plan"
+        width:   4
+
+      # ── Section: Simulation Configuration ──────────────────────────────────
+      - type:    "datetime_input"
+        id:      "start-datetime"
+        label:   "Start Timestamp"
+        default: "2025-07-04T07:00"
+        width:   4
+
+      - type:    "radio_stop_criterion"
+        id:      "stop-criterion"
+        label:   "Stopping Criterion"
+        width:   12
+
+      - type:    "number_input"
+        id:      "time-limit"
+        label:   "Time Limit"
+        default: 10
+        min:     1
+        max:     100000
+        width:   4
+
+      - type:    "dropdown_input"
+        id:      "time-limit-unit"
+        label:   "Time Limit Unit"
+        default: "h"
+        width:   4
+
+      # Order Count: the release cap of the 'Order Count' stopping
+      # criterion (shown only for it, files.py toggles the wrapper);
+      # under 'Time Limit' it stays the generator amount as the
+      # hidden default
+      - type:    "number_input"
+        id:      "order-amount"
+        label:   "Order Count"
+        default: 10
+        min:     0
+        max:     500
+        width:   4
+
+  - id:           "simulation"
+    order:        4
+    title:        "Run Simulation"
+    icon:         "fas fa-play"
+    per_scenario: true
+    components:
+      - type:  "run_button"
+        id:    "run-simulation"
+        label: "Start Simulation"
+        icon:  "fas fa-rocket"
+        color: "success"
+        size:  "lg"
+        simulation:
+          result_file:      "results/small_7.pkl"
+          work_in_process:  7
+
+  - id:             "results"
+    order:          5
+    title:          "Results & Analysis"
+    icon:           "fas fa-chart-bar"
+    per_scenario:   true
+    show_condition: "simulation_completed"
+    components:
+
+      - type: "kpi_row"
+        id:   "kpi-cards"
+        kpis:
+          - id:          "delivery_reliability"
+            title:       "Delivery Reliability"
+            format:      "{:.0f}%"
+            color:       "success"
+            data_source: "delivery_reliability"
+
+          - id:          "orders_completed"
+            title:       "Orders Completed / Total"
+            format:      "{}"
+            color:       "primary"
+            calculation: "f\"{results['orders_finished']}/{results['total_orders']}\""
+
+          - id:          "actual_hours_display"
+            title:       "Actual Hours"
+            format:      "{:.1f}h"
+            color:       "info"
+            data_source: "actual_hours"
+
+          - id:          "planned_hours_display"
+            title:       "Planned Hours"
+            format:      "{:.1f}h"
+            color:       "warning"
+            data_source: "planned_hours"
+
+      - type:        "bar_chart"
+        id:          "utilization-resource-chart"
+        title:       "📊 Resource Capacity Utilization"
+        data_source: "utilization"
+        x:           "Resource Name"
+        y:           "Resource Capacity Utilization"
+        height:      450
+
+      - type:        "timeline_chart"
+        id:          "schedule-timeline"
+        title:       "📅 Resource Schedule"
+        data_source: "schedule"
+        x_start:     "start"
+        x_end:       "end"
+        y:           "resource"
+        color:       "order"
+        height:      450

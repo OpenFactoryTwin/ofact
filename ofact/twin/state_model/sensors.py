@@ -25,7 +25,7 @@ Classes:
 
 # Imports Part 1: Standard Imports
 import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 # Imports Part 2: PIP Imports
 # Imports Part 3: Project Imports
@@ -33,6 +33,9 @@ from ofact.twin.state_model.basic_elements import DigitalTwinObject
 
 if TYPE_CHECKING:
     from ofact.twin.state_model.entities import Entity
+else:
+    # Fallback to keep runtime import safe; py2puml still sees the names
+    Entity = Any  # type: ignore
 
 
 class Sensor(DigitalTwinObject):
@@ -43,12 +46,17 @@ class Sensor(DigitalTwinObject):
     data: dictionary to save the data (e.g. key=timestamp and value=measured value)
     """
 
-    def __init__(self,
-                 identification: int,
-                 name: str,
-                 entity: Entity,
-                 external_identifications: dict = {}):
-        super().__init__(identification=identification, external_identifications=external_identifications)
+    def __init__(
+        self,
+        identification: int,
+        name: str,
+        entity: Entity,
+        external_identifications: dict = {},
+    ):
+        super().__init__(
+            identification=identification,
+            external_identifications=external_identifications,
+        )
         self.name: str = name
         self.entity: Entity = entity
         self.data = {}

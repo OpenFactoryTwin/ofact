@@ -1,0 +1,11 @@
+/* Factotum agent button – pulses until first interaction. */
+@keyframes factotum-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(41, 128, 185, 0.70); }
+    70%  { box-shadow: 0 0 0 8px rgba(41, 128, 185, 0.00); }
+    100% { box-shadow: 0 0 0 0 rgba(41, 128, 185, 0.00); }
+}
+
+.factotum-blink {
+    animation: factotum-pulse 1.4s ease-out infinite;
+    border-color: #2980b9 !important;
+}

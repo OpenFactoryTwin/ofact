@@ -15,6 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Persist scenario analytics data base to a sql data_base (e.g. postgres)
 """
+
 # Imports Part 1: Standard Imports
 from __future__ import annotations
 from typing import TYPE_CHECKING, Optional
@@ -35,28 +36,36 @@ if TYPE_CHECKING:
 # Imports Part 3: Project Imports
 
 
-def _get_query_statement(table_name, start_time: Optional[datetime] = None,
-                         end_time: Optional[datetime] = None, scenario_identification: str = None):
+def _get_query_statement(
+    table_name,
+    start_time: Optional[datetime] = None,
+    end_time: Optional[datetime] = None,
+    scenario_identification: str = None,
+):
     """
     Define the sql query to read from the database, restricted by the start time, end time and the scenario id.
     # ToDo: testing required ...
     """
 
-    sql_query = (f'SELECT * FROM "{table_name}" '
-                 f'WHERE "Scenario_ID" = \'{scenario_identification}\'')
+    sql_query = (
+        f'SELECT * FROM "{table_name}" '
+        f"WHERE \"Scenario_ID\" = '{scenario_identification}'"
+    )
 
-    if table_name == 'PROCESS_EXECUTION':
+    if table_name == "PROCESS_EXECUTION":
         if start_time or end_time:
-            sql_query += ' AND'
+            sql_query += " AND"
 
         if start_time is not None:
-            sql_query += f' "Start Time" > \'{start_time}\' OR "Start Time" = \'{end_time}\''
+            sql_query += (
+                f" \"Start Time\" > '{start_time}' OR \"Start Time\" = '{end_time}'"
+            )
 
         if end_time is not None:
             if start_time is not None:
-                sql_query += ' OR'
+                sql_query += " OR"
 
-            sql_query += f' "End Time" < \'{end_time}\' OR "End Time" = \'{end_time}\''
+            sql_query += f" \"End Time\" < '{end_time}' OR \"End Time\" = '{end_time}'"
 
     # ToDo: the other tables should use the process executions ids and the order ids available
     #  from the PROCESS_EXECUTION table
@@ -65,14 +74,15 @@ def _get_query_statement(table_name, start_time: Optional[datetime] = None,
 
 
 class DataBaseController:
-
-    def __init__(self,
-                 host: str = "127.0.0.1",
-                 port: int = 5432,
-                 database="data_base",
-                 user: str = "postgres",
-                 password: str = "postgres",
-                 table_data_types_list: dict[str, pd.DataFrame] = None):
+    def __init__(
+        self,
+        host: str = "127.0.0.1",
+        port: int = 5432,
+        database="data_base",
+        user: str = "postgres",
+        password: str = "postgres",
+        table_data_types_list: dict[str, pd.DataFrame] = None,
+    ):
         self.host = host
         self.port = port
         self.database = database
@@ -93,11 +103,13 @@ class DataBaseController:
     def connect(self, database=None):
         if database is None:
             database = self.database
-        self.conn = psycopg2.connect(host=self.host,
-                                     port=self.port,
-                                     database=database,
-                                     user=self.user,
-                                     password=self.password)
+        self.conn = psycopg2.connect(
+            host=self.host,
+            port=self.port,
+            database=database,
+            user=self.user,
+            password=self.password,
+        )
         self.cur = self.conn.cursor()
 
     def disconnect(self):
@@ -109,8 +121,10 @@ class DataBaseController:
     def check_database_exists(self, database):
         try:
             # Connect to the 'postgres' database to check for the existence of the target database
-            self.connect(database='postgres')
-            self.cur.execute("SELECT 1 FROM pg_catalog.pg_database WHERE datname = %s", (database,))
+            self.connect(database="postgres")
+            self.cur.execute(
+                "SELECT 1 FROM pg_catalog.pg_database WHERE datname = %s", (database,)
+            )
             exists = self.cur.fetchone()
             self.disconnect()
             return exists is not None
@@ -126,7 +140,7 @@ class DataBaseController:
 
         try:
             # Connect to the 'postgres' database to create the new database
-            self.connect(database='postgres')
+            self.connect(database="postgres")
             self.conn.autocommit = True
             self.cur.execute(f"CREATE DATABASE {database}")
             print(f"Database '{database}' created successfully.")
@@ -188,8 +202,10 @@ class DataBaseController:
 
     def insert_data(self, table_name, df):
 
-        data = [tuple(elem if elem == elem else None for elem in row)
-                for row in df.itertuples(index=False)]
+        data = [
+            tuple(elem if elem == elem else None for elem in row)
+            for row in df.itertuples(index=False)
+        ]
 
         columns = ", ".join(f'"{"_".join(col.split(" "))}"' for col in df.columns)
 
@@ -201,7 +217,9 @@ class DataBaseController:
         except Exception as e:
             print(f"Error occurred during bulk insertion: {e}")
             placeholders = ", ".join("%s" for _ in df.columns)
-            insert_query = f'INSERT INTO "{table_name}" ({columns}) VALUES ({placeholders})'
+            insert_query = (
+                f'INSERT INTO "{table_name}" ({columns}) VALUES ({placeholders})'
+            )
 
             try:
                 for row in data:
@@ -232,19 +250,34 @@ class DataBaseController:
 
         self.disconnect()
 
-    def read_tables(self, table_names: list[str], start_time: Optional[datetime] = None,
-                    end_time: Optional[datetime] = None, scenario_identification: str = None) -> (
-            dict[str, pd.DataFrame]):
+    def read_tables(
+        self,
+        table_names: list[str],
+        start_time: Optional[datetime] = None,
+        end_time: Optional[datetime] = None,
+        scenario_identification: str = None,
+    ) -> dict[str, pd.DataFrame]:
 
-        table_output = {table_name: self.read_table(table_name, start_time, end_time, scenario_identification)
-                        for table_name in table_names}
+        table_output = {
+            table_name: self.read_table(
+                table_name, start_time, end_time, scenario_identification
+            )
+            for table_name in table_names
+        }
 
         return table_output
 
-    def read_table(self, table_name, start_time: Optional[datetime] = None,
-                   end_time: Optional[datetime] = None, scenario_identification: str = None):
+    def read_table(
+        self,
+        table_name,
+        start_time: Optional[datetime] = None,
+        end_time: Optional[datetime] = None,
+        scenario_identification: str = None,
+    ):
         self.connect()
-        query = _get_query_statement(table_name, start_time, end_time, scenario_identification)
+        query = _get_query_statement(
+            table_name, start_time, end_time, scenario_identification
+        )
         df = pd.read_sql_query(query, self.conn)
         self.disconnect()
         return df

@@ -218,7 +218,7 @@ Bin and screws.
 > In the transformation model only the root nodes are stored.
 
 <div align="center">
-  <img src="docs/assets/imgs/transformations legend.png" width="600" height="300" />
+  <img src="docs/assets/imgs/transformations legend.png" width="300" height="300" />
   <h3>Legend</h3>
 
 
@@ -248,7 +248,7 @@ Bin and screws.
 > 
 > ***(5) Blank Processing:***
 > 
-> A blank is processed to a main entity. 
+> A blank is processed to a main entity (main entity -> main entity (entity_type changes). 
 > This means no additional materials are added to the entity, but the part properties change.
 > E.g., a handlebar rod is bend to a handlebar.
 > 
@@ -260,7 +260,8 @@ Bin and screws.
 > 
 
 <div align="center">
-  <img src="docs/assets/imgs/transformations II.png" width="400" height="400" />
+  <img src="docs/assets/imgs/transformations II.png" width="1000" height="4
+600" />
   <h3>Transformation II</h3>
 </div>
 
@@ -270,9 +271,9 @@ Bin and screws.
 > Therefore, a part or a resource (main entity) is linked with its carrier resource.
 > E.g., a part is stored in a box or a box is stored on an AGV.
 > 
-> ***(8) Unsupport:***
+> ***(8) (Un-)support:***
 > 
-> The unsupport is used to undo the support action.
+> The (un-)support is used to undo the support action.
 > E.g., a part is removed from a box, or a box is removed from an AGV it is situated in.
 > 
 > ***(9) Assembly with support:***

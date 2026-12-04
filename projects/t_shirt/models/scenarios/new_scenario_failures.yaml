@@ -1,0 +1,100 @@
+# Changes compared with the base models:
+#   - Orders reset for a fresh start
+#   - Duplicated from "new_scenario"
+#   - Failure model screen_printer_ws_sr: MTTF 300 min, MTTR 45 min
+#   - Removed the failure model of screen_printer_ws_sr
+#   - Failure model dtg_printer_ws_sr: MTTF 300 min, MTTR 45 min
+#   - Failures on, seed 1
+version: 1
+scenario:
+  name: new_scenario_failures
+  state_model: ../state/generated_model_new_scenario_failures.xlsx
+  start: '2026-12-07T07:00:00'
+  agent_model: ../agents/generated_model_agents_v2.yaml
+  end:
+    time_limit: 24h
+    all_orders_finished: true
+  tick: 1s
+runtime:
+  time_provider: in_process
+  transport: in_process
+profile: fast
+system:
+  oa_mode: per_order
+  oa_pool_size: 1
+release:
+  trigger:
+    interval: 1.0
+    mode: event
+  criterion:
+    type: CONWIP
+    target_con_wip: 4
+    wip_measure: RELEASED_ORDERS_IN_PROGRESS
+  priority:
+    strategy: urgency
+    descending: true
+  execution:
+    max_simultaneously_released: 1
+    max_await_ticks: 3
+  termination:
+    max_simulation_time: null
+    max_released_orders: 100
+  init:
+    seed_orders: true
+    reconstruct_wip: true
+order_agent:
+  negotiation:
+    response_mode: confirmation
+    commitment: fix
+    time_preference: asap
+    reply_deadline: 5min
+  request_timing:
+    depth_n: 1
+    anchor: start
+    lead_time: null
+  parallelism: 1
+  retry_budget: 1
+  retry_shift: 1min
+  plan_depth: processes_only
+  max_recursion_depth: 5
+  kit_policy: all_or_nothing
+  feasibility_strategy: rule
+  offer_evaluation_strategy: rule
+  vap_selection_strategy: rule
+  source_selection_strategy: rule
+  vap_selection_rule: id
+  utilization_horizon: 1h
+resource_agent:
+  negotiation:
+    response_mode: confirmation
+    commitment: fix
+    time_preference: asap
+    reply_deadline: 5min
+  proposals_per_request: 1
+  supported_commitments:
+  - fix
+  reservation_hold_time: 5min
+  max_branches_per_request: 1
+  allocation_mode:
+    main_resource: pre-planned
+    further_resources: pre-planned
+    main_part: pre-planned
+    order_specific_parts: pre-planned
+    standard_parts: dispatched
+  shift_window_on_late_supply: false
+  try_alternative_on_no_supplier: false
+  recommit_on_deviation: false
+  resource_model_strategy: rule
+  branch_ranking_strategy: rule
+  supply_rating_strategy: rule
+engine:
+  start_mode: pull_forward
+  max_pull_forward: null
+  max_delay: null
+  failure_policy: advance
+  failure_policy_overrides: {}
+  working_time_start: majority
+  max_overtime: 5min
+  failures:
+    enabled: true
+    seed: 1

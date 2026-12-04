@@ -11,7 +11,9 @@ from typing import TYPE_CHECKING, Dict, List, Union, Optional
 import numpy as np
 import pandas as pd
 
-from ofact.twin.agent_control.behaviours.planning.tree.helpers import get_overlaps_periods
+from ofact.twin.agent_control.behaviours.planning.tree.helpers import (
+    get_overlaps_periods,
+)
 from ofact.twin.state_model.entities import Resource, Part, EntityType
 from ofact.twin.state_model.processes import ProcessExecution
 
@@ -20,9 +22,13 @@ from ofact.twin.state_model.processes import ProcessExecution
 
 if TYPE_CHECKING:
     from ofact.twin.state_model.entities import StationaryResource
-    from ofact.twin.agent_control.behaviours.planning.tree.preference import ProcessExecutionPreference
+    from ofact.twin.agent_control.behaviours.planning.tree.preference import (
+        ProcessExecutionPreference,
+    )
 
-LinkTypes = Enum('LinkTypes', 'LOOSE FIXED', qualname='ProcessExecutionsPath.LINK_TYPES')
+LinkTypes = Enum(
+    "LinkTypes", "LOOSE FIXED", qualname="ProcessExecutionsPath.LINK_TYPES"
+)
 
 
 class ProcessExecutionsComponent(metaclass=ABCMeta):
@@ -38,12 +44,21 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         cls.next_node_part_identification += 1
         return node_part_identification
 
-    def __init__(self, goal: ProcessExecution | EntityType = None,
-                 origin=None, destination=None,
-                 goal_item=None, process_executions_components_parent=None, process_executions_components=None,
-                 issue_id=None, process_execution_id=None,
-                 reference_preference: None | ProcessExecutionPreference = None,
-                 node_identification=None, cfp_path: list[tuple] = None, type_=Type.STANDARD):
+    def __init__(
+        self,
+        goal: ProcessExecution | EntityType = None,
+        origin=None,
+        destination=None,
+        goal_item=None,
+        process_executions_components_parent=None,
+        process_executions_components=None,
+        issue_id=None,
+        process_execution_id=None,
+        reference_preference: None | ProcessExecutionPreference = None,
+        node_identification=None,
+        cfp_path: list[tuple] = None,
+        type_=Type.STANDARD,
+    ):
         """
         A logical path of process_executions_components (e.g. transport that passes stations) that contains at minimum
         one process_execution and reach goals. The explicit participation to these goals is done by
@@ -61,7 +76,9 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
 
         self.cfp_path = cfp_path
         if node_identification is None:
-            node_identification = ProcessExecutionsComponent.get_node_part_identification()
+            node_identification = (
+                ProcessExecutionsComponent.get_node_part_identification()
+            )
         self.node_identification = node_identification
 
         # currently for simplicity only one goal considered
@@ -71,18 +88,23 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         self.origin: Optional[StationaryResource] = origin
         self.destination: Optional[StationaryResource] = destination
 
-        self.process_executions_components_parent: Union[ProcessExecutionsPath, ProcessExecutionsVariant] = \
-            process_executions_components_parent
+        self.process_executions_components_parent: Union[
+            ProcessExecutionsPath, ProcessExecutionsVariant
+        ] = process_executions_components_parent
 
         if process_executions_components is None:
             process_executions_components = {}
         self._add_process_executions_component_parent(process_executions_components)
-        self.process_executions_components: (
-            Dict[Union[Part, Resource, ProcessExecution],
-            List[Union[ProcessExecutionsPath, ProcessExecution, ProcessExecutionsVariant]]]) = (
-            process_executions_components)
+        self.process_executions_components: Dict[
+            Union[Part, Resource, ProcessExecution],
+            List[
+                Union[ProcessExecutionsPath, ProcessExecution, ProcessExecutionsVariant]
+            ],
+        ] = process_executions_components
 
-        self.reference_preference: Optional[ProcessExecutionPreference] = reference_preference
+        self.reference_preference: Optional[ProcessExecutionPreference] = (
+            reference_preference
+        )
 
         self.process_execution_id = process_execution_id
         self.issue_id = issue_id
@@ -113,9 +135,13 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
 
     def get_process_executions_components_lst(self):
 
-        process_executions_components_nested = list(self.process_executions_components.values())
+        process_executions_components_nested = list(
+            self.process_executions_components.values()
+        )
         if process_executions_components_nested:
-            process_executions_components_lst = reduce(concat, process_executions_components_nested)
+            process_executions_components_lst = reduce(
+                concat, process_executions_components_nested
+            )
         else:
             process_executions_components_lst = []
 
@@ -127,7 +153,12 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         for process_execution_component in self.get_process_executions_components_lst():
             process_execution_component.add_path_ids(path_id)
 
-    def merge_horizontal(self, preferences_before, connector_object_entity_type=None, shift_time_needed=False):
+    def merge_horizontal(
+        self,
+        preferences_before,
+        connector_object_entity_type=None,
+        shift_time_needed=False,
+    ):
         if isinstance(self, ProcessExecutionsPath):
             path_link_type = LinkTypes.FIXED
         elif isinstance(self, ProcessExecutionsVariant):
@@ -137,15 +168,20 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
 
         shift_time = None
         if shift_time_needed and self.process_executions_components:
-            last_accepted_time_periods_adapted = \
-                self.process_executions_components[-1].reference_preference.get_accepted_time_periods()
+            last_accepted_time_periods_adapted = self.process_executions_components[
+                -1
+            ].reference_preference.get_accepted_time_periods()
             if last_accepted_time_periods_adapted is not None:
-                shift_time = self.process_executions_components[-1].reference_preference.get_shift_time()
+                shift_time = self.process_executions_components[
+                    -1
+                ].reference_preference.get_shift_time()
 
-        self.reference_preference.merge_horizontal(preferences_before=preferences_before,
-                                                   connector_object_entity_type=connector_object_entity_type,
-                                                   path_link_type=path_link_type,
-                                                   shift_time=shift_time)
+        self.reference_preference.merge_horizontal(
+            preferences_before=preferences_before,
+            connector_object_entity_type=connector_object_entity_type,
+            path_link_type=path_link_type,
+            shift_time=shift_time,
+        )
 
     def feasible(self):
         """Check if the execution is possible"""
@@ -166,17 +202,28 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
 
     def _add_process_executions_component_parent(self, process_executions_components):
         """Add a process execution component (self) as a parent in the process_executions_components"""
-        for goal, process_executions_components_lst in process_executions_components.items():
+        for (
+            goal,
+            process_executions_components_lst,
+        ) in process_executions_components.items():
             for process_executions_component in process_executions_components_lst:
                 process_executions_component.process_executions_components_parent = self
 
     def replace_node_pre_path(self, new_path):
         """Used to create a new alternative based on further subtrees given"""
-        new_path_idx = [idx for idx, (cfp_id, alternative_id) in enumerate(self.node_identification)
-                        if cfp_id == new_path[-1][0]][0]
-        self.node_identification = new_path[:new_path_idx + 1] + self.node_identification[new_path_idx + 1:]
+        new_path_idx = [
+            idx
+            for idx, (cfp_id, alternative_id) in enumerate(self.node_identification)
+            if cfp_id == new_path[-1][0]
+        ][0]
+        self.node_identification = (
+            new_path[: new_path_idx + 1] + self.node_identification[new_path_idx + 1 :]
+        )
 
-        for goal, process_executions_component_lst in self.process_executions_components:
+        for (
+            goal,
+            process_executions_component_lst,
+        ) in self.process_executions_components:
             for process_executions_component in process_executions_component_lst:
                 if isinstance(process_executions_component, ProcessExecutionsComponent):
                     process_executions_component.replace_node_pre_path(new_path)
@@ -187,18 +234,23 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
 
     def get_process_executions_components_preferences(self):
         """Get the process_executions_components_preferences for all process_executions_components"""
-        process_executions_components_preferences = \
-            [process_executions_component.get_preference()
-             for process_executions_component in self.get_process_executions_components_lst()]
+        process_executions_components_preferences = [
+            process_executions_component.get_preference()
+            for process_executions_component in self.get_process_executions_components_lst()
+        ]
 
         return process_executions_components_preferences
 
     def get_preference_process_executions_component(self, process_executions_component):
         """Get the preference for a process_executions_component/ children"""
         preference_process_executions_component = None
-        for process_executions_component_self in self.get_process_executions_components_lst():
+        for (
+            process_executions_component_self
+        ) in self.get_process_executions_components_lst():
             if process_executions_component_self == process_executions_component:
-                preference_process_executions_component = process_executions_component.get_preference()
+                preference_process_executions_component = (
+                    process_executions_component.get_preference()
+                )
                 break
 
         return preference_process_executions_component
@@ -207,7 +259,9 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         """:return: preferences, duration, support_time"""
 
         entity_type = self.get_entity_type()
-        return self.reference_preference.get_preferences_with_durations(entity_type=entity_type)
+        return self.reference_preference.get_preferences_with_durations(
+            entity_type=entity_type
+        )
 
     def get_origin(self):
         """Get the origin stored in the preference"""
@@ -236,8 +290,12 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         len_accepted_time_periods = accepted_time_periods.shape[0]
         start_times = np.repeat(time_slot[0], len_accepted_time_periods)
         end_times = np.repeat(time_slot[1], len_accepted_time_periods)
-        mask = (accepted_time_periods[:, 0] <= start_times) & (start_times <= accepted_time_periods[:, 1]) & \
-               (accepted_time_periods[:, 0] <= end_times) & (end_times <= accepted_time_periods[:, 1])
+        mask = (
+            (accepted_time_periods[:, 0] <= start_times)
+            & (start_times <= accepted_time_periods[:, 1])
+            & (accepted_time_periods[:, 0] <= end_times)
+            & (end_times <= accepted_time_periods[:, 1])
+        )
         end_time_accepted_time_periods = accepted_time_periods[mask]
 
         if not end_time_accepted_time_periods.any():
@@ -250,7 +308,9 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
 
     def duplicate(self):
         duplicate = self.copy()
-        duplicate.node_identification = ProcessExecutionsComponent.get_node_part_identification()
+        duplicate.node_identification = (
+            ProcessExecutionsComponent.get_node_part_identification()
+        )
 
         return duplicate
 
@@ -262,13 +322,18 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         attribute are possible
         """
         process_executions_variant_copy = copy(self)
-        process_executions_variant_copy.process_executions_components = \
-            {goal: process_execution_components_lst.copy()
-             for goal, process_execution_components_lst in self.process_executions_components.items()}
-        process_executions_variant_copy.process_executions_components_parent = self.process_executions_components_parent
+        process_executions_variant_copy.process_executions_components = {
+            goal: process_execution_components_lst.copy()
+            for goal, process_execution_components_lst in self.process_executions_components.items()
+        }
+        process_executions_variant_copy.process_executions_components_parent = (
+            self.process_executions_components_parent
+        )
         if self.price is not None:
             process_executions_variant_copy.price = self.price.copy()
-        process_executions_variant_copy.reference_preference = self.reference_preference.get_copy()
+        process_executions_variant_copy.reference_preference = (
+            self.reference_preference.get_copy()
+        )
         process_executions_variant_copy.goal = self.goal
         process_executions_variant_copy.goal_item = self.goal_item
         process_executions_variant_copy.cfp_path = copy(self.cfp_path)
@@ -291,8 +356,10 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         """Determine if the price should be calculated"""
 
         change_occurred = False
-        changes_occurred = [process_executions_component._trigger_price_determination()
-                            for process_executions_component in self.get_process_executions_components_lst()]
+        changes_occurred = [
+            process_executions_component._trigger_price_determination()
+            for process_executions_component in self.get_process_executions_components_lst()
+        ]
         if sum(changes_occurred):
             self._determine_price()
             change_occurred = True
@@ -319,16 +386,23 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         """Create and plt a visualization of the tree"""
         raise NotImplementedError("UPDATE needed")
 
-        graph_dict = {self._get_node_description(): [branch._get_node_description()
-                                                     for branch in self.process_executions_components]}
+        graph_dict = {
+            self._get_node_description(): [
+                branch._get_node_description()
+                for branch in self.process_executions_components
+            ]
+        }
         frontier_nodes = self.process_executions_components
         while True:
             new_frontier_nodes = []
             for branch in frontier_nodes:
                 new_frontier_nodes.extend(branch.process_executions_components)
-                graph_dict.setdefault(branch._get_node_description(),
-                                      []).extend([branch._get_node_description()
-                                                  for branch in branch.process_executions_components])
+                graph_dict.setdefault(branch._get_node_description(), []).extend(
+                    [
+                        branch._get_node_description()
+                        for branch in branch.process_executions_components
+                    ]
+                )
 
             if not new_frontier_nodes:
                 break
@@ -339,19 +413,32 @@ class ProcessExecutionsComponent(metaclass=ABCMeta):
         #            output_path='./debugging_images/component_tree.png')  # can be found in the project folder
 
     def _get_node_description(self):
-        accepted_time_periods = np.array2string(self.reference_preference.get_accepted_time_periods(), precision=2,
-                                                separator=',', suppress_small=True)
+        accepted_time_periods = np.array2string(
+            self.reference_preference.get_accepted_time_periods(),
+            precision=2,
+            separator=",",
+            suppress_small=True,
+        )
         return str(self.node_identification) + " \n" + accepted_time_periods
 
 
 class ProcessExecutionsVariant(ProcessExecutionsComponent):
-
-    def __init__(self, issue_id=None, process_execution_id=None, goal=None,
-                 process_executions_components_parent=None, process_executions_components=None,
-                 origin=None, destination=None,
-                 precondition_process_executions_components=None,
-                 goal_item=None, reference_preference=None,
-                 node_identification=None, cfp_path=None, type_=ProcessExecutionsComponent.Type.STANDARD):
+    def __init__(
+        self,
+        issue_id=None,
+        process_execution_id=None,
+        goal=None,
+        process_executions_components_parent=None,
+        process_executions_components=None,
+        origin=None,
+        destination=None,
+        precondition_process_executions_components=None,
+        goal_item=None,
+        reference_preference=None,
+        node_identification=None,
+        cfp_path=None,
+        type_=ProcessExecutionsComponent.Type.STANDARD,
+    ):
         """
         Combines parallel process_executions_components
         example given: assembly of a bicycle frame that needs different resources like assembly station, employee, etc.
@@ -364,44 +451,69 @@ class ProcessExecutionsVariant(ProcessExecutionsComponent):
         (additional to the process_executions_components list).
         """
         super(ProcessExecutionsVariant, self).__init__(
-            goal=goal, goal_item=goal_item, process_executions_components=process_executions_components,
-            origin=origin, destination=destination,
+            goal=goal,
+            goal_item=goal_item,
+            process_executions_components=process_executions_components,
+            origin=origin,
+            destination=destination,
             process_executions_components_parent=process_executions_components_parent,
-            reference_preference=reference_preference, issue_id=issue_id, process_execution_id=process_execution_id,
-            node_identification=node_identification, cfp_path=cfp_path, type_=type_)
+            reference_preference=reference_preference,
+            issue_id=issue_id,
+            process_execution_id=process_execution_id,
+            node_identification=node_identification,
+            cfp_path=cfp_path,
+            type_=type_,
+        )
 
         if precondition_process_executions_components is None:
             precondition_process_executions_components = []
-        self.precondition_process_executions_components = precondition_process_executions_components
+        self.precondition_process_executions_components = (
+            precondition_process_executions_components
+        )
         self.predecessors = []
 
     def copy(self):
         """Returns a copy of the process_executions_variant"""
 
         process_executions_variant_copy = super(ProcessExecutionsVariant, self).copy()
-        process_executions_variant_copy.precondition_process_executions_components = \
+        process_executions_variant_copy.precondition_process_executions_components = (
             copy(self.precondition_process_executions_components)
+        )
         process_executions_variant_copy.predecessors = copy(self.predecessors)
         return process_executions_variant_copy
 
-    def add_precondition_process_executions_components(self, proces_executions_components):
+    def add_precondition_process_executions_components(
+        self, proces_executions_components
+    ):
         """Add the process_executions_components and assign them as preconditions"""
 
         self.add_process_executions_components(proces_executions_components)
-        precondition_process_executions_components = reduce(concat, list(proces_executions_components.values()))
-        self.precondition_process_executions_components.extend(precondition_process_executions_components)
+        precondition_process_executions_components = reduce(
+            concat, list(proces_executions_components.values())
+        )
+        self.precondition_process_executions_components.extend(
+            precondition_process_executions_components
+        )
 
     def get_partial_order(self):
         """Return the partial order of the process_executions_variant
         (the precondition_process_executions_components should be executed
         before the main_process_executions_components)"""
 
-        precondition_process_executions_components = self.precondition_process_executions_components
-        process_executions_components = reduce(concat, list(self.process_executions_components.values()))
-        main_process_executions_components = \
-            set(process_executions_components).difference(precondition_process_executions_components)
+        precondition_process_executions_components = (
+            self.precondition_process_executions_components
+        )
+        process_executions_components = reduce(
+            concat, list(self.process_executions_components.values())
+        )
+        main_process_executions_components = set(
+            process_executions_components
+        ).difference(precondition_process_executions_components)
 
-        return precondition_process_executions_components, main_process_executions_components
+        return (
+            precondition_process_executions_components,
+            main_process_executions_components,
+        )
 
     def get_final_time_slot(self):
         final_time_slot = self.reference_preference.accepted_time_periods_adapted[0]
@@ -415,12 +527,24 @@ class ProcessExecutionsVariant(ProcessExecutionsComponent):
         """
         accepted_time_periods = []
         time_period_restrictions = []
-        for process_executions_component in self.get_process_executions_components_lst():
-            if process_executions_component.path_link_type == ProcessExecutionsPath.LINK_TYPES.FIXED:
-                accepted_time_period = process_executions_component.get_accepted_time_periods()
+        for (
+            process_executions_component
+        ) in self.get_process_executions_components_lst():
+            if (
+                process_executions_component.path_link_type
+                == ProcessExecutionsPath.LINK_TYPES.FIXED
+            ):
+                accepted_time_period = (
+                    process_executions_component.get_accepted_time_periods()
+                )
                 accepted_time_periods.append(accepted_time_period)
-            elif process_executions_component.path_link_type == ProcessExecutionsPath.LINK_TYPES.LOOSE:
-                accepted_time_period = process_executions_component.get_accepted_time_periods()
+            elif (
+                process_executions_component.path_link_type
+                == ProcessExecutionsPath.LINK_TYPES.LOOSE
+            ):
+                accepted_time_period = (
+                    process_executions_component.get_accepted_time_periods()
+                )
                 if not accepted_time_period.size:
                     raise Exception
                     self.reference_preference.accepted_time_periods = np.array([])
@@ -435,14 +559,17 @@ class ProcessExecutionsVariant(ProcessExecutionsComponent):
         # print("Accepted_time_periods: ", accepted_time_periods)
         last_accepted_time_period = accepted_time_periods[0]
         for idx in range(1, len(accepted_time_periods)):
-            last_accepted_time_period = \
-                get_overlaps_periods(last_accepted_time_period, accepted_time_periods[idx],
-                                     min_overlapped=self.reference_preference.expected_process_execution_time)  # ToDo:self.get_expected_process_execution_time()
+            last_accepted_time_period = get_overlaps_periods(
+                last_accepted_time_period,
+                accepted_time_periods[idx],
+                min_overlapped=self.reference_preference.expected_process_execution_time,
+            )  # ToDo:self.get_expected_process_execution_time()
 
         if time_period_restrictions:
             time_period_restriction = max(time_period_restrictions)
-            last_accepted_time_period = \
-                last_accepted_time_period[last_accepted_time_period[:, 1] >= time_period_restriction]
+            last_accepted_time_period = last_accepted_time_period[
+                last_accepted_time_period[:, 1] >= time_period_restriction
+            ]
 
             if last_accepted_time_period.size:
                 last_accepted_time_period[0, 0] = time_period_restriction
@@ -463,9 +590,12 @@ class ProcessExecutionsVariant(ProcessExecutionsComponent):
         if updated:
             return
 
-        for process_execution_path in self.process_executions_components:  # ToDOó: update needed
+        for (
+            process_execution_path
+        ) in self.process_executions_components:  # ToDOó: update needed
             updated = process_execution_path.update_process_execution(
-                updated_process_execution=updated_process_execution)
+                updated_process_execution=updated_process_execution
+            )
 
             if updated:
                 return
@@ -484,17 +614,28 @@ class ProcessExecutionsVariant(ProcessExecutionsComponent):
         self.reference_preference = new_preference
 
         # create process_executions_components
-        self.process_executions_components = self._adapt_process_executions_components_connector()
+        self.process_executions_components = (
+            self._adapt_process_executions_components_connector()
+        )
 
-    def _adapt_process_executions_components_connector(self) -> list[ProcessExecutionsComponent]:
+    def _adapt_process_executions_components_connector(
+        self,
+    ) -> list[ProcessExecutionsComponent]:
         """adapt process_executions_components because the connector is changed"""
         adapted_process_executions_components = {}
-        for goal, process_execution_components_lst in self.process_executions_components.items():
+        for (
+            goal,
+            process_execution_components_lst,
+        ) in self.process_executions_components.items():
             for process_executions_component in process_execution_components_lst:
                 process_execution_id = self.goal.identification
                 process_executions_component.process_execution_id = process_execution_id
-                process_executions_component.reference_preference = self.reference_preference
-                adapted_process_executions_components.setdefault(goal, []).append(process_executions_component)
+                process_executions_component.reference_preference = (
+                    self.reference_preference
+                )
+                adapted_process_executions_components.setdefault(goal, []).append(
+                    process_executions_component
+                )
 
         return adapted_process_executions_components
 
@@ -534,36 +675,53 @@ class ProcessExecutionsVariant(ProcessExecutionsComponent):
     def _get_prices_sub_components(self):
         """Determine the prices of the sub_components"""
 
-        path_price = [process_executions_component.get_price()
-                      for process_executions_component in self.get_process_executions_components_lst()]
+        path_price = [
+            process_executions_component.get_price()
+            for process_executions_component in self.get_process_executions_components_lst()
+        ]
 
         sub_components_price = sum(path_price)
 
         return sub_components_price
 
-    def _merge_prices_loose_components(self, path_prices_combined, path_prices_values_loose):
+    def _merge_prices_loose_components(
+        self, path_prices_combined, path_prices_values_loose
+    ):
         """if loose it should be ensured that the components before are handled before and influences the price"""
 
         prices_values_loose = pd.concat(path_prices_values_loose, axis=1)
         for column_idx, idx_min_ in enumerate(prices_values_loose.idxmin()):
-            prices_values_loose[column_idx].loc[prices_values_loose[column_idx].index >= idx_min_] = \
-                prices_values_loose.loc[idx_min_, column_idx]
+            prices_values_loose[column_idx].loc[
+                prices_values_loose[column_idx].index >= idx_min_
+            ] = prices_values_loose.loc[idx_min_, column_idx]
         prices_values_loose = prices_values_loose.sum(axis=1)
         first_valid_index = prices_values_loose.first_valid_index()
-        prices_values_loose = prices_values_loose.loc[prices_values_loose.index >= first_valid_index]
-        path_prices_combined = \
-            path_prices_combined.loc[path_prices_combined.index >= first_valid_index]
+        prices_values_loose = prices_values_loose.loc[
+            prices_values_loose.index >= first_valid_index
+        ]
+        path_prices_combined = path_prices_combined.loc[
+            path_prices_combined.index >= first_valid_index
+        ]
 
         if path_prices_combined.index[-1] <= prices_values_loose.index[0]:
             # take the values from df
-            df = prices_values_loose[path_prices_combined.index[0]: path_prices_combined.index[-1]]
+            df = prices_values_loose[
+                path_prices_combined.index[0] : path_prices_combined.index[-1]
+            ]
 
         else:
             # extension needed
-            df1 = prices_values_loose[path_prices_combined.index[0]: prices_values_loose.index[-1]]
-            times_extension = pd.date_range(start=prices_values_loose.index[-1] + pd.Timedelta(1, "s"),
-                                            end=path_prices_combined.index[-1], freq='S')
-            values_extension = np.repeat(prices_values_loose[-1], times_extension.shape[0])
+            df1 = prices_values_loose[
+                path_prices_combined.index[0] : prices_values_loose.index[-1]
+            ]
+            times_extension = pd.date_range(
+                start=prices_values_loose.index[-1] + pd.Timedelta(1, "s"),
+                end=path_prices_combined.index[-1],
+                freq="S",
+            )
+            values_extension = np.repeat(
+                prices_values_loose[-1], times_extension.shape[0]
+            )
             df2 = pd.DataFrame(values_extension, index=times_extension)
             df = pd.concat([df1, df2], axis=0)
         path_prices_combined = pd.concat([path_prices_combined, df], axis=1).sum(axis=1)
@@ -577,19 +735,38 @@ class ProcessExecutionsVariant(ProcessExecutionsComponent):
             process_execution = self.goal_item
             if time_slots:
                 if self.reference_preference.accepted_time_periods_adapted is None:
-                    print("Exception case:", self.reference_preference.accepted_time_periods_adapted,
-                          process_execution.get_name())
-                    print("Sub nodes:", [(component.node_identification, component.status)
-                                         for component in self.get_process_executions_components_lst()])
-                    print("PE time slot needed:", process_execution.identification, process_execution.origin)
+                    print(
+                        "Exception case:",
+                        self.reference_preference.accepted_time_periods_adapted,
+                        process_execution.get_name(),
+                    )
+                    print(
+                        "Sub nodes:",
+                        [
+                            (component.node_identification, component.status)
+                            for component in self.get_process_executions_components_lst()
+                        ],
+                    )
+                    print(
+                        "PE time slot needed:",
+                        process_execution.identification,
+                        process_execution.origin,
+                    )
                     print("Node ID:", self.node_identification, self.cfp_path)
+                    return None
                 # else:
                 #     print("No exception case", process_execution.process.name)
 
-                process_execution.executed_start_time, process_execution.executed_end_time = \
-                    self.reference_preference.accepted_time_periods_adapted[0]
-                for process_execution_component in self.get_process_executions_components_lst():
-                    process_execution_component.update_process_execution_id(process_execution.identification)
+                (
+                    process_execution.executed_start_time,
+                    process_execution.executed_end_time,
+                ) = self.reference_preference.accepted_time_periods_adapted[0]
+                for (
+                    process_execution_component
+                ) in self.get_process_executions_components_lst():
+                    process_execution_component.update_process_execution_id(
+                        process_execution.identification
+                    )
 
             return process_execution
 
@@ -600,11 +777,23 @@ class ProcessExecutionsVariant(ProcessExecutionsComponent):
 class ProcessExecutionsPath(ProcessExecutionsComponent):
     LINK_TYPES = LinkTypes
 
-    def __init__(self, goal: ProcessExecution | EntityType, goal_item, origin=None, destination=None,
-                 process_executions_components_parent=None, process_executions_components=None,
-                 reference_preference: None | ProcessExecutionPreference = None, issue_id=None,
-                 process_execution_id=None, connector_objects=None, path_link_type: LINK_TYPES = LINK_TYPES.FIXED,
-                 node_identification=None, cfp_path=None, type_=ProcessExecutionsComponent.Type.STANDARD):
+    def __init__(
+        self,
+        goal: ProcessExecution | EntityType,
+        goal_item,
+        origin=None,
+        destination=None,
+        process_executions_components_parent=None,
+        process_executions_components=None,
+        reference_preference: None | ProcessExecutionPreference = None,
+        issue_id=None,
+        process_execution_id=None,
+        connector_objects=None,
+        path_link_type: LINK_TYPES = LINK_TYPES.FIXED,
+        node_identification=None,
+        cfp_path=None,
+        type_=ProcessExecutionsComponent.Type.STANDARD,
+    ):
         """
         :param process_executions_components: process_executions_components are ordered in the right sequence
         :param path_link_type: the path_type describes the connection of process_execution_components
@@ -612,11 +801,19 @@ class ProcessExecutionsPath(ProcessExecutionsComponent):
         e.g. an agv for a transport process chain connects the access, loading, transport and the eventual unloading
         """
         super(ProcessExecutionsPath, self).__init__(
-            goal=goal, goal_item=goal_item, process_executions_components=process_executions_components,
-            origin=origin, destination=destination,
+            goal=goal,
+            goal_item=goal_item,
+            process_executions_components=process_executions_components,
+            origin=origin,
+            destination=destination,
             process_executions_components_parent=process_executions_components_parent,
-            reference_preference=reference_preference, issue_id=issue_id, process_execution_id=process_execution_id,
-            node_identification=node_identification, cfp_path=cfp_path, type_=type_)
+            reference_preference=reference_preference,
+            issue_id=issue_id,
+            process_execution_id=process_execution_id,
+            node_identification=node_identification,
+            cfp_path=cfp_path,
+            type_=type_,
+        )
 
         self.path_link_type = path_link_type
         self._connector_objects: None | Resource = connector_objects
@@ -638,7 +835,9 @@ class ProcessExecutionsPath(ProcessExecutionsComponent):
 
     def get_final_time_slot(self):
         # try:
-        final_time_slot = self.process_executions_components_parent.reference_preference.accepted_time_periods_adapted[0]
+        final_time_slot = self.process_executions_components_parent.reference_preference.accepted_time_periods_adapted[
+            0
+        ]
         # except:
         #     print("Goal item: ", self.status, self.process_executions_components_parent.goal_item.process.name,
         #           self.process_executions_components_parent.goal_item.process.identification)
@@ -662,26 +861,33 @@ class ProcessExecutionsPath(ProcessExecutionsComponent):
         """Create a connector"""
         # ToDo: if possible use the methods from the request behaviours
         issue_id = self.issue_id
-        connector_process_executions_path = \
-            ProcessExecutionsPath(issue_id=issue_id,
-                                  process_execution_id=process_execution.identification,
-                                  goal=self.goal,
-                                  goal_item=self.goal_item,
-                                  reference_preference=preference,
-                                  cfp_path=self.cfp_path, type_=ProcessExecutionsComponent.Type.CONNECTOR)
+        connector_process_executions_path = ProcessExecutionsPath(
+            issue_id=issue_id,
+            process_execution_id=process_execution.identification,
+            goal=self.goal,
+            goal_item=self.goal_item,
+            reference_preference=preference,
+            cfp_path=self.cfp_path,
+            type_=ProcessExecutionsComponent.Type.CONNECTOR,
+        )
 
-        connector_process_executions_paths = {process_execution: [connector_process_executions_path]}
-        connector_process_executions_variant = \
-            ProcessExecutionsVariant(issue_id=issue_id,
-                                     process_execution_id=process_execution.identification,
-                                     goal=process_execution,
-                                     goal_item=process_execution,
-                                     reference_preference=preference,
-                                     process_executions_components=connector_process_executions_paths,
-                                     cfp_path=self.cfp_path, type_=ProcessExecutionsComponent.Type.CONNECTOR)
+        connector_process_executions_paths = {
+            process_execution: [connector_process_executions_path]
+        }
+        connector_process_executions_variant = ProcessExecutionsVariant(
+            issue_id=issue_id,
+            process_execution_id=process_execution.identification,
+            goal=process_execution,
+            goal_item=process_execution,
+            reference_preference=preference,
+            process_executions_components=connector_process_executions_paths,
+            cfp_path=self.cfp_path,
+            type_=ProcessExecutionsComponent.Type.CONNECTOR,
+        )
 
         self.process_executions_components.setdefault(process_execution, []).append(
-            connector_process_executions_variant)
+            connector_process_executions_variant
+        )
 
         return connector_process_executions_variant, connector_process_executions_path
 
@@ -691,17 +897,22 @@ class ProcessExecutionsPath(ProcessExecutionsComponent):
 
         print("Obsolete/ Not Implemented")
 
-        self.merge_horizontal(preferences_before=self.get_preferences_before(),
-                              connector_object_entity_type=self.connector_objects, shift_time_needed=True)
+        self.merge_horizontal(
+            preferences_before=self.get_preferences_before(),
+            connector_object_entity_type=self.connector_objects,
+            shift_time_needed=True,
+        )
 
         # self.reference_preference.merge_horizontal(
         #     preferences_before=self.get_preferences_before(),
         #     connector_object=self.connector_object, path_link_type=self.path_link_type)
 
     def get_preferences_before(self):
-        preferences_before = [process_executions_component.get_preference()
-                              for goal, process_executions_components_lst in self.process_executions_components
-                              for process_executions_component in process_executions_components_lst]
+        preferences_before = [
+            process_executions_component.get_preference()
+            for goal, process_executions_components_lst in self.process_executions_components
+            for process_executions_component in process_executions_components_lst
+        ]
         return preferences_before
 
     def update_preference(self, updated_preference):
@@ -732,7 +943,9 @@ class ProcessExecutionsPath(ProcessExecutionsComponent):
         # lead_time and follow_up_time are included into the factor for the reason of simplicity
         if duration is not None:
             cost_object = self.get_cost_object()
-            cost_factor = (((support_time + 1e-12) / (duration + 1e-12)) + 1) * cost_object
+            cost_factor = (
+                ((support_time + 1e-12) / (duration + 1e-12)) + 1
+            ) * cost_object
         else:
             raise NotImplementedError
 
@@ -745,10 +958,11 @@ class ProcessExecutionsPath(ProcessExecutionsComponent):
     def get_sub_component_prices(self):
         """Determine the prices for sub_components"""
 
-        sub_component_prices = \
-            [process_executions_component.get_price()
-             for process_executions_component in self.get_process_executions_components_lst()
-             if not isinstance(process_executions_component, ProcessExecution)]
+        sub_component_prices = [
+            process_executions_component.get_price()
+            for process_executions_component in self.get_process_executions_components_lst()
+            if not isinstance(process_executions_component, ProcessExecution)
+        ]
 
         sub_component_price = sum(sub_component_prices)
 
@@ -769,7 +983,9 @@ class ProcessExecutionsPath(ProcessExecutionsComponent):
         else:
             reference_object_costs = []
 
-        if len(reference_object_costs) != 1 and not isinstance(self.goal_items[0], Part):
+        if len(reference_object_costs) != 1 and not isinstance(
+            self.goal_items[0], Part
+        ):
             return 1
         if len(reference_object_costs) != 1 and not isinstance(self.goal_item, Part):
             raise NotImplementedError("Selection needed")

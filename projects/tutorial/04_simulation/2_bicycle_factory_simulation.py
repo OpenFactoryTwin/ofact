@@ -18,7 +18,7 @@ if __name__ == "__main__":
     digital_twin_file_name = "base_wo_material_supply.pkl"
     state_model_file_path = get_state_model_file_path(project_path=PROJECT_PATH,
                                                       state_model_file_name=digital_twin_file_name,
-                                                      path_to_model="scenarios/current/models/twin/")
+                                                      path_to_model="scenarios/current/models/state/")
     state_model_generation_settings = {"order_generation_from_excel": False,
                                        "customer_generation_from_excel": False,
                                        "customer_amount": 5, "order_amount": 20,

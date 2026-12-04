@@ -8,9 +8,12 @@ from __future__ import annotations
 from copy import copy
 from enum import Enum
 from typing import TYPE_CHECKING, Optional
-
-from ofact.twin.agent_control.behaviours.planning.tree.process_executions_components import \
-    ProcessExecutionsComponent, ProcessExecutionsVariant, ProcessExecutionsPath
+import inspect
+from ofact.twin.agent_control.behaviours.planning.tree.process_executions_components import (
+    ProcessExecutionsComponent,
+    ProcessExecutionsVariant,
+    ProcessExecutionsPath,
+)
 from ofact.twin.agent_control.helpers.communication_objects import CommunicationObject
 from ofact.twin.state_model.entities import Resource
 
@@ -19,20 +22,35 @@ from ofact.twin.state_model.entities import Resource
 
 if TYPE_CHECKING:
     import spade
-    from ofact.twin.agent_control.behaviours.planning.tree.preference import ProcessExecutionPreference
+    from ofact.twin.agent_control.behaviours.planning.tree.preference import (
+        ProcessExecutionPreference,
+    )
     from ofact.twin.state_model.entities import EntityType, Entity
     from ofact.twin.state_model.processes import ProcessExecution
 
+from ofact.twin.utils import setup_dual_logger
+
+logging = setup_dual_logger()
+
 
 class CallForProposal(CommunicationObject):  # Object
-
     class RequestType(Enum):
         FIX = "FIX"
         FLEXIBLE = "FLEXIBLE"
 
-    def __init__(self, reference_cfp: CallForProposal | None, sender_name: str, client_object, order, preference,
-                 request_type=RequestType.FIX, predecessor_cfp: CallForProposal | None = None,
-                 issue_id=None, identification: int = None, node_path=None):
+    def __init__(
+        self,
+        reference_cfp: CallForProposal | None,
+        sender_name: str,
+        client_object,
+        order,
+        preference,
+        request_type=RequestType.FIX,
+        predecessor_cfp: CallForProposal | None = None,
+        issue_id=None,
+        identification: int = None,
+        node_path=None,
+    ):
         """
         The call_for_proposal_object is used to share all relevant information in a negotiation and find an agreement.
         :param reference_cfp: a reference CallForProposal that is used to refer the CallForProposal (self)
@@ -60,7 +78,9 @@ class CallForProposal(CommunicationObject):  # Object
         self.predecessor_cfp = predecessor_cfp  # ToDo: currently obsolete
         self.client_object = client_object
         self.order = order
-        self.issue_id = issue_id  # should be individual for each issue (decision possible - )
+        self.issue_id = (
+            issue_id  # should be individual for each issue (decision possible - )
+        )
 
         if node_path is None:
             # node_part_identification = ProcessExecutionsComponent.get_node_part_identification()
@@ -80,14 +100,24 @@ class CallForProposal(CommunicationObject):  # Object
 
 
 class ResourceCallForProposal(CallForProposal):
-
-    def __init__(self, reference_cfp: CallForProposal | None, sender_name: str, client_object, order,
-                 requested_entity_types: list[tuple[EntityType, int]], locations_of_demand: list[Resource],
-                 preference: ProcessExecutionPreference, fixed_origin=None,
-                 predecessor_cfp: CallForProposal | None = None,
-                 long_time_reservation: None | dict[EntityType | Entity, float] = None, entity_types_storable=None,
-                 request_type=CallForProposal.RequestType.FIX, issue_id=None, identification: int = None,
-                 node_path=None):
+    def __init__(
+        self,
+        reference_cfp: CallForProposal | None,
+        sender_name: str,
+        client_object,
+        order,
+        requested_entity_types: list[tuple[EntityType, int]],
+        locations_of_demand: list[Resource],
+        preference: ProcessExecutionPreference,
+        fixed_origin=None,
+        predecessor_cfp: CallForProposal | None = None,
+        long_time_reservation: None | dict[EntityType | Entity, float] = None,
+        entity_types_storable=None,
+        request_type=CallForProposal.RequestType.FIX,
+        issue_id=None,
+        identification: int = None,
+        node_path=None,
+    ):
         """
         :param requested_entity_types: the entity_types of a requested resources
         the requested resource (entity_type) needed
@@ -97,46 +127,86 @@ class ResourceCallForProposal(CallForProposal):
         :param locations_of_demand: location/ resource, where the resource is needed
         :param long_time_reservation: planned process_executions_components
         """
-        super(ResourceCallForProposal, self).__init__(sender_name=sender_name, reference_cfp=reference_cfp,
-                                                      predecessor_cfp=predecessor_cfp,
-                                                      client_object=client_object, order=order, preference=preference,
-                                                      request_type=request_type, issue_id=issue_id,
-                                                      identification=identification, node_path=node_path)
-        self.requested_entity_types: list[tuple[EntityType, int]] = requested_entity_types
+        super(ResourceCallForProposal, self).__init__(
+            sender_name=sender_name,
+            reference_cfp=reference_cfp,
+            predecessor_cfp=predecessor_cfp,
+            client_object=client_object,
+            order=order,
+            preference=preference,
+            request_type=request_type,
+            issue_id=issue_id,
+            identification=identification,
+            node_path=node_path,
+        )
+        self.requested_entity_types: list[tuple[EntityType, int]] = (
+            requested_entity_types
+        )
         self.entity_types_storable: list[EntityType] = entity_types_storable
         self.locations_of_demand: list[Resource] = locations_of_demand
         self.fixed_origin: Resource = fixed_origin
         if long_time_reservation is None:
             long_time_reservation = {}
-        self.long_time_reservation_duration: dict[EntityType, (int, bool)] = long_time_reservation
+        self.long_time_reservation_duration: dict[EntityType, (int, bool)] = (
+            long_time_reservation
+        )
 
     def unpack(self):
-        return self.reference_cfp, self.client_object, self.order, self.preference, \
-            self.request_type, self.issue_id, self.requested_entity_types, self.entity_types_storable, \
-            self.locations_of_demand, self.fixed_origin, self.long_time_reservation_duration, self.node_path
+        return (
+            self.reference_cfp,
+            self.client_object,
+            self.order,
+            self.preference,
+            self.request_type,
+            self.issue_id,
+            self.requested_entity_types,
+            self.entity_types_storable,
+            self.locations_of_demand,
+            self.fixed_origin,
+            self.long_time_reservation_duration,
+            self.node_path,
+        )
 
 
 class ProcessCallForProposal(CallForProposal):
-
-    def __init__(self, reference_cfp: CallForProposal | None, sender_name: str, client_object, order,
-                 process_execution: ProcessExecution, preference: ProcessExecutionPreference,
-                 long_time_reservation: dict[EntityType, (int, bool)], fixed_origin=None,
-                 predecessor_cfp: CallForProposal | None = None,
-                 request_type=CallForProposal.RequestType.FIX, issue_id=None, identification: int = None,
-                 node_path=None):
+    def __init__(
+        self,
+        reference_cfp: CallForProposal | None,
+        sender_name: str,
+        client_object,
+        order,
+        process_execution: ProcessExecution,
+        preference: ProcessExecutionPreference,
+        long_time_reservation: dict[EntityType, (int, bool)],
+        fixed_origin=None,
+        predecessor_cfp: CallForProposal | None = None,
+        request_type=CallForProposal.RequestType.FIX,
+        issue_id=None,
+        identification: int = None,
+        node_path=None,
+    ):
         """
         :param process_execution: planned process_executions_components
         :param long_time_reservation: a long time reservation blocks the resource for a longer time
         (e.g. transport resource for the main_product)
         """
-        super(ProcessCallForProposal, self).__init__(sender_name=sender_name, reference_cfp=reference_cfp,
-                                                     predecessor_cfp=predecessor_cfp,
-                                                     client_object=client_object, order=order, preference=preference,
-                                                     request_type=request_type, issue_id=issue_id,
-                                                     identification=identification, node_path=node_path)
+        super(ProcessCallForProposal, self).__init__(
+            sender_name=sender_name,
+            reference_cfp=reference_cfp,
+            predecessor_cfp=predecessor_cfp,
+            client_object=client_object,
+            order=order,
+            preference=preference,
+            request_type=request_type,
+            issue_id=issue_id,
+            identification=identification,
+            node_path=node_path,
+        )
         self._process_execution = process_execution
         self.fixed_origin: Resource = fixed_origin
-        self.long_time_reservation: dict[EntityType, (int, bool)] = long_time_reservation
+        self.long_time_reservation: dict[EntityType, (int, bool)] = (
+            long_time_reservation
+        )
 
     @property
     def process_execution(self):
@@ -145,73 +215,135 @@ class ProcessCallForProposal(CallForProposal):
     @process_execution.setter
     def process_execution(self, process_execution):
         if process_execution.process.name != self._process_execution.process.name:
-            raise Exception(f"Wrong process execution: {process_execution.process.name} != "
-                            f"{self._process_execution.process.name}")
+            raise Exception(
+                f"Wrong process execution: {process_execution.process.name} != "
+                f"{self._process_execution.process.name}"
+            )
         self._process_execution = process_execution
 
     def unpack(self):
-        return (self.reference_cfp, self.client_object, self.order, self.preference, self.request_type, self.issue_id,
-                self.process_execution, self.fixed_origin, self.long_time_reservation, self.node_path)
+        return (
+            self.reference_cfp,
+            self.client_object,
+            self.order,
+            self.preference,
+            self.request_type,
+            self.issue_id,
+            self.process_execution,
+            self.fixed_origin,
+            self.long_time_reservation,
+            self.node_path,
+        )
 
     def get_process_executions(self) -> list[ProcessExecution]:
         return [self.process_execution]
 
 
 class ProcessGroupCallForProposal(CallForProposal):
-
-    def __init__(self, reference_cfp: CallForProposal | None, sender_name: str, client_object, order,
-                 process_executions: list[ProcessExecution], preference: ProcessExecutionPreference,
-                 long_time_reservation: dict[EntityType, (int, bool)], fixed_origin=None,
-                 predecessor_cfp: CallForProposal | None = None,
-                 request_type=CallForProposal.RequestType.FIX, issue_id=None, identification: int = None,
-                 node_path=None):
+    def __init__(
+        self,
+        reference_cfp: CallForProposal | None,
+        sender_name: str,
+        client_object,
+        order,
+        process_executions: list[ProcessExecution],
+        preference: ProcessExecutionPreference,
+        long_time_reservation: dict[EntityType, (int, bool)],
+        fixed_origin=None,
+        predecessor_cfp: CallForProposal | None = None,
+        request_type=CallForProposal.RequestType.FIX,
+        issue_id=None,
+        identification: int = None,
+        node_path=None,
+    ):
         """
         :param process_executions: planned process_executions_components
         :param long_time_reservation: a long time reservation blocks the resource for a longer time
         (e.g. transport resource for the main_product)
         """
-        super(ProcessGroupCallForProposal, self).__init__(sender_name=sender_name, reference_cfp=reference_cfp,
-                                                          predecessor_cfp=predecessor_cfp,
-                                                          client_object=client_object, order=order,
-                                                          preference=preference,
-                                                          request_type=request_type, issue_id=issue_id,
-                                                          identification=identification, node_path=node_path)
+        super(ProcessGroupCallForProposal, self).__init__(
+            sender_name=sender_name,
+            reference_cfp=reference_cfp,
+            predecessor_cfp=predecessor_cfp,
+            client_object=client_object,
+            order=order,
+            preference=preference,
+            request_type=request_type,
+            issue_id=issue_id,
+            identification=identification,
+            node_path=node_path,
+        )
         self.process_executions = process_executions
         self.fixed_origin: Resource = fixed_origin
-        self.long_time_reservation: dict[EntityType, (int, bool)] = long_time_reservation
+        self.long_time_reservation: dict[EntityType, (int, bool)] = (
+            long_time_reservation
+        )
 
     def unpack(self):
-        return (self.reference_cfp, self.client_object, self.order, self.preference,
-                self.request_type, self.issue_id, self.process_executions, self.fixed_origin,
-                self.long_time_reservation, self.node_path)
+        return (
+            self.reference_cfp,
+            self.client_object,
+            self.order,
+            self.preference,
+            self.request_type,
+            self.issue_id,
+            self.process_executions,
+            self.fixed_origin,
+            self.long_time_reservation,
+            self.node_path,
+        )
 
     def get_process_executions(self) -> list[ProcessExecution]:
         return self.process_executions
 
 
 class PartCallForProposal(CallForProposal):
-
-    def __init__(self, reference_cfp: CallForProposal | None, sender_name: str, client_object, order,
-                 requested_entity_types: list[tuple[EntityType, int]],
-                 locations_of_demand: list[Resource], preference: ProcessExecutionPreference,
-                 predecessor_cfp: CallForProposal | None = None,
-                 request_type=CallForProposal.RequestType.FIX, issue_id=None, identification: int = None,
-                 node_path=None):
+    def __init__(
+        self,
+        reference_cfp: CallForProposal | None,
+        sender_name: str,
+        client_object,
+        order,
+        requested_entity_types: list[tuple[EntityType, int]],
+        locations_of_demand: list[Resource],
+        preference: ProcessExecutionPreference,
+        predecessor_cfp: CallForProposal | None = None,
+        request_type=CallForProposal.RequestType.FIX,
+        issue_id=None,
+        identification: int = None,
+        node_path=None,
+    ):
         """
         :param requested_entity_types: the entity_types of a requested parts with respective demand_amount
         :param locations_of_demand: location/ resource, where the resource is needed
         """
-        super(PartCallForProposal, self).__init__(sender_name=sender_name, reference_cfp=reference_cfp,
-                                                  predecessor_cfp=predecessor_cfp,
-                                                  client_object=client_object, order=order, preference=preference,
-                                                  request_type=request_type, issue_id=issue_id,
-                                                  identification=identification, node_path=node_path)
+        super(PartCallForProposal, self).__init__(
+            sender_name=sender_name,
+            reference_cfp=reference_cfp,
+            predecessor_cfp=predecessor_cfp,
+            client_object=client_object,
+            order=order,
+            preference=preference,
+            request_type=request_type,
+            issue_id=issue_id,
+            identification=identification,
+            node_path=node_path,
+        )
         self.requested_entity_types: [tuple[EntityType, int]] = requested_entity_types
         self.locations_of_demand = locations_of_demand
 
     def unpack(self):
-        return self.reference_cfp, self.client_object, self.order, self.preference, \
-            self.request_type, self.issue_id, self.requested_entity_types, self.locations_of_demand, self.node_path
+        return (
+            self.reference_cfp,
+            self.client_object,
+            self.order,
+            self.preference,
+            self.request_type,
+            self.issue_id,
+            self.requested_entity_types,
+            self.locations_of_demand,
+            self.node_path,
+        )
 
 
 class Proposal(CommunicationObject):
@@ -220,8 +352,13 @@ class Proposal(CommunicationObject):
         ACCEPTED = "ACCEPTED"
         REJECTED = "REJECTED"
 
-    def __init__(self, call_for_proposal: CallForProposal, provider: str | spade.message,
-                 status=Status.OPEN, identification: int = None):
+    def __init__(
+        self,
+        call_for_proposal: CallForProposal,
+        provider: str | spade.message,
+        status=Status.OPEN,
+        identification: int = None,
+    ):
         """
         A proposal is sent from the responder to the requester as action on a call for proposal
         :param call_for_proposal: the connected call_for_proposal object
@@ -265,6 +402,8 @@ class Proposal(CommunicationObject):
         return bool(self.status == type(self).Status.ACCEPTED)
 
     def reject(self):
+        # frame = inspect.currentframe().f_back
+        # info = inspect.getframeinfo(frame)
         self.status = type(self).Status.REJECTED
 
     # def get_time_slot(self, start_time, end_time):
@@ -305,31 +444,71 @@ class Proposal(CommunicationObject):
 
 
 class ProcessExecutionsVariantProposal(Proposal, ProcessExecutionsVariant):
+    def __init__(
+        self,
+        call_for_proposal: CallForProposal,
+        provider: str | spade.message,
+        status=Proposal.Status.OPEN,
+        identification: int = None,
+        issue_id=None,
+        process_execution_id=None,
+        goal=None,
+        goal_item=None,
+        process_executions_components_parent=None,
+        process_executions_components=None,
+        precondition_process_executions_components=None,
+        reference_preference=None,
+        origin=None,
+        destination=None,
+        node_identification=None,
+        cfp_path=None,
+        type_=ProcessExecutionsComponent.Type.STANDARD,
+    ):
 
-    def __init__(self, call_for_proposal: CallForProposal, provider: str | spade.message, status=Proposal.Status.OPEN,
-                 identification: int = None,
-                 issue_id=None, process_execution_id=None, goal=None, goal_item=None,
-                 process_executions_components_parent=None, process_executions_components=None,
-                 precondition_process_executions_components=None, reference_preference=None,
-                 origin=None, destination=None,
-                 node_identification=None, cfp_path=None, type_=ProcessExecutionsComponent.Type.STANDARD):
-
-        Proposal.__init__(self, call_for_proposal=call_for_proposal, provider=provider, status=status,
-                          identification=identification)
+        Proposal.__init__(
+            self,
+            call_for_proposal=call_for_proposal,
+            provider=provider,
+            status=status,
+            identification=identification,
+        )
         ProcessExecutionsVariant.__init__(
-            self, issue_id=issue_id, process_execution_id=process_execution_id, goal=goal,
+            self,
+            issue_id=issue_id,
+            process_execution_id=process_execution_id,
+            goal=goal,
             process_executions_components_parent=process_executions_components_parent,
             process_executions_components=process_executions_components,
-            origin=origin, destination=destination,
+            origin=origin,
+            destination=destination,
             precondition_process_executions_components=precondition_process_executions_components,
-            goal_item=goal_item, reference_preference=reference_preference,
-            node_identification=node_identification, cfp_path=cfp_path, type_=type_)
+            goal_item=goal_item,
+            reference_preference=reference_preference,
+            node_identification=node_identification,
+            cfp_path=cfp_path,
+            type_=type_,
+        )
 
     def overarching_proposal_rejected(self):
         """Check if all overreaching proposals are rejected"""
 
         if self.process_executions_components_parent is not None:
-            rejected = bool(self.process_executions_components_parent.status == Proposal.Status.REJECTED)
+            rejected = bool(
+                self.process_executions_components_parent.status
+                == Proposal.Status.REJECTED
+            )
+        else:
+            rejected = True
+        return rejected
+
+    def overarching_proposal_accepted(self):
+        """Check if all overreaching proposals are accepted"""
+
+        if self.process_executions_components_parent is not None:
+            rejected = bool(
+                self.process_executions_components_parent.status
+                == Proposal.Status.ACCEPTED
+            )
         else:
             rejected = True
         return rejected
@@ -341,19 +520,31 @@ class ProcessExecutionsVariantProposal(Proposal, ProcessExecutionsVariant):
             return sub_proposals
 
         if type_ == "OPENACCEPTED":
-            sub_proposals_filtered = [sub_proposal for sub_proposal in sub_proposals
-                                      if sub_proposal.status == type(self).Status.OPEN or
-                                      sub_proposal.status == type(self).Status.ACCEPTED]
+            sub_proposals_filtered = [
+                sub_proposal
+                for sub_proposal in sub_proposals
+                if sub_proposal.status == type(self).Status.OPEN
+                or sub_proposal.status == type(self).Status.ACCEPTED
+            ]
         elif type_ == "OPENREJECTED":
-            sub_proposals_filtered = [sub_proposal for sub_proposal in sub_proposals
-                                      if sub_proposal.status == type(self).Status.OPEN or
-                                      sub_proposal.status == type(self).Status.REJECTED]
+            sub_proposals_filtered = [
+                sub_proposal
+                for sub_proposal in sub_proposals
+                if sub_proposal.status == type(self).Status.OPEN
+                or sub_proposal.status == type(self).Status.REJECTED
+            ]
         elif type_ == "ACCEPTED":
-            sub_proposals_filtered = [sub_proposal for sub_proposal in sub_proposals
-                                      if sub_proposal.status == type(self).Status.ACCEPTED]
+            sub_proposals_filtered = [
+                sub_proposal
+                for sub_proposal in sub_proposals
+                if sub_proposal.status == type(self).Status.ACCEPTED
+            ]
         elif type_ == "REJECTED":
-            sub_proposals_filtered = [sub_proposal for sub_proposal in sub_proposals
-                                      if sub_proposal.status == type(self).Status.REJECTED]
+            sub_proposals_filtered = [
+                sub_proposal
+                for sub_proposal in sub_proposals
+                if sub_proposal.status == type(self).Status.REJECTED
+            ]
         else:
             raise NotImplementedError(type_)
 
@@ -372,13 +563,22 @@ class ProcessExecutionsVariantProposal(Proposal, ProcessExecutionsVariant):
 
     def acceptable(self):
         acceptable = True
-        if ((self.get_accepted_time_periods().size == 0 and not isinstance(self.call_for_proposal, PartCallForProposal)) \
-                or self.status == type(self).Status.REJECTED):
+        if (
+            self.get_accepted_time_periods().size == 0
+            and not isinstance(self.call_for_proposal, PartCallForProposal)
+        ) or self.status == type(self).Status.REJECTED:
             acceptable = False
 
         else:
-            for goal, process_executions_components in self.process_executions_components.items():
-                available = [pec for pec in process_executions_components if pec.status != type(self).Status.REJECTED]
+            for (
+                goal,
+                process_executions_components,
+            ) in self.process_executions_components.items():
+                available = [
+                    pec
+                    for pec in process_executions_components
+                    if pec.status != type(self).Status.REJECTED
+                ]
                 if not available:
                     acceptable = False
                     break
@@ -386,11 +586,16 @@ class ProcessExecutionsVariantProposal(Proposal, ProcessExecutionsVariant):
         return acceptable
 
     def add_preferred_time_slot(self, preferred_time_slot):
-        """Add the preferred time slot """
+        """Add the preferred time slot"""
 
-        if preferred_time_slot[0] != "datetime64[s]" or preferred_time_slot[1] != "datetime64[s]":
-            preferred_time_slot = (preferred_time_slot[0].astype("datetime64[s]"),
-                                   preferred_time_slot[1].astype("datetime64[s]"))
+        if (
+            preferred_time_slot[0] != "datetime64[s]"
+            or preferred_time_slot[1] != "datetime64[s]"
+        ):
+            preferred_time_slot = (
+                preferred_time_slot[0].astype("datetime64[s]"),
+                preferred_time_slot[1].astype("datetime64[s]"),
+            )
 
         if not self.check_time_slot_accepted(preferred_time_slot):
             raise Exception(self.check_time_slot_accepted(preferred_time_slot))
@@ -405,8 +610,11 @@ class ProcessExecutionsVariantProposal(Proposal, ProcessExecutionsVariant):
         else:
             time_slots = False
 
-        process_executions = self._determine_process_executions(time_slots=time_slots, type_=type_,  # self.status.name,
-                                                                higher_level=higher_level)
+        process_executions = self._determine_process_executions(
+            time_slots=time_slots,
+            type_=type_,  # self.status.name,
+            higher_level=higher_level,
+        )
 
         # if type_ in self.process_executions:
         #     process_executions = self.process_executions[type_]
@@ -425,7 +633,11 @@ class ProcessExecutionsVariantProposal(Proposal, ProcessExecutionsVariant):
         """
 
         # consider the sub proposals
-        if not (self.status.name == type_ or higher_level and self.status == type(self).Status.OPEN):
+        if not (
+            self.status.name == type_
+            or higher_level
+            and self.status == type(self).Status.OPEN
+        ):
             return []
 
         process_execution = self.get_process_execution(time_slots=time_slots)
@@ -437,7 +649,9 @@ class ProcessExecutionsVariantProposal(Proposal, ProcessExecutionsVariant):
 
         process_executions = [process_execution]
         for sub_proposal in sub_proposals:
-            process_executions_batch = sub_proposal._determine_process_executions(time_slots, type_, higher_level)
+            process_executions_batch = sub_proposal._determine_process_executions(
+                time_slots, type_, higher_level
+            )
             process_executions.extend(process_executions_batch)
 
         return process_executions
@@ -451,41 +665,84 @@ class ProcessExecutionsVariantProposal(Proposal, ProcessExecutionsVariant):
         return process_executions
 
     def add_process_executions(self, process_executions, type_):
-        if type(self).Status.REJECTED == type_ and not self.overarching_proposal_rejected():
+        if (
+            type(self).Status.REJECTED == type_
+            and not self.overarching_proposal_rejected()
+        ):
             return
-        self.process_executions.setdefault(type_,
-                                           []).extend(process_executions)
+        self.process_executions.setdefault(type_, []).extend(process_executions)
 
 
 class ProcessExecutionsPathProposal(Proposal, ProcessExecutionsPath):
-
-    def __init__(self, call_for_proposal: CallForProposal, provider: str | spade.message, status=Proposal.Status.OPEN,
-                 identification: int = None,
-                 issue_id=None, process_execution_id=None, goal=None, goal_item=None,
-                 process_executions_components_parent=None, process_executions_components=None,
-                 reference_preference=None,
-                 origin=None, destination=None, connector_objects=None,
-                 path_link_type: ProcessExecutionsPath.LINK_TYPES = ProcessExecutionsPath.LINK_TYPES.FIXED,
-                 node_identification=None, cfp_path=None, type_=ProcessExecutionsComponent.Type.STANDARD):
-        Proposal.__init__(self, call_for_proposal=call_for_proposal, provider=provider, status=status,
-                          identification=identification)
+    def __init__(
+        self,
+        call_for_proposal: CallForProposal,
+        provider: str | spade.message,
+        status=Proposal.Status.OPEN,
+        identification: int = None,
+        issue_id=None,
+        process_execution_id=None,
+        goal=None,
+        goal_item=None,
+        process_executions_components_parent=None,
+        process_executions_components=None,
+        reference_preference=None,
+        origin=None,
+        destination=None,
+        connector_objects=None,
+        path_link_type: ProcessExecutionsPath.LINK_TYPES = ProcessExecutionsPath.LINK_TYPES.FIXED,
+        node_identification=None,
+        cfp_path=None,
+        type_=ProcessExecutionsComponent.Type.STANDARD,
+    ):
+        Proposal.__init__(
+            self,
+            call_for_proposal=call_for_proposal,
+            provider=provider,
+            status=status,
+            identification=identification,
+        )
         ProcessExecutionsPath.__init__(
-            self, issue_id=issue_id, process_execution_id=process_execution_id, goal=goal,
+            self,
+            issue_id=issue_id,
+            process_execution_id=process_execution_id,
+            goal=goal,
             process_executions_components_parent=process_executions_components_parent,
             process_executions_components=process_executions_components,
-            origin=origin, destination=destination,
-            goal_item=goal_item, reference_preference=reference_preference,
-            node_identification=node_identification, cfp_path=cfp_path, type_=type_,
-            connector_objects=connector_objects, path_link_type=path_link_type)
+            origin=origin,
+            destination=destination,
+            goal_item=goal_item,
+            reference_preference=reference_preference,
+            node_identification=node_identification,
+            cfp_path=cfp_path,
+            type_=type_,
+            connector_objects=connector_objects,
+            path_link_type=path_link_type,
+        )
 
     def overarching_proposal_rejected(self):
         """Check if all overreaching proposals are rejected"""
 
         if self.process_executions_components_parent is not None:
-            rejected = bool(self.process_executions_components_parent.status == Proposal.Status.REJECTED)
+            rejected = bool(
+                self.process_executions_components_parent.status
+                == Proposal.Status.REJECTED
+            )
         else:
             rejected = True
 
+        return rejected
+
+    def overarching_proposal_accepted(self):
+        """Check if all overreaching proposals are accepted"""
+
+        if self.process_executions_components_parent is not None:
+            rejected = bool(
+                self.process_executions_components_parent.status
+                == Proposal.Status.ACCEPTED
+            )
+        else:
+            rejected = True
         return rejected
 
     def get_sub_proposals(self, type_=None):
@@ -495,19 +752,31 @@ class ProcessExecutionsPathProposal(Proposal, ProcessExecutionsPath):
             return sub_proposals
 
         if type_ == "OPENACCEPTED":
-            sub_proposals_filtered = [sub_proposal for sub_proposal in sub_proposals
-                                      if sub_proposal.status == type(self).Status.OPEN or
-                                      sub_proposal.status == type(self).Status.ACCEPTED]
+            sub_proposals_filtered = [
+                sub_proposal
+                for sub_proposal in sub_proposals
+                if sub_proposal.status == type(self).Status.OPEN
+                or sub_proposal.status == type(self).Status.ACCEPTED
+            ]
         elif type_ == "OPENREJECTED":
-            sub_proposals_filtered = [sub_proposal for sub_proposal in sub_proposals
-                                      if sub_proposal.status == type(self).Status.OPEN or
-                                      sub_proposal.status == type(self).Status.REJECTED]
+            sub_proposals_filtered = [
+                sub_proposal
+                for sub_proposal in sub_proposals
+                if sub_proposal.status == type(self).Status.OPEN
+                or sub_proposal.status == type(self).Status.REJECTED
+            ]
         elif type_ == "ACCEPTED":
-            sub_proposals_filtered = [sub_proposal for sub_proposal in sub_proposals
-                                      if sub_proposal.status == type(self).Status.ACCEPTED]
+            sub_proposals_filtered = [
+                sub_proposal
+                for sub_proposal in sub_proposals
+                if sub_proposal.status == type(self).Status.ACCEPTED
+            ]
         elif type_ == "REJECTED":
-            sub_proposals_filtered = [sub_proposal for sub_proposal in sub_proposals
-                                      if sub_proposal.status == type(self).Status.REJECTED]
+            sub_proposals_filtered = [
+                sub_proposal
+                for sub_proposal in sub_proposals
+                if sub_proposal.status == type(self).Status.REJECTED
+            ]
         else:
             raise NotImplementedError
 
@@ -526,8 +795,10 @@ class ProcessExecutionsPathProposal(Proposal, ProcessExecutionsPath):
 
     def acceptable(self):
         acceptable = True
-        if ((self.get_accepted_time_periods().size == 0 and not isinstance(self.call_for_proposal, PartCallForProposal))
-                or self.status == type(self).Status.REJECTED):
+        if (
+            self.get_accepted_time_periods().size == 0
+            and not isinstance(self.call_for_proposal, PartCallForProposal)
+        ) or self.status == type(self).Status.REJECTED:
             acceptable = False
             return acceptable
 
@@ -536,18 +807,25 @@ class ProcessExecutionsPathProposal(Proposal, ProcessExecutionsPath):
             return acceptable
 
         sub_proposals_status = [component.status for component in sub_proposals]
-        if type(self).Status.ACCEPTED not in sub_proposals_status and \
-                type(self).Status.OPEN not in sub_proposals_status:
+        if (
+            type(self).Status.ACCEPTED not in sub_proposals_status
+            and type(self).Status.OPEN not in sub_proposals_status
+        ):
             acceptable = False
 
         return acceptable
 
     def add_preferred_time_slot(self, preferred_time_slot):
-        """Add the preferred time slot """
+        """Add the preferred time slot"""
 
-        if preferred_time_slot[0] != "datetime64[s]" or preferred_time_slot[1] != "datetime64[s]":
-            preferred_time_slot = (preferred_time_slot[0].astype("datetime64[s]"),
-                                   preferred_time_slot[1].astype("datetime64[s]"))
+        if (
+            preferred_time_slot[0] != "datetime64[s]"
+            or preferred_time_slot[1] != "datetime64[s]"
+        ):
+            preferred_time_slot = (
+                preferred_time_slot[0].astype("datetime64[s]"),
+                preferred_time_slot[1].astype("datetime64[s]"),
+            )
 
         if not self.check_time_slot_accepted(preferred_time_slot):
             raise Exception(self.check_time_slot_accepted(preferred_time_slot))
@@ -561,8 +839,9 @@ class ProcessExecutionsPathProposal(Proposal, ProcessExecutionsPath):
             time_slots = True
         else:
             time_slots = False
-        process_executions = self._determine_process_executions(time_slots=time_slots, type_=type_,
-                                                                higher_level=higher_level)  # self.status.name)
+        process_executions = self._determine_process_executions(
+            time_slots=time_slots, type_=type_, higher_level=higher_level
+        )  # self.status.name)
 
         # if type_ in self.process_executions:
         #     process_executions = self.process_executions[type_]
@@ -578,7 +857,11 @@ class ProcessExecutionsPathProposal(Proposal, ProcessExecutionsPath):
         :param time_slots: determine if the time_slots are set for the process_executions"""
 
         # consider the sub proposals
-        if not (self.status.name == type_ or higher_level and self.status == type(self).Status.OPEN):
+        if not (
+            self.status.name == type_
+            or higher_level
+            and self.status == type(self).Status.OPEN
+        ):
             return []
 
         if higher_level:
@@ -588,7 +871,9 @@ class ProcessExecutionsPathProposal(Proposal, ProcessExecutionsPath):
 
         process_executions = []
         for sub_proposal in sub_proposals:
-            process_executions_batch = sub_proposal._determine_process_executions(time_slots, type_, higher_level)
+            process_executions_batch = sub_proposal._determine_process_executions(
+                time_slots, type_, higher_level
+            )
             process_executions.extend(process_executions_batch)
 
         return process_executions
@@ -603,18 +888,23 @@ class ProcessExecutionsPathProposal(Proposal, ProcessExecutionsPath):
             process_executions.append(process_execution)
 
         sub_proposals = self.get_sub_proposals(type_=type_)
-        connector_process_executions = \
-            [process_execution
-             for sub_proposal in sub_proposals
-             if sub_proposal.type.name == "CONNECTOR"
-             for process_execution in sub_proposal.get_participating_process_executions(type_)]
+        connector_process_executions = [
+            process_execution
+            for sub_proposal in sub_proposals
+            if sub_proposal.type.name == "CONNECTOR"
+            for process_execution in sub_proposal.get_participating_process_executions(
+                type_
+            )
+        ]
 
         process_executions.extend(connector_process_executions)
 
         return process_executions
 
     def add_process_executions(self, process_executions, type_):
-        if type(self).Status.REJECTED == type_ and not self.overarching_proposal_rejected():
+        if (
+            type(self).Status.REJECTED == type_
+            and not self.overarching_proposal_rejected()
+        ):
             return
-        self.process_executions.setdefault(type_,
-                                           []).extend(process_executions)
+        self.process_executions.setdefault(type_, []).extend(process_executions)

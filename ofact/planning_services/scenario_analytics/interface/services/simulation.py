@@ -24,14 +24,21 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ofact.planning_services.scenario_analytics.scenario_handling.single import ScenarioDescription
+from ofact.planning_services.scenario_analytics.scenario_handling.single import (
+    ScenarioDescription,
+)
+
 # Imports Part 3: Project Imports
 from ofact.twin.agent_control.organization import Agents
 from ofact.helpers import colored_print
-from ofact.planning_services.scenario_analytics.interface.helpers import argument_preparation
+from ofact.planning_services.scenario_analytics.interface.helpers import (
+    argument_preparation,
+)
 
 if TYPE_CHECKING:
-    from ofact.planning_services.scenario_analytics.scenario_handling.multi import MultiScenariosHandler
+    from ofact.planning_services.scenario_analytics.scenario_handling.multi import (
+        MultiScenariosHandler,
+    )
     from ofact.twin.agent_control.simulate import SimulationStarter
 
 
@@ -41,10 +48,12 @@ class SimulationParametersResponse:
 
     @argument_preparation
     def add_simulation_parameter(self, name, display_type, display_items, default_item):
-        simulation_parameter_dict = {"name": name,
-                                     "display_type": display_type,
-                                     "display_items": display_items,
-                                     "default_item": default_item}
+        simulation_parameter_dict = {
+            "name": name,
+            "display_type": display_type,
+            "display_items": display_items,
+            "default_item": default_item,
+        }
         self.simulation_parameters.append(simulation_parameter_dict)
 
     def get_response_dict(self):
@@ -54,8 +63,10 @@ class SimulationParametersResponse:
 # ==build response
 # @profile
 
-def build_simulation_model_paths_response(folder_path, simulation_parameters) -> (
-        SimulationParametersResponse):
+
+def build_simulation_model_paths_response(
+    folder_path, simulation_parameters
+) -> SimulationParametersResponse:
     """Return all file names from the folder path - respectively the folder where the models can be found"""
     colored_print(f"[API] Build simulation model paths response with args")
 
@@ -73,7 +84,9 @@ def build_simulation_model_paths_response(folder_path, simulation_parameters) ->
         simulation_parameter_ = simulation_parameter.copy()
         if simulation_parameter_["file_content"]:
             file_names = []
-            complete_folder_path = Path(str(folder_path) + simulation_parameter_["folder_path"])
+            complete_folder_path = Path(
+                str(folder_path) + simulation_parameter_["folder_path"]
+            )
             files_path = os.listdir(complete_folder_path)
             for file_name in files_path:
                 file_path = os.path.join(complete_folder_path, file_name)
@@ -89,19 +102,26 @@ def build_simulation_model_paths_response(folder_path, simulation_parameters) ->
             if simulation_parameter_["default_item"] is None:
                 simulation_parameter_["default_item"] = file_names[0]
 
-        response.add_simulation_parameter(name=simulation_parameter_["name"],
-                                          display_type=simulation_parameter_["display_type"],
-                                          display_items=simulation_parameter_["display_items"],
-                                          default_item=simulation_parameter_["default_item"])
+        response.add_simulation_parameter(
+            name=simulation_parameter_["name"],
+            display_type=simulation_parameter_["display_type"],
+            display_items=simulation_parameter_["display_items"],
+            default_item=simulation_parameter_["default_item"],
+        )
 
     # response.add_simulation_parameter(folder_path, type_="path") ?
 
     return response
 
 
-def build_simulation_response(simulation_func: SimulationStarter.simulate, args,
-                              multi_scenarios_handler: MultiScenariosHandler, scenario_model_paths,
-                              progress_tracker, project_path):
+def build_simulation_response(
+    simulation_func: SimulationStarter.simulate,
+    args,
+    multi_scenarios_handler: MultiScenariosHandler,
+    scenario_model_paths,
+    progress_tracker,
+    project_path,
+):
     # standard parameters
     duration = args["simulation_time"]
     scenario = args["scenario"]
@@ -128,39 +148,52 @@ def build_simulation_response(simulation_func: SimulationStarter.simulate, args,
     if ground_scenario_available:
         # change the scenario name (simulation flag)
         scenario = "current_state"
-        simulation_scenario_name = multi_scenarios_handler.set_simulation_scenario(scenario)
+        simulation_scenario_name = multi_scenarios_handler.set_simulation_scenario(
+            scenario
+        )
 
     else:
         return None
 
-    scenario_model_paths_dict = {"agents": agents_file_name,
-                                 "skill_matrix": skill_matrix_file_name,
-                                 "twin": twin_file_name,
-                                 "worker_planning": worker_planning_file_name}
+    scenario_model_paths_dict = {
+        "agents": agents_file_name,
+        "skill_matrix": skill_matrix_file_name,
+        "twin": twin_file_name,
+        "worker_planning": worker_planning_file_name,
+    }
 
-    digital_twin_update_paths = {"skill_matrix": skill_matrix_file_name,
-                                 "worker_planning": worker_planning_file_name}
+    digital_twin_update_paths = {
+        "skill_matrix": skill_matrix_file_name,
+        "worker_planning": worker_planning_file_name,
+    }
 
     scenario_model_paths[scenario] = scenario_model_paths_dict
 
     start_time_simulation: datetime = datetime(2023, 7, 24, 7)
     end_time_simulation = start_time_simulation + timedelta(hours=duration)
     order_target_quantity: int = 50
-    simulation_end = (Agents.SimulationEndTypes.TIME_LIMIT, (start_time_simulation, end_time_simulation))
+    simulation_end = (
+        Agents.SimulationEndTypes.TIME_LIMIT,
+        (start_time_simulation, end_time_simulation),
+    )
 
-    scenario_handler = multi_scenarios_handler.get_scenario_handler_by_name(simulation_scenario_name)
+    scenario_handler = multi_scenarios_handler.get_scenario_handler_by_name(
+        simulation_scenario_name
+    )
     state_model = scenario_handler.get_state_model()
     if state_model is None:
         raise Exception("Digital Twin should be always filled")
 
     try:
-        simulation_func(digital_twin=state_model,
-                        agents_file_name=agents_file_name,
-                        digital_twin_update_paths=digital_twin_update_paths,
-                        progress_tracker=progress_tracker,
-                        start_time_simulation=start_time_simulation,
-                        simulation_end=simulation_end,
-                        order_target_quantity=order_target_quantity)
+        simulation_func(
+            digital_twin=state_model,
+            agents_file_name=agents_file_name,
+            digital_twin_update_paths=digital_twin_update_paths,
+            progress_tracker=progress_tracker,
+            start_time_simulation=start_time_simulation,
+            simulation_end=simulation_end,
+            order_target_quantity=order_target_quantity,
+        )
     except BaseException as e:
         print("Simulation finished!")
     finally:
@@ -168,10 +201,14 @@ def build_simulation_response(simulation_func: SimulationStarter.simulate, args,
         pass
     print("Set the simulation results")
 
-    scenario_description = {ScenarioDescription.RESOURCE_SCHEDULE: worker_planning_file_name}
-    scenario_handler.initialize_simulation_scenario(scenario_description=scenario_description,
-                                                    project_path=project_path,
-                                                    start_time=start_time_simulation)
+    scenario_description = {
+        ScenarioDescription.RESOURCE_SCHEDULE: worker_planning_file_name
+    }
+    scenario_handler.initialize_simulation_scenario(
+        scenario_description=scenario_description,
+        project_path=project_path,
+        start_time=start_time_simulation,
+    )
     multi_scenarios_handler.match_state_models(scenario_name=simulation_scenario_name)
     scenario_handler.kpi_administration.analytics_data_base.update_digital_twin_df()
 

@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 """
 # ToDo: Communication inside the agent should not necessarily run through the xmpp-server - receive_msg, send_messages
 This module is for the digital twin agent, who provides some functions that simplify and standardize,
@@ -6,27 +7,22 @@ All agents inherit from the DigitalTwinAgent.
 see https://spade-mas.readthedocs.io/en/latest/agents.html for agent library doc
 @last update: 21.08.2023
 """
+
 # Imports Part 1: Standard Imports
 from __future__ import annotations
 
 import json
 import logging
+import os
 from abc import ABCMeta, abstractmethod
 from copy import copy, deepcopy
 from typing import TYPE_CHECKING, List, Optional
 
 # Imports Part 2: PIP Imports
-try:
-    import slixmpp
-    from spade.agent import Agent
-    from spade.message import Message
-    from spade.template import Template
-except ModuleNotFoundError:
-    slixmpp = None
-    class Agent:
-        pass
-    Message = None
-    Template = None
+import slixmpp
+from spade.agent import Agent
+from spade.message import Message
+from spade.template import Template
 
 # Imports Part 3: Project Imports
 from ofact.twin.agent_control.helpers.debug_str import get_debug_str
@@ -38,14 +34,73 @@ if TYPE_CHECKING:
 logger = logging.getLogger("basic-agents")
 
 
+def _compat_get_metadata(msg, key: str):
+    """
+    Version-safe metadata access.
+    SPADE 4.0.3: msg.metadata[key]  (dict, raises KeyError if missing)
+    SPADE 4.1.4: msg.get_metadata(key)  (method, returns None if missing)
+    """
+    if hasattr(msg, "get_metadata"):
+        return msg.get_metadata(key)
+    return msg.metadata.get(key)
+
+
+def _resolve_xmpp_server_ip_address(
+    ip_address_xmpp_server: str,
+    docker_environment_marker: str = "/.dockerenv",
+    environment_variables: dict = None,
+) -> str:
+    """Resolve the XMPP server address for the current runtime environment.
+
+    Agent address books in scenario Excel files hardcode the development
+    host address (e.g. "127.0.0.1"). Inside a Docker container that address
+    would not reach the XMPP server service, so the ``XMPP_SERVER_IP_ADDRESS``
+    environment variable overrides the passed address there.
+
+    Args:
+        ip_address_xmpp_server: Server address as passed by the scenario.
+        docker_environment_marker: Path whose existence marks a Docker
+            container.
+        environment_variables: Mapping to read the override from; defaults
+            to the process environment.
+
+    Returns:
+        The XMPP server address to use.
+
+    Usage example::
+
+        address = _resolve_xmpp_server_ip_address("127.0.0.1")
+    """
+    if environment_variables is None:
+        environment_variables = os.environ
+
+    override = environment_variables.get("XMPP_SERVER_IP_ADDRESS")
+
+    if override and os.path.isfile(docker_environment_marker):
+        return override
+
+    return ip_address_xmpp_server
+
+
 class DigitalTwinAgent(Agent, metaclass=ABCMeta):
     """
     The Agent provides some basic functions to lean the code of the Agents who inherits.
     Basically to create msg (message), tpl (template) and also to receive a msg (used for communication).
     """
 
-    def __init__(self, name: str, organization: Agents, change_handler: ChangeHandler, password_xmpp_server: str,
-                 ip_address_xmpp_server: str):
+    # Injectable resolution knobs for the XMPP server address, overridden on
+    # subclasses in tests to exercise the Docker override hermetically
+    docker_environment_marker: str = "/.dockerenv"
+    environment_variables: Optional[dict] = None
+
+    def __init__(
+        self,
+        name: str,
+        organization: Agents,
+        change_handler: ChangeHandler,
+        password_xmpp_server: str,
+        ip_address_xmpp_server: str,
+    ):
         """
         :param name: name of the agent (among others needed for the communication between the agents)
         :param organization: a model that contains all agents that exist in the environment and
@@ -91,11 +146,15 @@ class DigitalTwinAgent(Agent, metaclass=ABCMeta):
         if hasattr(self, "address_book"):
             # update the address book
             try:
-                self.address_book = {object_: name + suffix
-                                     for object_, name in self.address_book.items()}
+                self.address_book = {
+                    object_: name + suffix
+                    for object_, name in self.address_book.items()
+                }
             except Exception:
-                raise Exception(f"Could not update the address book for {self.name}. "
-                                f"Maybe the agent name is already used as label for a digital twin object.")
+                raise Exception(
+                    f"Could not update the address book for {self.name}. "
+                    f"Maybe the agent name is already used as label for a digital twin object."
+                )
 
     @abstractmethod
     def copy(self):
@@ -110,6 +169,24 @@ class DigitalTwinAgent(Agent, metaclass=ABCMeta):
     @name.setter
     def name(self, value):
         self._name = value
+
+    @property
+    def ip_address_xmpp_server(self) -> str:
+        """XMPP server address used as the JID domain of the agent.
+
+        Every assignment is resolved via ``_resolve_xmpp_server_ip_address``
+        so all write paths (constructor, Excel deserialization updates) store
+        the effective runtime address.
+        """
+        return self._ip_address_xmpp_server
+
+    @ip_address_xmpp_server.setter
+    def ip_address_xmpp_server(self, value: str) -> None:
+        self._ip_address_xmpp_server = _resolve_xmpp_server_ip_address(
+            value,
+            docker_environment_marker=type(self).docker_environment_marker,
+            environment_variables=type(self).environment_variables,
+        )
 
     def create_jid(self, ip_address_xmpp_server: str = None, name: str = None):
         """
@@ -154,10 +231,13 @@ class DigitalTwinAgent(Agent, metaclass=ABCMeta):
         """
         logging.debug(get_debug_str(self.name, "") + f" Create template!")
 
-        template_input = deepcopy(template_input)  # to ensure that the agent can be instantiated a second time ...
+        template_input = deepcopy(
+            template_input
+        )  # to ensure that the agent can be instantiated a second time ...
         tpl = Template()
-        tpl.metadata = {md_key: md_value
-                        for md_key, md_value in template_input["metadata"].items()}
+        tpl.metadata = {
+            md_key: md_value for md_key, md_value in template_input["metadata"].items()
+        }
         tpl = self.create_msg_or_tpl(tpl, template_input, json_)
 
         return tpl
@@ -177,11 +257,15 @@ class DigitalTwinAgent(Agent, metaclass=ABCMeta):
         msg_or_tpl_input.pop("metadata")
 
         for attr_key, attr_value in msg_or_tpl_input.items():
-            if attr_key == "to" or attr_key == "sender":  # monitor if the receiver/ sender address is complete
-
+            if (
+                attr_key == "to" or attr_key == "sender"
+            ):  # monitor if the receiver/ sender address is complete
                 if type(attr_value) == slixmpp.jid.JID:
                     attr_value = attr_value.local
-                if type(attr_value) == str and "@" + self.ip_address_xmpp_server not in attr_value:
+                if (
+                    type(attr_value) == str
+                    and "@" + self.ip_address_xmpp_server not in attr_value
+                ):
                     attr_value = self.create_jid(name=attr_value)
                 if attr_key == "to":
                     msg_or_tpl.to = attr_value
@@ -194,92 +278,92 @@ class DigitalTwinAgent(Agent, metaclass=ABCMeta):
             elif attr_key == "thread":
                 msg_or_tpl.thread = attr_value
             else:
-                print(get_debug_str(self.name, "") + f" "
-                      f"The attribute named {attr_key} does not exist in a message or template")
+                print(
+                    get_debug_str(self.name, "") + f" "
+                    f"The attribute named {attr_key} does not exist in a message or template"
+                )
 
         return msg_or_tpl
 
-    async def receive_msg(self, behaviour, timeout=10, metadata_conditions: dict = None,
-                          metadata_conditions_lst: Optional[List] = None, expected_sender=None):
-        """
-        The method is used to check if a received_msg is usable/ has reached the right destination and
-        print some details about the message to facilitate the debugging.
-        :return the received and checked message
-        """
+    async def receive_msg(
+        self,
+        behaviour,
+        timeout: int = 10,
+        metadata_conditions: Optional[dict] = None,
+        metadata_conditions_lst: Optional[List[dict]] = None,
+        expected_sender: Optional[str] = None,
+        _depth: int = 0,
+    ):
+        # Recursion guard
+        if _depth > 50:
+            return None
+
+        _original_conditions = metadata_conditions
         msg_received = await behaviour.receive(timeout=timeout)
-        # ToDo: comments used for debugging
-        # if self.name == "gear_shift_brakes_as_agent":
-        #     print("msg received: ", msg_received)
-        #     if msg_received:
-        #         print(msg_received.sender.localpart)
-        #         if msg_received.sender.localpart == "coordinator_agent":
-        #             print(metadata_conditions_lst)
+
+        # Early exit
+        if msg_received is None:
+            return None
+
         if not metadata_conditions_lst:
-            metadata_conditions_lst = [metadata_conditions]
+            metadata_conditions_lst = [_original_conditions]
 
-        for metadata_conditions in metadata_conditions_lst:
-            if msg_received:  # add conditions
-                for condition, value in metadata_conditions.items():
-                    if msg_received.metadata[condition] != value:
-                        continue
-                    if expected_sender:
-                        sender = msg_received.sender
-                        if type(sender) == slixmpp.jid.JID:
-                            sender = sender.local
-                        if sender != expected_sender:
-                            continue
+        for cond_set in metadata_conditions_lst:
+            if cond_set is None:
+                cond_set = {}
 
-                # print(get_debug_str(self.name, behaviour.__class__.__name__) +
-                #       f" has received a {msg_received.metadata['performative']} "
-                #       f"message with content '{msg_received.body}' from {msg_received.sender}!")
-                # debug json.loads(msg_received.body)
+            if not all(
+                _compat_get_metadata(msg_received, k) == v for k, v in cond_set.items()
+            ):
+                continue
 
-                msg_body_content = json.loads(msg_received.body)
-                msg_content = behaviour.agent.agents.get_communication_object_by_id(msg_body_content)
-                if msg_content is not None:
-                    msg_content = msg_content.get_msg_content()
-                msg_sender = msg_received.sender.local
-                msg_ontology = msg_received.metadata["ontology"]
-                msg_performative = msg_received.metadata["performative"]
+            if expected_sender:
+                sender = msg_received.sender
+                if isinstance(sender, slixmpp.jid.JID):
+                    sender = sender.local
+                if sender != expected_sender:
+                    continue
 
-                msg_with_metadata = (msg_content, msg_sender, msg_ontology, msg_performative)
-                return msg_with_metadata
-                # else:
-                #     pass
-                    # print(f"{self.jid} has not received any message after {timeout} seconds")
-            # else:
-            #     pass
-                # print(f"{self.jid} has not received any message after {timeout} seconds")
+            msg_body_content = json.loads(msg_received.body)
+            msg_content = behaviour.agent.agents.get_communication_object_by_id(
+                msg_body_content
+            )
+            if msg_content is not None:
+                msg_content = msg_content.get_msg_content()
 
-        if msg_received is not None:
-            return await self.receive_msg(behaviour, timeout, metadata_conditions, metadata_conditions_lst,
-                                          expected_sender)
+            return (
+                msg_content,
+                msg_received.sender.local,
+                _compat_get_metadata(msg_received, "ontology"),  # ← Shim
+                _compat_get_metadata(msg_received, "performative"),  # ← Shim
+            )
 
-    async def send_msg(self, behaviour, receiver_list: list[str], msg_body: str, message_metadata: dict,
-                       json_: bool = True):
-        """
-        Used to send (different) messages to a distribution list.
-        :param behaviour: the behaviour which should send the message
-        :param receiver_list: list of the names of the receiver
-        :param msg_body: list of msg_contents
-        :param message_metadata: metadata of the message
-        :param json_: convert the body into json-format if True
-        """
+        return await self.receive_msg(
+            behaviour,
+            timeout,
+            _original_conditions,
+            metadata_conditions_lst,
+            expected_sender,
+            _depth + 1,
+        )
 
+    async def send_msg(
+        self,
+        behaviour,
+        receiver_list: List[str],
+        msg_body,
+        message_metadata: dict,
+        json_: bool = True,
+    ):
         if hasattr(msg_body, "identification"):
-            self.agents.store_communication_object(msg_body)  # preferred way
+            self.agents.store_communication_object(msg_body)
             msg_body = msg_body.identification
 
         msg_body_metadata = {"body": msg_body, "metadata": message_metadata}
         for receiver in receiver_list:
             msg_d = {"to": receiver, **msg_body_metadata}
-            msg_resource_sent = self.create_message(msg_d, json_)
-            # if receiver == self.name:
-            #     # use the direct way
-            #     # self._pass_msg(msg_resource_sent)
-            #     await behaviour.send(msg_resource_sent)
-            #     continue
-            await behaviour.send(msg_resource_sent)
+            msg = self.create_message(msg_d, json_)
+            await behaviour.send(msg)
 
     def _pass_msg(self, content):
         # find the right behaviour
@@ -287,8 +371,14 @@ class DigitalTwinAgent(Agent, metaclass=ABCMeta):
         # self.submit(behaviour.enqueue(msg))  # find the right behaviour
         pass
 
-    async def send_messages(self, behaviour, receiver_list: list[str], msg_body_list: list[str],
-                            message_other_data: dict, json_: bool = True):
+    async def send_messages(
+        self,
+        behaviour,
+        receiver_list: list[str],
+        msg_body_list: list[str],
+        message_other_data: dict,
+        json_: bool = True,
+    ):
         """
         Used to send (different) messages to a distribution list.
         :param behaviour: the behaviour which should send the message
@@ -301,10 +391,16 @@ class DigitalTwinAgent(Agent, metaclass=ABCMeta):
         msg_bodies_dict = {"body": msg_body for msg_body in msg_body_list}
         for receiver_dict in receivers_dict:
             for msg_body_dict in msg_bodies_dict:
-                msg_resource_sent = self.create_message({**receiver_dict, **msg_body_dict, **message_other_data}, json_)
+                msg_resource_sent = self.create_message(
+                    {**receiver_dict, **msg_body_dict, **message_other_data}, json_
+                )
                 await behaviour.send(msg_resource_sent)
 
     async def setup(self):
-        print(get_debug_str(self.name, "") + f" Hello World! I'm agent {str(self.jid)} \n {type(self).__name__} ")
+        print(
+            get_debug_str(self.name, "")
+            + f" Hello World! I'm agent {str(self.jid)} \n {type(self).__name__} "
+        )
+
 
 # ToDo: integrate change handler capabilities

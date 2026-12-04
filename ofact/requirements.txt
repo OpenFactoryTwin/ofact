@@ -10,14 +10,13 @@
 # python version tested: 3.10.13
 
 # python==3.12.6
-numpy==2.1.1
-pandas==2.2.2
-# polars==0.18.12
-dill==0.3.8
-# timeboard==0.2.4 - for the workcalendar
+ipydatagrid==1.4.0
+ipywidgets==8.1.7
+matplotlib==3.11.1
+seaborn==0.13.2
 
 # #### data integration ################################################################################################
-openpyxl==3.1.2
+
 # debugging
 tqdm==4.66.4
 

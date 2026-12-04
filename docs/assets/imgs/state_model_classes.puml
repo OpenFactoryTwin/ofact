@@ -1,0 +1,1227 @@
+@startuml classes
+set namespaceSeparator none
+class "ActiveMovingResource" as ofact.twin.state_model.entities.ActiveMovingResource {
+  energy_capacity : float
+  energy_consumption : float
+  energy_level
+  speed : float | ProbabilityDistribution
+  change_energy_level(energy_level, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  completely_filled()
+  copy()
+  get_expected_performance()
+  get_performance()
+}
+class "AttributeChangeTracker" as ofact.twin.state_model.basic_elements.AttributeChangeTracker {
+  changes : ndarray
+  {abstract}add_change(current_time, attribute_value, process_execution_plan, process_execution, sequence_already_ensured: bool)
+  add_change_history(change_history)
+  copy()
+  duplicate()
+  from_serialization(changes)
+  get_change_array()
+  get_change_history_length()
+  {abstract}get_changes(start_time_stamp: np.datetime64, end_time_stamp: np.datetime64) -> dict
+  get_changes_raw(start_time_stamp: np.datetime64, end_time_stamp: np.datetime64, include_initial_entries: bool) -> pd.DataFrame
+  {abstract}get_last_change_before(time_stamp: np.datetime64) -> [Optional[datetime], object]
+  {abstract}get_latest_version()
+  {abstract}get_version(req_time_stamp: int)
+  pop_old_changes_with_a_quantity_of(quantity_of_changes_to_pop: int)
+  serialize() -> dict
+}
+class "AvailabilityPlan" as ofact.twin.state_model.time.AvailabilityPlan {
+  name : str
+  time_now : NoneType
+  time_schedule_data_type : list
+  work_calendar : Optional[WorkCalender]
+  block_period(start_time, end_time, blocker_name, process_execution_id: int, work_order_id: int, event_type: str, issue_id: Optional[int], block_before) -> [bool, list[Optional[str]], list[Optional[int]]]
+  copy()
+  dict_serialize(deactivate_id_filter: bool, use_reference: bool, drop_before_serialization: dict[str, list[str]], further_serializable: dict[str, list[str]], reference_type: str) -> Union[dict | str]
+  get_clashing_process_executions(start_time: np.datetime64, end_time: np.datetime64)
+  get_copy()
+  get_events_of_type(event_type: str)
+  get_first_available_planned_timestamp(start_time: datetime)
+  get_free_periods_calendar_extract(start_time: Optional[np.datetime64], end_time: Optional[np.datetime64], issue_id: int, time_slot_duration: Optional[np.timedelta64], long_time_reservation_duration) -> np.array([[]])
+  get_free_time_from(start_time, issue_id) -> np.array
+  get_last_time_stamp() -> Optional[np.datetime64]
+  {abstract}get_next_possible_period(period_length: timedelta, start_time, issue_id, last_element: bool, type_) -> (datetime, datetime)
+  get_planned_time(start_time, end_time)
+  get_schedule(start_time)
+  get_scheduled_time_slots()
+  get_time_slot(blocker_name, process_execution_id, issue_id)
+  get_time_slots_from_issue(issue_id: int) -> np.array
+  get_utilization(start_time: np.datetime64, end_time: np.datetime64)
+  set_available_times(available_times: list[tuple[time, time]], start_time_stamp, horizont)
+  unblock_period(unblocker_name, process_execution_id) -> bool
+  update_period(start_time, end_time, process_execution_id: int)
+  update_period_by_actual(start_time, end_time, process_execution_id: int, plan_process_execution_id: int)
+}
+class "AvailabilityPlanConveyorBelt" as ofact.twin.state_model.time.AvailabilityPlanConveyorBelt {
+  time_interval : NoneType, int
+  block_period(start_time: np.datetime64, end_time: np.datetime64, blocker_name: str, process_execution_id: int, work_order_id: int, event_type: str, issue_id: Optional[int], block_before: bool) -> tuple[bool, list[Optional[str]], list[Optional[int]]]
+  copy()
+  dict_serialize(deactivate_id_filter: bool, use_reference: bool, drop_before_serialization: dict[str, list[str]], further_serializable: dict[str, list[str]], reference_type: str) -> Union[dict | str]
+  get_free_time_from(start_time, issue_id) -> np.array
+  get_last_time_stamp() -> Optional[np.datetime64]
+  get_next_possible_start_time(last_time_stamp)
+  get_time_slot(blocker_name, process_execution_id, issue_id)
+  set_time_interval(time_interval)
+  update_period_by_actual(start_time, end_time, process_execution_id: int, plan_process_execution_id: int)
+}
+class "BernoulliDistribution" as ofact.twin.state_model.probabilities.BernoulliDistribution {
+  not_successful_value : float
+  probability : float
+  successful_value : float
+  copy()
+  get_parameters() -> dict[str, object]
+  get_parameters_with_values() -> dict[str, object]
+  get_random_number(weight, negative_values_allowed: bool)
+}
+class "ConveyorBelt" as ofact.twin.state_model.entities.ConveyorBelt {
+  allowed_entity_types : list[EntityType]
+  availability_plan : Any
+  capacity : int
+  conveyor_length : float
+  destination
+  entities_on_transport : Optional[list[Entity]]
+  flow_direction : int
+  origin
+  pitch : float
+  add_entity(entity: Entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool) -> bool
+  check_entity_stored(entity)
+  check_entity_type_storable(entity_type)
+  completely_filled()
+  copy()
+  duplicate(external_name)
+  get_availability_plan_copy()
+  get_available_capacity_entity_type(entity_type: EntityType)
+  {abstract}get_available_entities(entity_type: Optional[EntityType], at: Optional[datetime])
+  {abstract}get_available_entity(entity_type: EntityType)
+  get_incoming_and_outgoing_entities_history(start_time_stamp: datetime, end_time_stamp: datetime)
+  get_possible_entity_types_to_store() -> list[EntityType]
+  get_utilization(start_time, end_time)
+  remove_entity(entity: Entity, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool) -> bool
+}
+class "Customer" as ofact.twin.state_model.sales.Customer {
+  e_mail_address : Optional[str]
+  location : Optional[str]
+  name : str
+  completely_filled()
+  copy()
+}
+class "DTModel" as ofact.twin.state_model.dt_models.DTModel {
+  is_re_trainable() -> bool
+  {abstract}set_digital_twin_model(digital_twin_model: StateModel)
+}
+class "DigitalTwinObject" as ofact.twin.state_model.basic_elements.DigitalTwinObject {
+  domain_specific_attributes
+  external_identifications : Optional[dict[object, list[object]]]
+  identification : int
+  name
+  next_id : int
+  add_domain_specific_attributes(new_attributes)
+  add_external_identifications(name_space, external_id)
+  {abstract}copy()
+  duplicate(external_name: bool)
+  get_all_external_identifications()
+  get_digital_twin_id_by_external_id(name_space, external_id) -> Optional[int]
+  get_domain_specific_attribute_value(attribute_name)
+  get_domain_specific_attributes()
+  get_external_identifications_name_space(name_space) -> list
+  get_init_parameter_type_hints()
+  {abstract}get_init_parameters_with_defaults()
+  get_next_id() -> int
+  get_self_by_external_id(name_space, external_id) -> Optional[DigitalTwinObject]
+  get_static_model_id()
+  remove_domain_specific_attributes(old_attributes)
+  remove_external_identifications(name_space)
+  representation()
+}
+class "DomainSpecificAttributes" as ofact.twin.state_model.basic_elements.DomainSpecificAttributes {
+  allowed_attributes : dict[tuple[DigitalTwinObject, EntityType], dict[str, Type]]
+  attributes : Optional[dict[str, object]]
+  cross_domain_attributes_definition : NoneType
+  type_ : Optional[tuple[DigitalTwinObject, EntityType]]
+  {abstract}add_allowed_attributes() -> None
+  add_attributes(new_attributes: dict, all_attributes_allowed: bool)
+  copy()
+  get_allowed_attributes() -> dict[str, Type]
+  get_attribute_value(attribute_name)
+  get_attributes()
+  remove_attributes(old_attributes: dict)
+}
+class "DynamicAttributeChangeTracking" as ofact.twin.state_model.basic_elements.DynamicAttributeChangeTracking {
+  attribute_change_tracker_class : Type[SingleObjectAttributeChangeTracker] | Type[ListAttributeChangeTracker]
+  considered_time_period_recent_changes
+  distant_past_changes : Union[SingleObjectAttributeChangeTracker, ListAttributeChangeTracker]
+  distant_past_changes_filled : bool
+  recent_changes : Union[SingleObjectAttributeChangeTracker, ListAttributeChangeTracker]
+  recent_changes_max_memory : int
+  recent_changes_min_memory : int
+  start_time_stamp_recent_changes
+  add_change(current_time, attribute_value, process_execution_plan, process_execution, sequence_already_ensured: bool)
+  copy()
+  dict_serialize() -> dict[str, object]
+  duplicate()
+  from_serialization(attribute_dict: dict[str, object]) -> DynamicAttributeChangeTracking
+  get_change_array()
+  get_change_history_length()
+  get_changes(start_time_stamp: datetime, end_time_stamp: datetime) -> dict
+  get_changes_raw(start_time_stamp: datetime, end_time_stamp: datetime, include_initial_entries: bool) -> pd.DataFrame
+  get_last_change_before(time_stamp: datetime) -> [Optional[datetime], object]
+  get_latest_version()
+  get_process_execution_history() -> list[ProcessExecution]
+  get_version(req_time_stamp: datetime)
+}
+class "DynamicAttributes" as ofact.twin.state_model.basic_elements.DynamicAttributes {
+  attributes : dict[str, DynamicAttributeChangeTracking]
+  latest_requested_version : datetime, int
+  time_stamps : list
+  add_change(attributes: dict[str, object], process_execution, current_time: datetime, change_type: str, sequence_already_ensured: bool)
+  copy()
+  dict_serialize(deactivate_id_filter: bool, use_reference: bool, drop_before_serialization: dict[str, list[str]], further_serializable: dict[str, list[str]], reference_type: str) -> Union[dict | str]
+  duplicate()
+  get_attribute_at(req_time_stamp, attribute)
+  get_change_tracking(current_time, attribute_value, process_execution) -> DynamicAttributeChangeTracking
+  get_changes_attribute(attribute: str, start_time_stamp: datetime, end_time_stamp: datetime)
+  get_changes_attribute_raw(attribute: str, start_time_stamp: datetime, end_time_stamp: datetime, include_initial_entries: bool)
+  get_last_change_of_attribute_before(attribute: str, time_stamp: datetime) -> [Optional[datetime], object]
+  get_latest_version()
+  get_process_execution_history() -> list[ProcessExecution]
+  get_version(req_time_stamp: int)
+}
+class "DynamicDigitalTwinObject" as ofact.twin.state_model.basic_elements.DynamicDigitalTwinObject {
+  dynamic_attributes
+  {abstract}copy()
+  duplicate(external_name)
+  get_active_time_stamp()
+  get_attribute_at(req_time_stamp, attribute)
+  get_changes_attribute(attribute, start_time_stamp, end_time_stamp)
+  get_last_change_of_attribute_before(attribute, time_stamp) -> [Optional[datetime], object]
+  get_process_execution_history()
+  set_different_version(time_stamp)
+  update_attributes(process_execution: ProcessExecution, current_time: datetime, change_type, sequence_already_ensured: bool)
+}
+class "Entity" as ofact.twin.state_model.entities.Entity {
+  entity_type
+  inspected_quality
+  name : str
+  quality
+  situated_in
+  change_entity_type(entity_type, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  change_quality(quality: float, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  change_situated_in(situated_in: Optional[Resource], process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  check_situated_in(entity: Entity) -> bool
+  completely_filled()
+  {abstract}copy()
+  {abstract}duplicate(external_name)
+  get_entity_type_name()
+  get_situated_in_name()
+  get_sub_instances_to_add()
+  inspect_quality(process_execution: Optional[ProcessExecution])
+  reset_inspected_quality(process_execution: Optional[ProcessExecution])
+}
+class "EntityTransformationNode" as ofact.twin.state_model.process_models.EntityTransformationNode {
+  IoBehaviours : EntityTransformationNodeIoBehaviours
+  TransformationTypes : EntityTransformationNodeTransformationTypes
+  amount : int
+  children : Optional[list[EntityTransformationNode]]
+  entity_type : Any
+  io_behaviour
+  parents : Optional[list[EntityTransformationNode]]
+  quality : Optional[float]
+  reset_inspected_quality : bool
+  transformation_type
+  add_child(child_node)
+  add_parent(parent_node)
+  amount_available(amount: int) -> bool
+  compare_io_behaviour_self(io_behaviors: list['IoBehaviours']) -> bool
+  compare_transformation_type_self(possible_transformation_types: list['TransformationTypes']) -> bool
+  completely_filled()
+  copy()
+  entity_usable(entity: Entity) -> bool
+  get_entity_type_name()
+  get_io_behaviours()
+  get_transformation_types()
+  io_behaviour_created() -> bool
+  io_behaviour_destroyed() -> bool
+  io_behaviour_exist() -> bool
+  is_assembly() -> bool
+  is_disassembly() -> bool
+  is_support() -> bool
+  is_unsupport() -> bool
+  quality_sufficient(entity: Entity) -> bool
+  transformation_type_ingredient() -> bool
+  transformation_type_main_entity() -> bool
+  transformation_type_quality_inspection() -> bool
+  transformation_type_sub_part() -> bool
+  transformation_type_support() -> bool
+}
+class "EntityType" as ofact.twin.state_model.entities.EntityType {
+  name : str
+  super_entity_type : Optional[EntityType]
+  check_entity_type_match(other_entity_type: EntityType) -> bool
+  check_entity_type_match_lower(lower_equal_entity_type: EntityType) -> bool
+  completely_filled()
+  copy()
+  get_super_entity_type_name()
+}
+class "Feature" as ofact.twin.state_model.sales.Feature {
+  feature_cluster
+  is_not_chosen_option : bool
+  name : str
+  price : Optional[float]
+  selection_probability_distribution : Any
+  copy()
+  get_expected_selection_probability()
+  get_price() -> float
+  get_selection_probability()
+}
+class "FeatureCluster" as ofact.twin.state_model.sales.FeatureCluster {
+  name : str
+  product_class : Union[PartType, EntityType]
+  copy()
+}
+class "ListAttributeChangeTracker" as ofact.twin.state_model.basic_elements.ListAttributeChangeTracker {
+  attribute_change_tracker_data_type : list
+  changes : ndarray
+  add_change(current_time, attribute_value, process_execution_plan: Optional[ProcessExecution], process_execution: ProcessExecution, change_type, sequence_already_ensured: bool)
+  add_change_history(change_history)
+  get_changes(start_time_stamp: np.datetime64, end_time_stamp: np.datetime64) -> dict
+  {abstract}get_last_change_before(time_stamp: datetime) -> [Optional[datetime], object]
+  get_latest_version()
+  get_version(req_time_stamp: int)
+  pop_old_changes_with_a_quantity_of(quantity_of_changes_to_pop: int)
+}
+class "NonStationaryResource" as ofact.twin.state_model.entities.NonStationaryResource {
+  capacity
+  orientation
+  storage_places : list[Storage]
+  add_entity(entity: Entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  change_orientation(orientation, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  change_position(new_position: (int, int), process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  check_entity_stored(entity: Entity) -> bool
+  check_entity_type_storable(entity_type)
+  completely_filled()
+  {abstract}copy()
+  duplicate(external_name)
+  get_available_capacity_entity_type(entity_type: EntityType)
+  get_available_entities(entity_type: Optional[EntityType], at: Optional[datetime])
+  get_available_entity(entity_type: EntityType)
+  get_expected_performance() -> float
+  get_performance() -> float
+  get_possible_entity_types_to_store()
+  get_storages(entity_type)
+  get_storages_without_entity_types(entity_type)
+  get_sub_instances_to_add()
+  remove_entity(entity: Entity, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+}
+class "NormalDistribution" as ofact.twin.state_model.probabilities.NormalDistribution {
+  mue : float
+  sigma : float, int
+  copy()
+  get_expected_value()
+  get_parameters() -> dict[str, object]
+  get_parameters_with_values() -> dict[str, object]
+  get_random_number(weight, negative_values_allowed: bool)
+}
+class "Order" as ofact.twin.state_model.sales.Order {
+  customer : Optional[Customer]
+  delivery_date_actual : Optional[datetime], Optional[int | datetime]
+  delivery_date_planned : Optional[int | datetime]
+  delivery_date_requested : Optional[int | datetime]
+  end_time_actual : Optional[datetime], Optional[int | datetime]
+  end_time_planned : Optional[int | datetime]
+  feature_process_execution_match : dict[Feature, list[ProcessExecution]]
+  features_completed : Optional[list[Feature]]
+  features_requested : Optional[list[Feature]]
+  identifier : Optional[str]
+  order_date : Optional[int | datetime]
+  price : Optional[float]
+  product_classes : Optional[list[Union[EntityType, PartType]]]
+  products : Optional[list[Part]]
+  release_date_actual : Optional[datetime], Optional[int | datetime]
+  release_date_planned : Optional[int | datetime]
+  start_time_actual : Optional[int | datetime]
+  start_time_planned : Optional[int | datetime]
+  urgent : Optional[int]
+  add_delivery_date_actual(delivery_date)
+  add_process_execution(process_execution: ProcessExecution)
+  add_product(part: Part)
+  complete(delivery_date_actual: Optional[datetime])
+  complete_feature(feature_completed: Feature, process_executions: Optional[list[ProcessExecution] | ProcessExecution], sequence_already_ensured: bool)
+  completely_filled() -> (bool, list)
+  copy()
+  get_customer_name()
+  get_delivery_date_actual_from_process_executions()
+  get_feature_completed_names()
+  get_feature_requested_names()
+  get_features_with_value_added_processes()
+  get_identifier()
+  get_lead_time()
+  get_process_executions()
+  get_product_class_names()
+  get_product_names()
+  get_progress_status()
+  get_release_date_from_process_executions()
+  get_reliability_status(current_time: Optional[datetime])
+  get_sorted_process_executions()
+  get_value_added_process_executions()
+  is_finished()
+  mark_features_without_value_added_processes_as_done(features_without_value_added_processes)
+  match_feature_process_executions(feature: Feature, process_executions: list[ProcessExecution])
+  release(release_date_actual: Optional[datetime])
+  remove_feature(feature: Feature)
+  update_feature(feature: Feature, process_executions: Optional[list[ProcessExecution]])
+}
+class "Part" as ofact.twin.state_model.entities.Part {
+  cross_domain_attributes : dict[str, type]
+  depth
+  height
+  part_of : Optional[Part]
+  part_removable : Optional[list[bool]]
+  parts : Optional[list[Part]]
+  unit : Optional[str]
+  volume
+  weight
+  width
+  add_entity(entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  check_part_removable(part)
+  completely_filled()
+  copy()
+  duplicate(external_name)
+  duplicate_finish(part_of)
+  get_disassembled_parts(part_entity_type: EntityType | PartType, amount: int, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  get_part_names()
+  get_part_of_name()
+}
+class "PartType" as ofact.twin.state_model.entities.PartType {
+  depth : Optional[float]
+  dimension_unit : Optional[str]
+  height : Optional[float]
+  volume : Optional[float]
+  volume_unit : Optional[str]
+  weight : Optional[float]
+  weight_unit : Optional[str]
+  width : Optional[float]
+  calculate_volume()
+}
+class "PassiveMovingResource" as ofact.twin.state_model.entities.PassiveMovingResource {
+  service_life : Optional[int]
+  completely_filled()
+  copy()
+}
+class "PhysicalBody" as ofact.twin.state_model.entities.PhysicalBody {
+  length : int
+  position : tuple[int, int]
+  width : int
+  change_length(length: int)
+  change_position(new_position: [int, int], process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  change_width(width: int)
+  check_intersection_base_areas(other_physical_body: PhysicalBody) -> Optional[bool]
+  copy()
+}
+class "Plant" as ofact.twin.state_model.entities.Plant {
+  corners : list[tuple[int, int]]
+  current_time : datetime
+  name : str
+  work_calendar : Optional[WorkCalender]
+  copy()
+}
+class "ProbabilityDistribution" as ofact.twin.state_model.probabilities.ProbabilityDistribution {
+  {abstract}copy()
+  {abstract}get_expected_value()
+  {abstract}get_parameters() -> dict[str, object]
+  {abstract}get_parameters_with_values() -> dict[str, object]
+  {abstract}get_random_number(weight, negative_values_allowed: bool)
+  representation()
+}
+class "Process" as ofact.twin.state_model.processes.Process {
+  group : Optional[EntityType]
+  lead_time_controller
+  name : str
+  quality_controller
+  resource_controller
+  transformation_controller
+  transition_controller
+  check_ability_to_perform_process_as_main_resource(resource) -> bool
+  check_ability_to_perform_process_as_resource(resource, already_assigned_resources: list[Resource]) -> bool
+  check_possible_input_part(possible_input_part) -> bool
+  check_possible_output_part(possible_output_part) -> bool
+  check_resource_in_possible_origins(resource)
+  check_resource_intern() -> bool
+  check_resources_build_resource_group(available_resources: list[Resource], available_main_resource: Resource)
+  choose_needed_parts_involved(available_parts: list[Part])
+  completely_filled()
+  copy()
+  get_all_controllers() -> list[ProcessTimeController, QualityController, ResourceController, TransitionController, TransitionController]
+  get_all_entity_types_required(available_resources)
+  get_entities_needed() -> list[EntityType | PartType]
+  get_entity_type_by_transformation_type_input(allowed_transformation_types: list[entity_transformation_node_transformation_types]) -> Optional[EntityType]
+  get_entity_type_by_transformation_type_output(allowed_transformation_types: list[entity_transformation_node_transformation_types]) -> Optional[EntityType]
+  get_entity_with_entity_transformation_node(entity: Union[Resource, Part]) -> list[Union[tuple[Union[Resource, Part], EntityTransformationNode], tuple[Entity, ]]]
+  get_estimated_process_lead_time(event_type: ProcessExecutionTypes, process: Optional[Process], parts_involved: Optional[list[tuple[Part, EntityTransformationNode]]], resources_used: Optional[list[tuple[Resource, EntityTransformationNode]]], resulting_quality: Optional[float], main_resource: Optional[Resource], origin: Optional[Resource], destination: Optional[Resource], order: Optional[Order], source_application: Optional[str], executed_start_time: Optional[datetime], executed_end_time: Optional[datetime], distance) -> float
+  get_expected_process_lead_time(process_execution: ProcessExecution, distance) -> float
+  get_input_entity_types_set() -> list[EntityType]
+  get_main_entity_entity_type() -> Optional[EntityType]
+  get_necessary_input_amount_of_parts() -> int
+  get_necessary_input_entity_types() -> list[tuple[EntityType, int]]
+  get_necessary_input_entity_types_without_support() -> list[tuple[EntityType, int]]
+  get_necessary_input_part_entity_types() -> list[EntityType, int]
+  get_planned_transformations_with_entity_transformation_nodes(input_parts: list[Part], input_resources: list[Resource], ignore_resources) -> tuple[bool, list[tuple[Part, EntityTransformationNode]], list[Resource]]
+  get_possible_destinations()
+  get_possible_main_resource_entity_types(available_resources, available_main_resource) -> list[EntityType]
+  get_possible_origins()
+  get_possible_output_entity_types() -> list[tuple[EntityType, int]]
+  get_possible_resource_entity_types(available_resources)
+  get_possible_resource_groups(resources, main_resource)
+  get_process_lead_time(process_execution: ProcessExecution, distance) -> float
+  get_process_time_model() -> ProcessTimeModel
+  get_quality_model() -> QualityModel
+  get_quality_transformed_entities(process_execution: ProcessExecution, distance, sequence_already_ensured: bool)
+  get_resource_groups(process_execution: ProcessExecution)
+  get_resource_groups_for_main_resource(main_resource) -> list[ResourceGroup]
+  get_resource_model() -> ResourceModel
+  get_support_entity_type() -> Optional[EntityType]
+  get_support_entity_types(support_entity_type)
+  get_transformation_model() -> TransformationModel
+  get_transformed_entities(process_execution: ProcessExecution, sequence_already_ensured: bool)
+  get_transition_model() -> TransitionModel
+  get_transition_type(origin: Optional[Resource], destination: Optional[Resource])
+  get_usable_resources_for_process(available_resources) -> list[tuple[Resource, EntityTransformationNode]]
+}
+class "ProcessExecution" as ofact.twin.state_model.processes.ProcessExecution {
+  EventTypes
+  SourceApplicationTypes
+  connected_process_execution
+  destination
+  event_type
+  executed_end_time
+  executed_start_time
+  main_resource
+  order
+  origin
+  parts_involved : list[tuple[Part, EntityTransformationNode]]
+  process
+  required_parts : NoneType
+  resources_used
+  resulting_quality
+  source_application : Optional[SourceApplicationTypes]
+  check_actual()
+  check_availability_of_needed_entities(event_type)
+  check_plan()
+  check_resources_build_resource_group() -> bool
+  choose_needed_parts_involved(available_parts: list[Part])
+  completely_filled() -> [bool, list[str]]
+  connect_process_executions(another_process_execution)
+  copy()
+  create_actual(source_application, time_specification, enforce_time_specification, executed_start_time, process_lead_time: Optional[timedelta], end_time: bool, from_plan: bool) -> Optional[ProcessExecution]
+  execute(transition_forced: bool, sequence_already_ensured: bool)
+  get_actual_process_execution() -> Optional[ProcessExecution]
+  get_all_entity_types_required(available_resources)
+  get_connected_process_execution_identification()
+  get_destination_name()
+  get_distance()
+  get_end_time_deviation_from_plan() -> Optional[timedelta]
+  get_entities()
+  get_entities_participating()
+  get_expected_process_lead_time(distance)
+  get_latest_available_time_stamp()
+  get_main_entities()
+  get_main_entity() -> Optional[Part | Resource]
+  get_main_entity_entity_type() -> Optional[EntityType]
+  get_main_entity_types()
+  get_main_resource_from_resources()
+  get_main_resource_name()
+  get_max_process_time(distance, main_resource)
+  get_name()
+  get_necessary_input_amount_of_parts() -> int
+  get_origin_destination()
+  get_origin_name()
+  get_part_entity_types_needed() -> list[tuple[EntityType, int]]
+  get_part_names()
+  get_parts() -> list[Part]
+  get_parts_involved_without_etn() -> list[tuple[Part, ]]
+  get_plan_process_execution() -> Optional[ProcessExecution]
+  get_possible_destinations()
+  get_possible_main_resource_entity_types(available_resources, available_main_resource)
+  get_possible_origins()
+  get_possible_resource_entity_types(available_resources)
+  get_possible_resource_groups(resources, main_resource)
+  get_process_lead_time(distance: Optional[float], ignore_specified_times: bool)
+  get_process_name()
+  get_resource_names()
+  get_resources() -> list[Resource]
+  get_support()
+  get_support_entity_type() -> Optional[EntityType]
+  get_support_resource(support_entity_type)
+}
+class "ProcessExecutionTypes" as ofact.twin.state_model.basic_elements.ProcessExecutionTypes {
+  name
+}
+class "ProcessTimeController" as ofact.twin.state_model.processes.ProcessTimeController {
+  process_time_model
+  copy()
+  get_estimated_process_lead_time(event_type: ProcessExecutionTypes, process: Optional[Process], parts_involved: Optional[list[tuple[Part, EntityTransformationNode]]], resources_used: Optional[list[tuple[Resource, EntityTransformationNode]]], resulting_quality: Optional[float], main_resource: Optional[Resource], origin: Optional[Resource], destination: Optional[Resource], order: Optional[Order], executed_start_time: Optional[datetime], executed_end_time: Optional[datetime], source_application: Optional[str], distance: Optional[float]) -> float
+  get_expected_process_lead_time(process_execution: ProcessExecution, distance) -> float
+  get_model() -> ProcessTimeModel
+  get_process_lead_time(process_execution: ProcessExecution, distance) -> float
+}
+class "ProcessTimeModel" as ofact.twin.state_model.process_models.ProcessTimeModel {
+  copy()
+  {abstract}get_estimated_process_lead_time(event_type: ProcessExecutionTypes, process: Optional[Process], parts_involved: Optional[list[tuple[Part, EntityTransformationNode]]], resources_used: Optional[list[tuple[Resource, EntityTransformationNode]]], resulting_quality: Optional[float], main_resource: Optional[Resource], origin: Optional[Resource], destination: Optional[Resource], order: Optional[Order], executed_start_time: Optional[datetime], executed_end_time: Optional[datetime], source_application: Optional[str], distance) -> float
+  {abstract}get_expected_process_lead_time(process_execution: ProcessExecution, distance) -> float
+  {abstract}get_expected_value() -> float
+  get_parameters() -> dict[str, object]
+  get_parameters_with_values() -> dict[str, object]
+  {abstract}get_process_lead_time(process_execution: ProcessExecution, distance) -> float
+  {abstract}get_random_number(weight, negative_values_allowed: bool) -> float
+}
+class "QualityController" as ofact.twin.state_model.processes.QualityController {
+  quality_model
+  copy()
+  get_estimated_quality(event_type: ProcessExecutionTypes, process: Optional[Process], parts_involved: Optional[list[tuple[Part, EntityTransformationNode]]], resources_used: Optional[list[tuple[Resource, EntityTransformationNode]]], resulting_quality: Optional[float], main_resource: Optional[Resource], origin: Optional[Resource], destination: Optional[Resource], order: Optional[Order], source_application: Optional[str], distance) -> float
+  get_expected_quality(process_execution: ProcessExecution, distance) -> float
+  get_model() -> QualityModel
+  get_quality(process_execution: ProcessExecution, distance) -> float
+}
+class "QualityModel" as ofact.twin.state_model.process_models.QualityModel {
+  copy()
+  {abstract}get_estimated_quality(event_type: ProcessExecutionTypes, process: Optional[Process], parts_involved: Optional[list[tuple[Part, EntityTransformationNode]]], resources_used: Optional[list[tuple[Resource, EntityTransformationNode]]], resulting_quality: Optional[float], main_resource: Optional[Resource], origin: Optional[Resource], destination: Optional[Resource], order: Optional[Order], source_application: Optional[str], distance) -> float
+  {abstract}get_expected_quality(process_execution: ProcessExecution, distance: Optional[float]) -> float
+  {abstract}get_expected_value()
+  get_parameters() -> dict[str, object]
+  get_parameters_with_values() -> dict[str, object]
+  {abstract}get_quality(process_execution: ProcessExecution, distance: Optional[float]) -> float
+  {abstract}get_random_number(weight, negative_values_allowed: bool)
+}
+class "Resource" as ofact.twin.state_model.entities.Resource {
+  availability_plan
+  costs_per_second : Optional[float]
+  length
+  physical_body
+  plant : Optional[Plant]
+  position
+  resource_failure_controller
+  width
+  add_entities(entities: list[Entity], removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  {abstract}add_entity(entity: Entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  block_period(start_time, end_time, blocker_name, process_execution_id: int, work_order_id: int, issue_id: int, block_before: bool)
+  change_length(length: int)
+  change_width(width: int)
+  {abstract}check_entity_stored(entity: Entity) -> bool
+  {abstract}check_entity_type_storable(entity_type)
+  check_intersection_base_areas(other_resource) -> Optional[bool]
+  completely_filled()
+  {abstract}copy()
+  duplicate(external_name)
+  get_approach_position()
+  get_availability_plan_copy()
+  {abstract}get_available_capacity_entity_type(entity_type: EntityType)
+  {abstract}get_available_entities(entity_type: Optional[EntityType], at: Optional[datetime])
+  {abstract}get_available_entity(entity_type: EntityType)
+  get_failure_downtime(operating_time: float) -> float
+  get_free_periods_calendar_extract(start_time, end_time, issue_id, time_slot_duration: Optional[np.timedelta64], long_time_reservation_duration)
+  get_length()
+  get_next_available_time(time_now: datetime) -> Optional[datetime]
+  get_next_possible_period(period_length: timedelta, start_time, issue_id, last_element: bool)
+  get_plant_name()
+  get_position(at: Optional[datetime])
+  get_positions(start_time_stamp, end_time_stamp)
+  {abstract}get_possible_entity_types_to_store()
+  get_repair_downtime_during_window(start_time: datetime, window_seconds: float) -> float
+  get_storages(entity_type) -> dict[EntityType, list[Storage]]
+  get_storages_without_entity_types(entity_type) -> list[Storage]
+  get_sub_instances_to_add()
+  get_utilization(start_time, end_time)
+  get_width()
+  has_skill(requested_skill: EntityType) -> bool
+  remove_entities(entities: list[Entity], process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  {abstract}remove_entity(entity: Entity, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  unblock_period(unblocker_name, process_execution_id)
+  update_period(start_time, end_time, process_execution_id: int)
+  update_period_by_actual(start_time, end_time, process_execution_id: int, plan_process_execution_id: int)
+}
+class "ResourceController" as ofact.twin.state_model.processes.ResourceController {
+  resource_model
+  check_ability_to_perform_process_as_main_resource(resource) -> bool
+  check_ability_to_perform_process_as_resource(resource, already_assigned_resources: list[Resource]) -> bool
+  check_resources_build_resource_group(available_resources: list[Resource], available_main_resource: Resource) -> bool
+  copy()
+  get_model() -> ResourceModel
+  get_possible_main_resource_entity_types(available_resources, available_main_resource) -> list[EntityType]
+  get_possible_resource_entity_types(available_resources: list[Resource])
+  get_possible_resource_groups(resources, main_resource) -> list[ResourceGroup]
+  get_resource_groups(process_execution: Optional[ProcessExecution]) -> list[ResourceGroup]
+  get_resource_groups_for_main_resource(main_resource) -> list[ResourceGroup]
+  get_usable_resources_for_process(available_resources) -> list[tuple[Resource, EntityTransformationNode]]
+}
+class "ResourceFailureController" as ofact.twin.state_model.resource_models.ResourceFailureController {
+  copy()
+  get_model() -> ResourceFailureModel
+  get_next_available_time(time_now: datetime) -> Optional[datetime]
+  get_repair_downtime_during_window(start_time: datetime, window_seconds: float) -> float
+  get_repair_duration() -> float
+  get_time_to_next_failure() -> float
+  resample_time_to_next_failure() -> float
+}
+class "ResourceFailureModel" as ofact.twin.state_model.resource_models.ResourceFailureModel {
+  copy()
+  get_repair_duration() -> float
+  get_time_to_next_failure() -> float
+}
+class "ResourceGroup" as ofact.twin.state_model.process_models.ResourceGroup {
+  main_resources : list[EntityType]
+  resources : list[EntityType]
+  check_ability_to_perform_process_as_main_resource(resource: Optional[Resource])
+  check_ability_to_perform_process_as_resource(resource, already_assigned_resources)
+  check_resource_group_applicability(resources: list[Resource], main_resource: Optional[Resource])
+  check_resources_build_resource_group(available_resources: list[Resource], available_main_resource: Resource) -> bool
+  completely_filled()
+  copy()
+  get_main_resource_names()
+  get_needed_resources(already_assigned_resources: list[Resource])
+  get_resource_names()
+  get_resources_without_main_resource() -> list[EntityType]
+  get_usable_resources_for_process(available_resources: list[tuple[Resource, EntityTransformationNode]]) -> list[tuple[Resource, ]]
+}
+class "ResourceModel" as ofact.twin.state_model.process_models.ResourceModel {
+  resource_groups
+  copy()
+  get_resource_groups(process_execution: ProcessExecution)
+}
+class "Sensor" as ofact.twin.state_model.sensors.Sensor {
+  data : dict
+  entity : Any
+  name : str
+  add_data_entry(key, value)
+  copy()
+  get_data_entries(start_time, end_time)
+}
+class "SimpleBernoulliDistributedQualityModel" as ofact.twin.state_model.process_models.SimpleBernoulliDistributedQualityModel {
+  {abstract}get_expected_value()
+  get_random_number(weight, negative_values_allowed: bool)
+}
+class "SimpleNormalDistributedProcessTimeModel" as ofact.twin.state_model.process_models.SimpleNormalDistributedProcessTimeModel {
+  get_expected_value()
+  get_random_number(weight, negative_values_allowed: bool)
+}
+class "SimpleProcessTimeModel" as ofact.twin.state_model.process_models.SimpleProcessTimeModel {
+  get_estimated_process_lead_time(event_type: ProcessExecutionTypes, process: Optional[Process], parts_involved: Optional[list[tuple[Part, EntityTransformationNode]]], resources_used: Optional[list[tuple[Resource, EntityTransformationNode]]], resulting_quality: Optional[float], main_resource: Optional[Resource], origin: Optional[Resource], destination: Optional[Resource], order: Optional[Order], executed_start_time: Optional[datetime], executed_end_time: Optional[datetime], source_application: Optional[str], distance) -> float
+  get_expected_process_lead_time(process_execution: ProcessExecution, distance) -> float
+  get_process_lead_time(process_execution: ProcessExecution, distance) -> float
+}
+class "SimpleQualityModel" as ofact.twin.state_model.process_models.SimpleQualityModel {
+  {abstract}get_estimated_quality(event_type: ProcessExecutionTypes, process: Optional[Process], parts_involved: Optional[list[tuple[Part, EntityTransformationNode]]], resources_used: Optional[list[tuple[Resource, EntityTransformationNode]]], resulting_quality: Optional[float], main_resource: Optional[Resource], origin: Optional[Resource], destination: Optional[Resource], order: Optional[Order], source_application: Optional[str], distance) -> float
+  {abstract}get_expected_quality(process_execution: ProcessExecution, distance: Optional[float]) -> float
+  get_quality(process_execution: ProcessExecution, distance: Optional[float]) -> float
+}
+class "SimpleSingleValueDistributedProcessTimeModel" as ofact.twin.state_model.process_models.SimpleSingleValueDistributedProcessTimeModel {
+  get_expected_value()
+  get_random_number(weight, negative_values_allowed: bool)
+}
+class "SingleObjectAttributeChangeTracker" as ofact.twin.state_model.basic_elements.SingleObjectAttributeChangeTracker {
+  attribute_change_tracker_data_type : list
+  changes : ndarray
+  add_change(current_time, attribute_value, process_execution_plan, process_execution, sequence_already_ensured: bool)
+  get_changes(start_time_stamp: np.datetime64, end_time_stamp: np.datetime64) -> dict
+  get_last_change_before(time_stamp: np.datetime64) -> [Optional[datetime], object]
+  get_latest_version()
+  get_version(req_time_stamp: int)
+}
+class "SingleValueDistribution" as ofact.twin.state_model.probabilities.SingleValueDistribution {
+  value : float
+  copy()
+  get_expected_value()
+  get_parameters() -> dict[str, object]
+  get_parameters_with_values() -> dict[str, object]
+  get_random_number(weight, negative_values_allowed: bool)
+}
+class "SourceApplicationTypes" as ofact.twin.state_model.basic_elements.SourceApplicationTypes {
+  name
+}
+class "StateModel" as ofact.twin.state_model.model.StateModel {
+  active_moving_resources : dict[EntityType, list[ActiveMovingResource]]
+  availability_plans : list[Union[AvailabilityPlan, AvailabilityPlanConveyorBelt]]
+  customer_base : list[Customer]
+  description : Optional[str]
+  drop_before_serialization : list
+  dt_objects_directory : dict[str, object]
+  entity_transformation_nodes : list[EntityTransformationNode]
+  entity_types : list[Union[EntityType, PartType]]
+  feature_clusters : dict[Union[EntityType, PartType], list[FeatureCluster]]
+  features : list[Feature]
+  name : Optional[str]
+  next_id : int
+  obstacles : list[Resource]
+  order_pool : ndarray
+  parts : dict[EntityType, list[Part]]
+  passive_moving_resources : dict[EntityType, list[PassiveMovingResource]]
+  physical_bodies : list[PhysicalBody]
+  plant : NoneType, Optional[Plant]
+  process_controllers : list[StaticModelController]
+  process_executions : ndarray
+  process_models : dict[object, list]
+  process_time_model_classes : list
+  processes : dict[Union[Process, ValueAddedProcess], list[Process]]
+  processes_by_main_parts : dict[EntityType, list[Process]]
+  processes_by_main_resource : dict[EntityType, list[Process]]
+  quality_model_classes : list
+  resource_controllers : list[ResourceFailureController]
+  resource_groups : list[ResourceGroup]
+  resource_models : list[ResourceFailureModel]
+  state_model_class_mapper : dict[str, object]
+  state_model_classes : list
+  stationary_resources : dict[EntityType, list[StationaryResource]]
+  version : str
+  add_active_moving_resource(active_moving_resource: ActiveMovingResource)
+  add_active_moving_resources(active_moving_resources: list[ActiveMovingResource])
+  add_availability_plan(availability_plan: Union[AvailabilityPlan, AvailabilityPlanConveyorBelt])
+  add_customer(customer: Customer)
+  add_customers(customers: list[Customer])
+  add_entity_transformation_node(entity_transformation_node: EntityTransformationNode)
+  add_entity_type(entity_type: EntityType)
+  add_feature(feature: Feature)
+  add_feature_cluster(feature_cluster: FeatureCluster)
+  add_non_stationary_resource(non_stationary_resource: non_stationary_resources_types)
+  add_order(order: Order)
+  add_orders(orders)
+  add_part(part: Part)
+  add_parts(parts: list[Part])
+  add_passive_moving_resource(passive_moving_resource: PassiveMovingResource)
+  add_passive_moving_resources(passive_moving_resources: list[PassiveMovingResource])
+  add_plant(plant)
+  add_process(process)
+  add_process_execution(process_execution: ProcessExecution, time_chronological_order_ensured: bool)
+  add_process_executions(process_executions: list[ProcessExecution])
+  add_process_time_model(process_time_model: ProcessTimeModel)
+  add_quality_model(quality_model: QualityModel)
+  add_resource(resource: all_resources_types)
+  add_resource_group(resource_group: ResourceGroup)
+  add_resource_model(resource_model: ResourceModel)
+  add_stationary_resource(stationary_resource: stationary_resources_types)
+  add_stationary_resources(stationary_resources: list[StationaryResource])
+  add_transformation_model(transformation_model: TransformationModel)
+  add_transition_model(transition_model: TransitionModel)
+  delete_availability_plan(availability_plan: AvailabilityPlan)
+  delete_customer(customer: Customer)
+  delete_entity_type(entity_type: EntityType)
+  delete_explicit_objects()
+  delete_feature(feature: Feature)
+  delete_feature_cluster(feature_cluster: FeatureCluster)
+  delete_non_stationary_resource(non_stationary_resource)
+  delete_order(order: Order)
+  delete_part(part: Part)
+  delete_plant(plant: Plant)
+  delete_quality_model(quality_model)
+  delete_resource_model(resource_model)
+  delete_stationary_resource(stationary_resource)
+  delete_time_model(process_time_model: ProcessTimeModel)
+  delete_transformation_model(transformation_model)
+  delete_transition_model(transition_model)
+  duplicate()
+  from_pickle(digital_twin_file_path: Union[Path, str]) -> StateModel
+  get_active_moving_resources() -> list[ActiveMovingResource]
+  get_active_moving_resources_by_entity_types(entity_types)
+  get_all_process_controllers() -> list
+  get_all_processes() -> list[Union[Process, ValueAddedProcess]]
+  get_all_resources() -> list[all_resources_types]
+  get_all_resources_by_entity_types(entity_types: list[EntityType]) -> dict[EntityType, list[all_resources_types]]
+  get_availability_plans(cache: bool) -> list[Union[AvailabilityPlan, AvailabilityPlanConveyorBelt]]
+  get_class_by_class_name(class_name: str)
+  get_consideration_period() -> tuple[datetime, datetime]
+  get_conveyor_belts() -> list[ConveyorBelt]
+  get_customers()
+  get_delivery_reliability(end_of_consideration_period: Optional[datetime])
+  get_distance_matrix() -> dict[tuple[StationaryResource, StationaryResource], float]
+  get_entities()
+  get_entities_by_entity_types(entity_types: list[EntityType]) -> dict[EntityType, list[all_resources_types | Part]]
+  get_entities_of_type_by_entity_types(type_, entity_types)
+  get_entity_transformation_nodes() -> list[EntityTransformationNode]
+  get_entity_types() -> list[Union[EntityType, PartType]]
+  get_estimated_lead_times_per_resource_types(orders: Optional[list[Order]])
+  get_estimated_lead_times_per_resource_types_order(order, feature_value_added_processes)
+  get_estimated_order_lead_time(order, feature_value_added_processes: dict)
+  get_estimated_order_lead_time_mean(orders: Optional[list[Order]])
+  get_estimated_order_lead_times(orders: Optional[list[Order]])
+  get_feature_clusters() -> list[FeatureCluster]
+  get_feature_process_mapper()
+  get_features() -> list[Feature]
+  get_first_unassigned_identification() -> Optional[int]
+  get_init_parameter_default_values(digital_twin_class: Union[str, Type]) -> Optional[dict[str, object]]
+  get_init_parameter_type_hints(digital_twin_class: Union[str, Type]) -> Optional[dict[str, object]]
+  get_io_behaviours() -> list
+  get_non_stationary_resources() -> list[non_stationary_resources_types]
+  get_number_of_orders_finished()
+  get_number_of_orders_in_progress(at: Optional[datetime])
+  get_number_of_orders_not_finished()
+  get_object_attributes(object_class_name) -> Optional[dict]
+  get_object_by_external_identification(name_space: str, external_id: str, class_name: Optional[str], from_cache: bool) -> list[DigitalTwinObject]
+  get_object_by_id(id_: Optional[int]) -> Optional[DigitalTwinObject]
+  get_objects_by_class_name(class_name: str) -> list
+  get_order_lead_time_mean()
+  get_order_lead_times()
+  get_orders(start_date, end_date, ignore_na_values, consider_order_date, consider_release_date, consider_delivery_date_requested, consider_delivery_date_planned, consider_delivery_date_actual) -> list[Order]
+  get_orders_in_progress(at: Optional[datetime]) -> list[Order]
+  get_orders_not_finished(at: Optional[datetime]) -> list[Order]
+  get_part_types() -> list[PartType]
+  get_parts() -> list[Part]
+  get_parts_by_entity_types(entity_types)
+  get_passive_moving_resources() -> list[PassiveMovingResource]
+  get_passive_moving_resources_by_entity_types(entity_types)
+  get_physical_bodies()
+  get_plant() -> Plant
+  get_process_by_main_resources()
+  get_process_executions_list(event_type: Optional[process_execution_types], start_time: Optional[datetime], end_time: Optional[datetime]) -> list[ProcessExecution]
+  get_process_executions_list_for_main_resource(event_type, resource_as_main_resource, start_time: Optional[datetime], end_time: Optional[datetime]) -> list[ProcessExecution]
+  get_process_executions_list_for_resource(event_type, resource, start_time: Optional[datetime], end_time: Optional[datetime]) -> list[ProcessExecution]
+  get_process_time_model_classes() -> list
+  get_processes() -> list[Process]
+  get_processes_by_main_parts()
+  get_quality_model_classes() -> list
+  get_quality_models(cache: bool) -> list[QualityModel]
+  get_resource__models() -> list[ResourceFailureModel]
+  get_resource_capacity_utilization(resource_names: list[str])
+  get_resource_capacity_utilization_dict(resource_names: list[str])
+  get_resource_controllers() -> list[ResourceFailureController]
+  get_resource_models() -> list[ResourceModel]
+  get_stationary_resource_at_position(pos_tuple)
+  get_stationary_resource_at_within_physical_body(pos_tuple)
+  get_stationary_resources() -> list[StationaryResource]
+  get_stationary_resources_by_entity_types(entity_types)
+  get_storages() -> list[Storage]
+  get_time_models(cache: bool) -> list[ProcessTimeModel]
+  get_transformation_models(cache: bool) -> list[TransformationModel]
+  get_transformation_types() -> list
+  get_transition_models(cache: bool) -> list[TransitionModel]
+  get_value_added_processes() -> list[ValueAddedProcess]
+  get_warehouses() -> list[Warehouse]
+  get_work_stations() -> list[WorkStation]
+  prepare_processes(process_list) -> dict[type[Union[Process], ValueAddedProcess], list[Process]]
+  set_implicit_objects_explicit()
+  set_plant_layout(name: str, corners: list)
+  store_as_pickle(pickle_path)
+  to_pickle(digital_twin_file_path: Union[Path, str])
+  transform_part_entity_type(part)
+  update_initial()
+  update_orders_access_variables()
+}
+class "StaticModelController" as ofact.twin.state_model.dt_models.StaticModelController {
+  delete_run_time_attributes()
+  {abstract}get_model() -> DTModel
+  model_is_re_trainable() -> bool
+  model_retraining_needed()
+  retrain(test_batch, batch_size)
+  save_model(model_path, persistent_saving: bool)
+  set_digital_twin(digital_twin_model: StateModel)
+  update_initial()
+  update_learning_parameters(digital_twin_model: StateModel)
+}
+class "StationaryResource" as ofact.twin.state_model.entities.StationaryResource {
+  efficiency
+  entry_edge : Optional[list[tuple[int, int]]]
+  exit_edge : Optional[list[tuple[int, int]]]
+  {abstract}add_entity(entity: Entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  change_efficiency(efficiency, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  change_position_initially(position: tuple)
+  {abstract}check_entity_stored(entity)
+  check_entity_type_storable(entity_type)
+  completely_filled()
+  copy()
+  duplicate(external_name)
+  {abstract}get_available_capacity_entity_type(entity_type: EntityType)
+  {abstract}get_available_entities(entity_type: Optional[EntityType], at: Optional[datetime])
+  {abstract}get_available_entity(entity_type: EntityType)
+  get_efficiency_parameters()
+  get_expected_performance()
+  get_performance()
+  {abstract}get_possible_entity_types_to_store()
+  {abstract}remove_entity(entity: Entity, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+}
+class "Storage" as ofact.twin.state_model.entities.Storage {
+  allowed_entity_type
+  capacity : int
+  stored_entities : Optional[list[Entity]]
+  add_entity(entity: Entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool) -> bool
+  check_entity_stored(entity)
+  check_entity_type_storable(entity_type: EntityType)
+  completely_filled()
+  copy()
+  duplicate(without_situated_in, external_name)
+  get_allowed_entity_type_name()
+  get_available_capacity_entity_type(entity_type: EntityType)
+  get_available_entities(entity_type: Optional[EntityType], at: Optional[datetime])
+  get_available_entity(entity_type: EntityType, random_) -> Optional[Entity]
+  get_incoming_and_outgoing_entities_history(start_time_stamp: datetime, end_time_stamp: datetime)
+  get_number_of_stored_entities()
+  get_possible_entity_types_to_store() -> list[EntityType]
+  remove_entity(entity: Entity, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool) -> bool
+}
+class "StoragePlaces" as ofact.twin.state_model.entities.StoragePlaces {
+  capacity : int
+  name : str
+  number_of_stored_entities : int
+  storage_places
+  add_entity(entity: Entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  add_storage_place(storage)
+  check_entity_stored(entity)
+  check_entity_type_storable(entity_type)
+  copy()
+  duplicate(without_situated_in, external_name)
+  duplicate_for_instantiation(without_situated_in, external_name)
+  get_all_storages()
+  get_available_capacity_entity_type(entity_type: EntityType)
+  get_available_entities(entity_type: Optional[EntityType], at: Optional[datetime])
+  get_available_entity(entity_type: EntityType)
+  get_possible_entity_types_to_store()
+  get_storage_places_dict(storage_places_list: list[Storage])
+  get_storages(entity_type)
+  get_storages_lst(storage_places)
+  get_storages_without_entity_types(entity_type) -> list[Storage]
+  get_sub_instances_to_add(sub_digital_twin_objects)
+  remove_entity(entity: Entity, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  representation()
+}
+class "TemplateEnum" as ofact.twin.state_model.basic_elements.TemplateEnum {
+  name
+}
+class "TransformationController" as ofact.twin.state_model.processes.TransformationController {
+  io_behaviour_sequence : list
+  transformation_model
+  transformation_types_sequence : list
+  check_availability_of_needed_entities(input_parts: list[Part], input_resources: list[Resource], ignore_resources: bool, event_type) -> tuple[list[Part], list[Resource], bool]
+  check_possible_input_part(possible_input_part) -> bool
+  check_possible_output_part(possible_output_part) -> bool
+  copy()
+  get_entity_type_by_transformation_type_input(allowed_transformation_types: list[entity_transformation_node_transformation_types]) -> Optional[EntityType]
+  get_entity_type_by_transformation_type_output(allowed_transformation_types: list[entity_transformation_node_transformation_types]) -> Optional[EntityType]
+  get_entity_with_entity_transformation_node(entity: Entity) -> list[tuple[Entity, EntityTransformationNode]]
+  get_input_entity_types_set() -> list[EntityType]
+  get_model() -> TransformationModel
+  get_necessary_input_entity_types() -> list[tuple[EntityType, int]]
+  get_necessary_input_entity_types_without_support() -> list[tuple[EntityType, int]]
+  get_planned_transformations_with_entity_transformation_nodes(input_parts: list[Part], input_resources: list[Resource], ignore_resources) -> [list[tuple[Part, EntityTransformationNode]], list[tuple[Resource, EntityTransformationNode]]]
+  get_possible_output_entity_types() -> list[tuple[EntityType, int]]
+  get_root_nodes(process_execution: Optional[ProcessExecution]) -> list[EntityTransformationNode]
+  get_sorted_nodes_io_behaviour(nodes: list[EntityTransformationNode]) -> list[EntityTransformationNode]
+  get_sorted_nodes_transformation_type(nodes: list[EntityTransformationNode]) -> list[EntityTransformationNode]
+  get_support_entity_type() -> Optional[EntityType]
+  get_support_entity_types(support_entity_type)
+  get_transformed_entities(process_execution: ProcessExecution, sequence_already_ensured: bool) -> tuple[list[tuple[Part, EntityTransformationNode]], list[tuple[Resource, EntityTransformationNode]], list, list]
+}
+class "TransformationModel" as ofact.twin.state_model.process_models.TransformationModel {
+  root_nodes
+  copy()
+  get_root_nodes(process_execution: ProcessExecution) -> list[EntityTransformationNode]
+}
+class "TransitionController" as ofact.twin.state_model.processes.TransitionController {
+  Types : ProcessTransitionTypes
+  transition_model
+  check_resource_in_possible_origins(resource: Resource)
+  check_resource_intern() -> bool
+  copy()
+  get_destination(process_execution: ProcessExecution)
+  get_model() -> TransitionModel
+  get_possible_destinations(origin: Optional[Resource]) -> list[Resource]
+  get_possible_origins() -> list[Resource]
+  get_transition_type(origin: Optional[Resource], destination: Optional[Resource])
+  transit_entities(origin: StationaryResource, destination: StationaryResource, transport_resource: Resource, parts_involved: list[tuple[Part, EntityTransformationNode]], resources_used: list[tuple[Resource, EntityTransformationNode]], half_transited_entities, process_execution, transition_forced, sequence_already_ensured: bool) -> [list[Entity], list[Entity]]
+}
+class "TransitionModel" as ofact.twin.state_model.process_models.TransitionModel {
+  possible_destinations
+  possible_origins
+  copy()
+  {abstract}get_destination(process_execution: ProcessExecution) -> Optional[Resource]
+  get_possible_destinations(origin: Optional[Resource]) -> list[Resource]
+  get_possible_origins() -> list[Resource]
+}
+class "ValueAddedProcess" as ofact.twin.state_model.processes.ValueAddedProcess {
+  feature : Any
+  predecessors : list[tuple[ValueAddedProcess]]
+  successors : list[ValueAddedProcess]
+  add_successor(successor)
+  completely_filled()
+  copy()
+  get_bill_of_material() -> dict[EntityType, float]
+  possible_to_execute(processes_executed: list[Union[Process, ValueAddedProcess]], processes_requested: list[Union[Process, ValueAddedProcess]]) -> bool
+}
+class "Warehouse" as ofact.twin.state_model.entities.Warehouse {
+  capacity
+  storage_places : list[Storage]
+  add_entity(entity: Entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  add_storage_place(storage)
+  check_entity_stored(entity)
+  check_entity_type_storable(entity_type)
+  completely_filled()
+  copy()
+  duplicate(external_name)
+  get_available_capacity_entity_type(entity_type: EntityType)
+  get_available_entities(entity_type: Optional[EntityType], at: Optional[datetime])
+  get_available_entity(entity_type: EntityType)
+  get_possible_entity_types_to_store()
+  get_storages(entity_type)
+  get_storages_without_entity_types(entity_type)
+  remove_entity(entity: Entity, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+}
+class "WorkCalender" as ofact.twin.state_model.time.WorkCalender {
+  copy()
+}
+class "WorkOrder" as ofact.twin.state_model.processes.WorkOrder {
+  all_predecessors : bool
+  order : Any
+  possible_value_added_processes : list[ValueAddedProcess]
+  value_added_process_process_execution_match : dict[Feature, list[ProcessExecution]]
+  value_added_processes_completed
+  value_added_processes_requested
+  block_period(start_time, end_time, blocker_name, process_execution_id: int, work_order_id: int, issue_id: int, block_before: bool)
+  check_priority_chart_consistency(value_added_process: ValueAddedProcess) -> bool
+  complete_value_added_process(value_added_process_completed: ValueAddedProcess, process_executions: list[ProcessExecution], sequence_already_ensured: bool)
+  convert_features_to_value_added_processes_requested(features_with_value_added_processes: list[Feature], feature_value_added_process_mapper: dict[Feature, list[ValueAddedProcess]]) -> dict[Feature, dict[int, list[ValueAddedProcess]]]
+  copy()
+  create_bill_of_materials() -> dict[EntityType, float]
+  get_finished_part_entity_type() -> EntityType
+  get_free_periods_calendar_extract(start_time, end_time, issue_id, time_slot_duration: Optional[pd.Timedelta], long_time_reservation_duration)
+  get_next_possible_period(period_length: timedelta, start_time, issue_id, last_element: bool)
+  get_possible_process_sequence()
+  get_possible_value_added_processes(value_added_process_completed: Optional[ValueAddedProcess], possible_value_added_processes: Optional[list[ValueAddedProcess]], value_added_processes_requested, value_added_processes_completed)
+  get_value_added_processes_requested_lst(value_added_processes_requested)
+  match_value_added_process_process_execution(value_added_process: ValueAddedProcess, process_execution: ProcessExecution)
+  unblock_period(unblocker_name, process_execution_id)
+  update_period(start_time, end_time, process_execution_id: int)
+  update_period_by_actual(start_time, end_time, process_execution_id: int, plan_process_execution_id: int)
+  update_possible_value_added_processes(value_added_process_completed: ValueAddedProcess, possible_value_added_processes, value_added_processes_requested, value_added_processes_completed)
+}
+class "WorkStation" as ofact.twin.state_model.entities.WorkStation {
+  buffer_stations : list[Storage]
+  capacity
+  add_entity(entity: Entity, removable: bool, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+  check_entity_stored(entity)
+  check_entity_type_storable(entity_type)
+  completely_filled()
+  copy()
+  duplicate(external_name)
+  get_available_capacity_entity_type(entity_type: EntityType)
+  get_available_entities(entity_type: Optional[EntityType], at: Optional[datetime])
+  get_available_entity(entity_type: EntityType)
+  get_possible_entity_types_to_store()
+  get_storages(entity_type)
+  get_storages_without_entity_types(entity_type)
+  remove_entity(entity: Entity, process_execution: Optional[ProcessExecution], sequence_already_ensured: bool)
+}
+ofact.twin.state_model.basic_elements.DigitalTwinObject --|> ofact.twin.state_model.serialization.Serializable
+ofact.twin.state_model.basic_elements.DomainSpecificAttributes --|> ofact.twin.state_model.serialization.Serializable
+ofact.twin.state_model.basic_elements.DynamicAttributes --|> ofact.twin.state_model.serialization.Serializable
+ofact.twin.state_model.basic_elements.DynamicDigitalTwinObject --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.basic_elements.ListAttributeChangeTracker --|> ofact.twin.state_model.basic_elements.AttributeChangeTracker
+ofact.twin.state_model.basic_elements.SingleObjectAttributeChangeTracker --|> ofact.twin.state_model.basic_elements.AttributeChangeTracker
+ofact.twin.state_model.basic_elements.SourceApplicationTypes --|> ofact.twin.state_model.basic_elements.TemplateEnum
+ofact.twin.state_model.dt_models.DTModel --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.dt_models.StaticModelController --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.entities.ActiveMovingResource --|> ofact.twin.state_model.entities.NonStationaryResource
+ofact.twin.state_model.entities.ConveyorBelt --|> ofact.twin.state_model.entities.StationaryResource
+ofact.twin.state_model.entities.Entity --|> ofact.twin.state_model.basic_elements.DynamicDigitalTwinObject
+ofact.twin.state_model.entities.EntityType --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.entities.NonStationaryResource --|> ofact.twin.state_model.entities.Resource
+ofact.twin.state_model.entities.Part --|> ofact.twin.state_model.entities.Entity
+ofact.twin.state_model.entities.PartType --|> ofact.twin.state_model.entities.EntityType
+ofact.twin.state_model.entities.PassiveMovingResource --|> ofact.twin.state_model.entities.NonStationaryResource
+ofact.twin.state_model.entities.PhysicalBody --|> ofact.twin.state_model.basic_elements.DynamicDigitalTwinObject
+ofact.twin.state_model.entities.Plant --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.entities.Plant --|> ofact.twin.state_model.serialization.Serializable
+ofact.twin.state_model.entities.Resource --|> ofact.twin.state_model.entities.Entity
+ofact.twin.state_model.entities.StationaryResource --|> ofact.twin.state_model.entities.Resource
+ofact.twin.state_model.entities.Storage --|> ofact.twin.state_model.entities.StationaryResource
+ofact.twin.state_model.entities.StoragePlaces --|> ofact.twin.state_model.serialization.Serializable
+ofact.twin.state_model.entities.Warehouse --|> ofact.twin.state_model.entities.StationaryResource
+ofact.twin.state_model.entities.WorkStation --|> ofact.twin.state_model.entities.StationaryResource
+ofact.twin.state_model.probabilities.BernoulliDistribution --|> ofact.twin.state_model.probabilities.ProbabilityDistribution
+ofact.twin.state_model.probabilities.NormalDistribution --|> ofact.twin.state_model.probabilities.ProbabilityDistribution
+ofact.twin.state_model.probabilities.ProbabilityDistribution --|> ofact.twin.state_model.serialization.Serializable
+ofact.twin.state_model.probabilities.SingleValueDistribution --|> ofact.twin.state_model.probabilities.ProbabilityDistribution
+ofact.twin.state_model.process_models.EntityTransformationNode --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.process_models.ProcessTimeModel --|> ofact.twin.state_model.dt_models.DTModel
+ofact.twin.state_model.process_models.ProcessTimeModel --|> ofact.twin.state_model.probabilities.ProbabilityDistribution
+ofact.twin.state_model.process_models.QualityModel --|> ofact.twin.state_model.dt_models.DTModel
+ofact.twin.state_model.process_models.QualityModel --|> ofact.twin.state_model.probabilities.ProbabilityDistribution
+ofact.twin.state_model.process_models.ResourceGroup --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.process_models.ResourceModel --|> ofact.twin.state_model.dt_models.DTModel
+ofact.twin.state_model.process_models.SimpleBernoulliDistributedQualityModel --|> ofact.twin.state_model.probabilities.BernoulliDistribution
+ofact.twin.state_model.process_models.SimpleBernoulliDistributedQualityModel --|> ofact.twin.state_model.process_models.SimpleQualityModel
+ofact.twin.state_model.process_models.SimpleNormalDistributedProcessTimeModel --|> ofact.twin.state_model.probabilities.NormalDistribution
+ofact.twin.state_model.process_models.SimpleNormalDistributedProcessTimeModel --|> ofact.twin.state_model.process_models.SimpleProcessTimeModel
+ofact.twin.state_model.process_models.SimpleProcessTimeModel --|> ofact.twin.state_model.process_models.ProcessTimeModel
+ofact.twin.state_model.process_models.SimpleQualityModel --|> ofact.twin.state_model.process_models.QualityModel
+ofact.twin.state_model.process_models.SimpleSingleValueDistributedProcessTimeModel --|> ofact.twin.state_model.probabilities.SingleValueDistribution
+ofact.twin.state_model.process_models.SimpleSingleValueDistributedProcessTimeModel --|> ofact.twin.state_model.process_models.SimpleProcessTimeModel
+ofact.twin.state_model.process_models.TransformationModel --|> ofact.twin.state_model.dt_models.DTModel
+ofact.twin.state_model.process_models.TransitionModel --|> ofact.twin.state_model.dt_models.DTModel
+ofact.twin.state_model.processes.Process --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.processes.ProcessExecution --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.processes.ProcessTimeController --|> ofact.twin.state_model.dt_models.StaticModelController
+ofact.twin.state_model.processes.QualityController --|> ofact.twin.state_model.dt_models.StaticModelController
+ofact.twin.state_model.processes.ResourceController --|> ofact.twin.state_model.dt_models.StaticModelController
+ofact.twin.state_model.processes.TransformationController --|> ofact.twin.state_model.dt_models.StaticModelController
+ofact.twin.state_model.processes.TransitionController --|> ofact.twin.state_model.dt_models.StaticModelController
+ofact.twin.state_model.processes.ValueAddedProcess --|> ofact.twin.state_model.processes.Process
+ofact.twin.state_model.processes.WorkOrder --|> ofact.twin.state_model.basic_elements.DynamicDigitalTwinObject
+ofact.twin.state_model.resource_models.ResourceFailureController --|> ofact.twin.state_model.dt_models.StaticModelController
+ofact.twin.state_model.resource_models.ResourceFailureModel --|> ofact.twin.state_model.dt_models.DTModel
+ofact.twin.state_model.sales.Customer --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.sales.Feature --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.sales.FeatureCluster --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.sales.Order --|> ofact.twin.state_model.basic_elements.DynamicDigitalTwinObject
+ofact.twin.state_model.sensors.Sensor --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.time.AvailabilityPlan --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.time.AvailabilityPlanConveyorBelt --|> ofact.twin.state_model.time.AvailabilityPlan
+ofact.twin.state_model.time.WorkCalender --|> ofact.twin.state_model.basic_elements.DigitalTwinObject
+ofact.twin.state_model.model.StateModel --> ofact.twin.state_model.dt_models.StaticModelController : process_controllers
+ofact.twin.state_model.model.StateModel --> ofact.twin.state_model.entities.EntityType : processes_by_main_parts
+ofact.twin.state_model.model.StateModel --> ofact.twin.state_model.entities.EntityType : processes_by_main_resource
+ofact.twin.state_model.model.StateModel --> ofact.twin.state_model.entities.PhysicalBody : physical_bodies
+ofact.twin.state_model.model.StateModel --> ofact.twin.state_model.process_models.ResourceGroup : resource_groups
+ofact.twin.state_model.processes.WorkOrder --> ofact.twin.state_model.sales.Feature : value_added_process_process_execution_match
+ofact.twin.state_model.sales.Order --> ofact.twin.state_model.sales.Feature : feature_process_execution_match
+ofact.twin.state_model.entities.ConveyorBelt --> ofact.twin.state_model.time.AvailabilityPlanConveyorBelt : availability_plan
+ofact.twin.state_model.basic_elements.DynamicAttributeChangeTracking --* ofact.twin.state_model.basic_elements.DynamicAttributes : attributes
+ofact.twin.state_model.basic_elements.DynamicAttributes --* ofact.twin.state_model.basic_elements.DynamicDigitalTwinObject : dynamic_attributes
+ofact.twin.state_model.basic_elements.ListAttributeChangeTracker --* ofact.twin.state_model.basic_elements.DynamicAttributeChangeTracking : recent_changes
+ofact.twin.state_model.basic_elements.ListAttributeChangeTracker --* ofact.twin.state_model.basic_elements.DynamicAttributeChangeTracking : distant_past_changes
+ofact.twin.state_model.basic_elements.SingleObjectAttributeChangeTracker --* ofact.twin.state_model.basic_elements.DynamicAttributeChangeTracking : recent_changes
+ofact.twin.state_model.basic_elements.SingleObjectAttributeChangeTracker --* ofact.twin.state_model.basic_elements.DynamicAttributeChangeTracking : distant_past_changes
+ofact.twin.state_model.basic_elements.ProcessExecutionTypes --o ofact.twin.state_model.processes.ProcessExecution : EventTypes
+ofact.twin.state_model.basic_elements.SourceApplicationTypes --o ofact.twin.state_model.processes.ProcessExecution : source_application
+ofact.twin.state_model.basic_elements.SourceApplicationTypes --o ofact.twin.state_model.processes.ProcessExecution : SourceApplicationTypes
+ofact.twin.state_model.entities.Entity --o ofact.twin.state_model.entities.ConveyorBelt : entities_on_transport
+ofact.twin.state_model.entities.Entity --o ofact.twin.state_model.entities.Storage : stored_entities
+ofact.twin.state_model.entities.Entity --o ofact.twin.state_model.sensors.Sensor : entity
+ofact.twin.state_model.entities.EntityType --o ofact.twin.state_model.entities.ConveyorBelt : allowed_entity_types
+ofact.twin.state_model.entities.EntityType --o ofact.twin.state_model.entities.EntityType : super_entity_type
+ofact.twin.state_model.entities.EntityType --o ofact.twin.state_model.entities.Storage : allowed_entity_type
+ofact.twin.state_model.entities.EntityType --o ofact.twin.state_model.process_models.EntityTransformationNode : entity_type
+ofact.twin.state_model.entities.EntityType --o ofact.twin.state_model.process_models.ResourceGroup : resources
+ofact.twin.state_model.entities.EntityType --o ofact.twin.state_model.process_models.ResourceGroup : main_resources
+ofact.twin.state_model.entities.EntityType --o ofact.twin.state_model.processes.Process : group
+ofact.twin.state_model.entities.EntityType --o ofact.twin.state_model.sales.FeatureCluster : product_class
+ofact.twin.state_model.entities.Part --o ofact.twin.state_model.entities.Part : part_of
+ofact.twin.state_model.entities.Part --o ofact.twin.state_model.entities.Part : parts
+ofact.twin.state_model.entities.Part --o ofact.twin.state_model.sales.Order : products
+ofact.twin.state_model.entities.PartType --o ofact.twin.state_model.sales.FeatureCluster : product_class
+ofact.twin.state_model.entities.Plant --o ofact.twin.state_model.model.StateModel : plant
+ofact.twin.state_model.entities.Resource --o ofact.twin.state_model.entities.Entity : situated_in
+ofact.twin.state_model.entities.Resource --o ofact.twin.state_model.model.StateModel : obstacles
+ofact.twin.state_model.entities.Storage --o ofact.twin.state_model.entities.ConveyorBelt : origin
+ofact.twin.state_model.entities.Storage --o ofact.twin.state_model.entities.ConveyorBelt : destination
+ofact.twin.state_model.probabilities.ProbabilityDistribution --o ofact.twin.state_model.sales.Feature : selection_probability_distribution
+ofact.twin.state_model.process_models.EntityTransformationNode --o ofact.twin.state_model.model.StateModel : entity_transformation_nodes
+ofact.twin.state_model.process_models.EntityTransformationNode --o ofact.twin.state_model.process_models.EntityTransformationNode : parents
+ofact.twin.state_model.process_models.EntityTransformationNode --o ofact.twin.state_model.process_models.EntityTransformationNode : children
+ofact.twin.state_model.processes.Process --o ofact.twin.state_model.processes.ProcessExecution : process
+ofact.twin.state_model.processes.ValueAddedProcess --o ofact.twin.state_model.processes.ValueAddedProcess : successors
+ofact.twin.state_model.sales.Customer --o ofact.twin.state_model.model.StateModel : customer_base
+ofact.twin.state_model.sales.Customer --o ofact.twin.state_model.sales.Order : customer
+ofact.twin.state_model.sales.Feature --o ofact.twin.state_model.model.StateModel : features
+ofact.twin.state_model.sales.Feature --o ofact.twin.state_model.processes.ValueAddedProcess : feature
+ofact.twin.state_model.sales.FeatureCluster --o ofact.twin.state_model.sales.Feature : feature_cluster
+ofact.twin.state_model.sales.Order --o ofact.twin.state_model.processes.WorkOrder : order
+ofact.twin.state_model.time.WorkCalender --o ofact.twin.state_model.entities.Plant : work_calendar
+ofact.twin.state_model.time.WorkCalender --o ofact.twin.state_model.time.AvailabilityPlan : work_calendar
+@enduml
