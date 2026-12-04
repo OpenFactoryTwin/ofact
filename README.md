@@ -274,7 +274,7 @@ the [Fraunhofer Cluster of Excellence Cognitive Internet Technologies CCIT](http
 </div>
 
 <div align="center">
-   <img src="docs/assets/imgs/ccit.png" width="600" height="200" />
+   <img src="docs/assets/ccit/img.png" width="600" />
 </div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
