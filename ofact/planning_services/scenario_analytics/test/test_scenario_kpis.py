@@ -27,6 +27,8 @@ from ofact.planning_services.scenario_analytics.data_basis import (
 )
 
 _DATA = Path(__file__).resolve().parents[4] / "projects" / "t_shirt" / "data"
+# frozen copy: Model Generation runs in the UI overwrite models/state (T-0329)
+_FROZEN = Path(__file__).resolve().parents[4] / "projects" / "t_shirt" / "test_data"
 
 # Shown resources of the t_shirt project config (ADR 0039 §2)
 _T_SHIRT_SHOWN = [
@@ -84,7 +86,8 @@ def result(request):
     name = request.param
     event_type = _GOLDEN[name]["event_type"]
     with contextlib.redirect_stdout(io.StringIO()):
-        state_model = deserialize_state_model(_DATA / f"{name}.pkl", dynamics=True)
+        folder = _FROZEN if (_FROZEN / f"{name}.pkl").exists() else _DATA
+        state_model = deserialize_state_model(folder / f"{name}.pkl", dynamics=True)
         schedule = scenario_kpis.get_schedule(state_model, event_type=event_type)
         return {
             "golden": _GOLDEN[name],
@@ -151,7 +154,7 @@ def executed_model():
 
 @pytest.fixture(scope="module")
 def plan_only_model():
-    return deserialize_state_model(_DATA / "generated_model.pkl", dynamics=True)
+    return deserialize_state_model(_FROZEN / "generated_model.pkl", dynamics=True)
 
 
 def test_default_reference_types_are_work_stations_if_present(executed_model):

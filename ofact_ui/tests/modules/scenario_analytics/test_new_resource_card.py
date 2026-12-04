@@ -23,6 +23,8 @@ from ofact_ui.modules.scenario_analytics.layouts.resource_duplication import (
 _STATE = (
     Path(__file__).resolve().parents[4] / "projects" / "t_shirt" / "models" / "state"
 )
+# frozen copy: Model Generation runs in the UI overwrite models/state (T-0329)
+_FROZEN = Path(__file__).resolve().parents[4] / "projects" / "t_shirt" / "test_data"
 
 
 def _load(path: Path):
@@ -31,7 +33,7 @@ def _load(path: Path):
 
 @pytest.fixture
 def generated():
-    return _load(_STATE / "generated_model.xlsx")
+    return _load(_FROZEN / "generated_model.xlsx")
 
 
 @pytest.fixture
@@ -141,7 +143,7 @@ def test_saved_variant_puts_the_new_resource_into_the_agent_pool(generated, tmp_
     models = tmp_path / "models"
     (models / "state").mkdir(parents=True)
     (models / "agents").mkdir()
-    shutil.copy(_STATE / "generated_model.xlsx", models / "state")
+    shutil.copy(_FROZEN / "generated_model.xlsx", models / "state")
     dup.apply_new_resource(generated, _new_printer(["dtg_printing_vap"]))
     _, yaml_path = dup.save_variant(
         generated,

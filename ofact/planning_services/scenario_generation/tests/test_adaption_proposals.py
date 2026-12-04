@@ -32,6 +32,8 @@ from ofact.twin.state_model.entities import StationaryResource
 _STATE = (
     Path(__file__).resolve().parents[4] / "projects" / "t_shirt" / "models" / "state"
 )
+# frozen copy: Model Generation runs in the UI overwrite models/state (T-0329)
+_FROZEN = Path(__file__).resolve().parents[4] / "projects" / "t_shirt" / "test_data"
 
 
 def _load(name: str):
@@ -47,7 +49,9 @@ def factory():
 
 @pytest.fixture
 def generated():
-    return _load("generated_model")
+    return deserialize_state_model(
+        source_file_path=_FROZEN / "generated_model.xlsx", deserialization_required=True
+    )
 
 
 def _static_name(obj):
@@ -144,11 +148,10 @@ def test_without_template_a_stationary_resource_is_created(generated):
 def test_without_template_binds_as_main_and_further_resource(generated):
     _new_dtg_printer().apply(StateModelAdaption(generated))
     resource = _resource(generated, "dtg_printer2_ws_sr")
+    # transports to and from the printer hold only the AGV (T-0324)
     assert _bound_processes(generated, resource) == {
         "dtg_printing_vap",
         "white_t_shirt_vap",
-        "main_part_transport_l_d_p_vap",
-        "main_part_transport_d_w_p_vap",
     }
 
 

@@ -49,7 +49,8 @@ def model_update(tmp_path_factory):
     spec_path.write_text(yaml.safe_dump(spec, sort_keys=False))
 
     state_model = deserialize_state_model(
-        source_file_path=_T_SHIRT / "models/state/generated_model.xlsx",
+        # frozen copy: Model Generation runs in the UI overwrite models/state (T-0329)
+        source_file_path=_T_SHIRT / "test_data/generated_model.xlsx",
         deserialization_required=True,
     )
     orders_before = len(state_model.get_orders())

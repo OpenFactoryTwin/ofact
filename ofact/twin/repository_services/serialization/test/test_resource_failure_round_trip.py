@@ -32,7 +32,8 @@ _STATE_DIR = (
     Path(__file__).resolve().parents[5] / "projects" / "t_shirt" / "models" / "state"
 )
 _T_SHIRT_XLSX = _STATE_DIR / "t_shirt_factory.xlsx"
-_GENERATED_XLSX = _STATE_DIR / "generated_model.xlsx"
+# a model with failure definitions; generated models derive none (T-0313, T-0329)
+_FAILURES_XLSX = _STATE_DIR / "t_shirt_factory_no_flexibility_dtg_printer_failures.xlsx"
 
 
 def _load_xlsx(path):
@@ -134,8 +135,8 @@ def _without_failure_definitions(source: Path, target: Path) -> None:
 
 
 def test_undefined_controller_label_loads_as_none_with_warning(tmp_path):
-    copy = tmp_path / "generated_model.xlsx"
-    _without_failure_definitions(_GENERATED_XLSX, copy)
+    copy = tmp_path / "failures.xlsx"
+    _without_failure_definitions(_FAILURES_XLSX, copy)
     assert pd.read_excel(copy, "ResourceFailureModel", header=1).dropna(how="all").empty
     with pytest.warns(UserWarning, match="ResourceFailureController"):
         state_model = _load_xlsx(copy)

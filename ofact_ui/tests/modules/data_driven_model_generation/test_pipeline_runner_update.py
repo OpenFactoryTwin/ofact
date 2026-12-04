@@ -56,7 +56,8 @@ def _project(tmp_path: Path) -> tuple[Path, Path, Path]:
     spec_path.write_text(yaml.safe_dump(spec, sort_keys=False))
     state_model_path = tmp_path / "models" / "state" / "generated_model.xlsx"
     state_model_path.parent.mkdir(parents=True)
-    shutil.copy(_T_SHIRT / "models/state/generated_model.xlsx", state_model_path)
+    # frozen copy: Model Generation runs in the UI overwrite models/state (T-0329)
+    shutil.copy(_T_SHIRT / "test_data/generated_model.xlsx", state_model_path)
     return tmp_path, spec_path, state_model_path
 
 
