@@ -315,6 +315,32 @@ def update_col_decorations(data):
     return build_tooltip_data(records), BASE_COND + note_styles(records)
 
 
+def save_column_mapping(path, data: list[dict], col_order: list | None) -> int:
+    """Write the Column Mapping table into the pipeline spec.
+
+    Args:
+        path: The pipeline spec (yml).
+        data: The rows of the Column Mapping table.
+        col_order: Column order of the rows; the default order if None.
+
+    Returns:
+        The number of saved rows.
+    """
+    col_order = col_order or DEFAULT_COL_ORDER
+    data = handling_records_for_save(data)
+    all_keys = list(dict.fromkeys(k for row in data for k in (row or {}).keys()))
+    df = from_records(data, all_keys)
+    ordered = [c for c in col_order if c in df.columns]
+    remaining = [c for c in df.columns if c not in ordered]
+    df = denormalize_bool_cols(df[ordered + remaining])
+    cfg = load_full_config(path)
+    if "special_handling" in df.columns:
+        df["special_handling"] = df["special_handling"].apply(parse_handling)
+    cfg["columns"] = df_to_yaml_records(df)
+    save_full_config(path, cfg)
+    return len(df)
+
+
 @app.callback(
     Output("mg-msg-col", "children"),
     Output(STORE_DIRTY, "data", allow_duplicate=True),
@@ -349,21 +375,10 @@ def save_col(_, request, data, filepath, col_order, dirty):
         path = filepath or PIPELINE_CONFIG_PATH
         if not path:
             return no_path_warning(), dash.no_update, dash.no_update
-        col_order = col_order or DEFAULT_COL_ORDER
-        data = handling_records_for_save(data)
-        all_keys = list(dict.fromkeys(k for row in data for k in (row or {}).keys()))
-        df = from_records(data, all_keys)
-        ordered = [c for c in col_order if c in df.columns]
-        remaining = [c for c in df.columns if c not in ordered]
-        df = denormalize_bool_cols(df[ordered + remaining])
-        cfg = load_full_config(path)
-        if "special_handling" in df.columns:
-            df["special_handling"] = df["special_handling"].apply(parse_handling)
-        cfg["columns"] = df_to_yaml_records(df)
-        save_full_config(path, cfg)
+        saved_rows = save_column_mapping(path, data, col_order)
         # ADR 0049: saved — the surface is clean, the request is acknowledged
         return (
-            ok(f"Column Mapping saved — {len(df)} row(s)."),
+            ok(f"Column Mapping saved — {saved_rows} row(s)."),
             unsaved.mark_clean(dirty, dirty_key),
             unsaved.request_done(request, dirty_key),
         )
@@ -452,15 +467,16 @@ def _saved_row(filepath, identification) -> dict | None:
     State("mg-store-handling-row", "data"),
     State("mg-tbl-col", "data"),
     State("mg-store-filepath", "data"),
+    State("mg-store-col-order", "data"),
     prevent_initial_call=True,
 )
-def update_handling(_, selected, row_idx, data, filepath):
-    """Write the tokens; open the matching review dialog for saved rows.
+def update_handling(_, selected, row_idx, data, filepath, col_order=None):
+    """Write the tokens; open the matching review dialog.
 
     GROUP_VALUES* opens the value grouping, EXTRACT_VALUE the
     value extraction (grouping wins if both are chosen). Both dialogs load
-    the column from the saved yml, so the row — for grouping including its
-    grouping token — must be saved first; otherwise a hint is shown.
+    the column from the saved yml, so the table is saved first when the row
+    (for grouping including its grouping token) is not saved yet (T-0331).
     """
     if row_idx is None or not data:
         raise dash.exceptions.PreventUpdate
@@ -476,24 +492,34 @@ def update_handling(_, selected, row_idx, data, filepath):
     if not grouping and not extraction:
         return data, hide, "", keep, keep
 
-    saved = _saved_row(filepath, row.get("identification"))
-    ready = saved is not None and (
-        not grouping or detect_grouping_token(saved.get("special_handling")) == grouping
-    )
-    if not ready:
-        review = "Value Grouping" if grouping else "Value Extraction"
-        return (
-            data,
-            hide,
-            html.Span(
-                f"⚠️  Erst speichern: Drücke „Save“ unter der Tabelle, klicke"
-                f" dann erneut auf die Zelle special_handling und drücke"
-                f" „Update“, um die {review} zu öffnen.",
-                className="mg-warn",
-            ),
-            keep,
-            keep,
+    def _ready(saved_row) -> bool:
+        return saved_row is not None and (
+            not grouping
+            or detect_grouping_token(saved_row.get("special_handling")) == grouping
         )
+
+    saved = _saved_row(filepath, row.get("identification"))
+    if not _ready(saved):
+        path = filepath or PIPELINE_CONFIG_PATH
+        try:
+            if not path:
+                raise ValueError("no pipeline spec selected")
+            save_column_mapping(path, data, col_order)
+        except Exception as exc:
+            return data, hide, err(exc), keep, keep
+        saved = _saved_row(filepath, row.get("identification"))
+        if not _ready(saved):
+            review = "Value Grouping" if grouping else "Value Extraction"
+            return (
+                data,
+                hide,
+                html.Span(
+                    f"⚠️ The row has no identification — {review} cannot open.",
+                    className="mg-warn",
+                ),
+                keep,
+                keep,
+            )
 
     payload = {
         "identification": _ident_key(row.get("identification")),
