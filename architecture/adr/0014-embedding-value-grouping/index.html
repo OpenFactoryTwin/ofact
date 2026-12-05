@@ -1,0 +1,2460 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://OpenFactoryTwin.github.io/ofact/architecture/adr/0014-embedding-value-grouping/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>SPDX-License-Identifier: Apache-2.0 - Open Factory Twin (OFacT) Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Times+New+Roman:300,300i,400,400i,700,700i%7CRed+Hat+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Times New Roman";--md-code-font:"Red Hat Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#spdx-license-identifier-apache-20" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Open Factory Twin (OFacT) Documentation" class="md-header__button md-logo" aria-label="Open Factory Twin (OFacT) Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/imgs/ofact - logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Open Factory Twin (OFacT) Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              SPDX-License-Identifier: Apache-2.0
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="orange"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../env/environment/" class="md-tabs__link">
+          
+  
+  
+  Environment
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../twin/digital_twin/" class="md-tabs__link">
+          
+  
+  
+  Digital Twin
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../planning_services/planning_services/" class="md-tabs__link">
+          
+  
+  
+  Planning Services
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projects/projects/" class="md-tabs__link">
+          
+  
+  
+  Projects
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../ofact_ui/ofact_ui/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  OFacT UI
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Open Factory Twin (OFacT) Documentation" class="md-nav__button md-logo" aria-label="Open Factory Twin (OFacT) Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/imgs/ofact - logo.png" alt="logo">
+
+    </a>
+    Open Factory Twin (OFacT) Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Environment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Real
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/data_integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/work_instruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work Instruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulated
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulated
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/simulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Twin
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Digital Twin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/digital_twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/state_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/agent_control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/agent_flow.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/change_handler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Change Handler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/repository_services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning Services
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Planning Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/planning_services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_analytics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Analytics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/t_shirt_factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T-Shirt Factory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/t_shirt_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T-Shirt Story
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/bicycle_factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bicycle Factory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ofact_ui/ofact_ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OFacT UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-introduction-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1 Introduction and Goals
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2 Constraints
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-context-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 Context and Scope
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4 Solution Strategy
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-building-blocks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5 Building Blocks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6 Runtime View
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-deployment-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Deployment View
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-crosscutting-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8 Crosscutting Concepts
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9 Architecture Decisions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-quality-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Quality Requirements
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-risks-technical-debt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Risks and Technical Debt
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../12-glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Glossary
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="spdx-license-identifier-apache-20">SPDX-License-Identifier: Apache-2.0</h1>
+<!-- This file was developed with AI assistance. -->
+
+<h1 id="0014-embedding-based-value-grouping-in-eventlogpreprocessing">0014. Embedding-based value grouping in EventLogPreprocessing</h1>
+<ul>
+<li>Status: proposed</li>
+<li>Date: 2026-10-10 (Decisions 8–10 added 2026-10-13)</li>
+<li>Affects:<ul>
+<li><code>ofact/env/data_integration/preprocessing/preprocessing/value_grouping.py</code>
+  (new <code>EmbeddingValueGrouper</code> + <code>EmbeddingValueGroupingConfig</code>, extended
+  by an other bucket, analysis helpers and — Decisions 8–10 — cluster
+  linkage, the Pre/Core/Post strategy structure, taxonomy and LLM cores)</li>
+<li><code>ofact/env/data_integration/preprocessing/standardization/event_log_standard.py</code>
+  (new <code>EventLogSpecialHandling.GROUP_VALUES_EMBEDDING</code> token)</li>
+<li><code>ofact/env/data_integration/preprocessing/data_entry_mapping.py</code>
+  (new <code>is_value_grouping_embedding()</code> helper, extended by parsed token
+  parameters)</li>
+<li><code>ofact/env/data_integration/mapper_initialization.py</code>
+  (<code>_parse_special_handling()</code> accepts a parameterized token form)</li>
+<li><code>ofact/env/data_integration/preprocessing/preprocessing/preprocessing.py</code>
+  (<code>EventLogPreprocessing.preprocess()</code> gains a value-grouping step)</li>
+<li><code>ofact/env/data_integration/pipeline_building_blocks.yaml</code>
+  (<code>special_handling_options</code> gains the token; validation compares token
+  names only)</li>
+<li><code>ofact/env/data_integration/interim_results.py</code>
+  (grouping-analysis tables exported through the existing xlsx path)</li>
+<li><code>../../../ofact_ui</code> and
+  <code>../../../ofact_ui</code>
+  (read-only model_generation review view rendering the artifacts, T-0066)</li>
+<li><code>ofact/env/data_integration/copilot/llm_client.py</code> (client pattern for
+  the Decision 10 LLM core to reuse — lazy <code>openai</code> import, api key from
+  the environment, <code>None</code> without a key)</li>
+<li><code>ofact/env/data_integration/tests/test_embedding_value_grouping.py</code> (new)</li>
+<li><code>pyproject.toml</code> (new <code>[embeddings]</code> optional extra)</li>
+</ul>
+</li>
+<li>Related:<ul>
+<li><code>ofact/env/data_integration/preprocessing/preprocessing/value_grouping.py</code>
+  (<code>ValueGrouper</code> — the pre-existing difflib string-similarity grouper this
+  ADR's <code>EmbeddingValueGrouper</code> sits beside, reusing its
+  <code>group(values) -&gt; dict[original, canonical]</code> contract and its
+  most-frequent-canonical / custom-overrides semantics)</li>
+</ul>
+</li>
+</ul>
+<h2 id="context">Context</h2>
+<p>Event-log <code>PROCESS</code> columns (e.g. tk_uhde <code>Kurztext</code>, ~2000 distinct VAP names
+like <code>Drehen;_Rohr_ø119/50_x_938_(G/P)</code>, <code>Sägen</code>, <code>TRENNEN</code>, <code>Vorwärmen und
+Schweißen</code>) carry many semantically equivalent variants that differ in casing,
+punctuation, ordering and wording. The existing <code>ValueGrouper</code> collapses only
+near-duplicates via <code>difflib.SequenceMatcher</code> string ratio; it cannot group
+semantically related but lexically dissimilar names (<code>Sägen</code> vs <code>TRENNEN</code>, the
+many <code>Drehen;_Rohr_…</code> variants vs <code>Drehen</code>). Three forces require an embedding
+option:</p>
+<ol>
+<li><strong>Semantic clustering is needed for usable process models.</strong> Without it,
+   each wording variant becomes its own <code>Process</code>, fragmenting the model and
+   breaking aggregation by process.</li>
+<li><strong>A local, dependency-isolated path is required.</strong> Embeddings pull in a
+   heavyweight stack (torch + a model download). It must stay optional so the
+   framework imports and runs without it, and so projects opt in explicitly.</li>
+<li><strong>The yml already has a per-column activation hook.</strong> <code>special_handling</code>
+   (tokens like <code>ffill</code>, <code>timedelta</code>, <code>CLASSIFY_SUBTYPE</code>) is the established,
+   token-based, no-parameter way to switch on a per-column preprocessing
+   behaviour. A new token is the consistent way to expose grouping.</li>
+</ol>
+<p>Working the tk_uhde <code>Kurztext</code> column with the implemented grouper surfaced
+three further forces, answered by the decisions below:</p>
+<ol>
+<li><strong>Per-column granularity tuning is required.</strong> One module default
+   (<code>similarity_threshold = 0.75</code>) cannot fit every column: two semantically
+   equal <code>Drehen;_Rohr_…</code> variants stayed split while the same threshold also
+   controls how eagerly distinct processes merge elsewhere. Threshold, tail
+   bucket and model must be settable per <code>DataEntryMapping</code>.</li>
+<li><strong>Granularity is a human decision, informed by artifacts.</strong> A column is
+   grouped towards a reporting level (5–9 groups) or a working level
+   (15–40 groups); the right level is judged iteratively from a frequency
+   list and a threshold sweep, and once judged it must be recorded
+   reproducibly in the mapping configuration.</li>
+<li><strong>Parameter entries must survive <code>ast.literal_eval</code>.</strong>
+   <code>mapper_initialization._parse_special_handling()</code> parses the
+   <code>special_handling</code> entry with <code>ast.literal_eval</code>, so per-column parameters
+   have to be expressed as a Python literal inside the token list.</li>
+</ol>
+<h2 id="decision">Decision</h2>
+<p>We will add an embedding-based value grouper as an optional capability, exposed
+through a new <code>special_handling</code> token, with all heavyweight imports lazy. The
+token gains a parameterized form; a human fixes granularity per column in an
+artifact-based review loop whose decisions persist in the mapping
+configuration.</p>
+<h3 id="decision-1-new-embeddings-optional-extra">Decision 1 — new <code>[embeddings]</code> optional extra</h3>
+<p><code>pyproject.toml</code> gains an <code>[embeddings]</code> extra (<code>sentence-transformers</code>).
+It is added to the <code>all</code> aggregate but is <strong>not</strong> a base dependency, so
+<code>ofact</code> imports and the difflib <code>ValueGrouper</code> keep working without it.</p>
+<h3 id="decision-2-embeddingvaluegrouper-in-value_groupingpy">Decision 2 — <code>EmbeddingValueGrouper</code> in <code>value_grouping.py</code></h3>
+<p>A new <code>EmbeddingValueGrouper</code> + <code>EmbeddingValueGroupingConfig</code> sits beside
+<code>ValueGrouper</code> and reuses its public contract <code>group(values) -&gt; dict[original,
+canonical]</code>, its most-frequent-canonical selection (ties broken alphabetically)
+and its <code>custom_overrides</code> semantics (overrides keyed by original value,
+applied after grouping). <code>sentence_transformers</code> and <code>numpy</code> are imported
+<strong>lazily inside methods</strong>, so the module imports cleanly without the extra.
+A <code>fold_near_duplicates_first</code> option (default <code>True</code>) runs the difflib
+<code>ValueGrouper</code> first to collapse cheap near-duplicates, reducing the set that
+is embedded. Clustering is cosine similarity (normalised embeddings) over a
+threshold graph resolved by connected components (union-find) — no extra
+clustering dependency (e.g. HDBSCAN).</p>
+<h3 id="decision-3-expose-via-the-special_handling-token-applied-in-preprocess">Decision 3 — expose via the <code>special_handling</code> token, applied in <code>preprocess()</code></h3>
+<p>A new <code>EventLogSpecialHandling.GROUP_VALUES_EMBEDDING</code> token (string value
+<code>"GROUP_VALUES_EMBEDDING"</code>) reuses the existing yml hook, mirroring
+<code>CLASSIFY_SUBTYPE</code>, and comes in two forms: the bare string keeps the sensible
+defaults baked into <code>EmbeddingValueGroupingConfig</code> (backward compatible —
+existing yml files keep working); the parameterized dict form carries
+per-column parameters (Decision 5). <code>EventLogPreprocessing.preprocess()</code> gains
+a value-grouping step applied after standardisation/rename and after the column
+merge, before persistence: for every mapper whose <code>special_handling</code> contains
+the token in either form, the column's unique values are grouped and the column
+is rewritten to canonical values in place. <code>DataEntryMapping</code> gains
+<code>is_value_grouping_embedding()</code> mirroring <code>is_classified_subtype()</code>,
+recognizing both forms.</p>
+<h3 id="decision-4-hermetic-tests-override-the-single-network-touchpoint">Decision 4 — hermetic tests override the single network touchpoint</h3>
+<p><code>EmbeddingValueGrouper._embed()</code> is the only method that loads the model and
+touches the network. Unit and integration tests subclass / monkeypatch
+<code>_embed()</code> to return deterministic vectors, so the test suite runs without
+<code>sentence-transformers</code> installed and without any model download.</p>
+<p>The parameter parsing, the other bucket and the analysis helpers below are
+tested the same way — deterministic fake vectors, no network.</p>
+<h3 id="decision-5-parameterized-token-per-column-parameters-in-the-token-entry">Decision 5 — parameterized token: per-column parameters in the token entry</h3>
+<p>The <code>special_handling</code> entry is parsed with <code>ast.literal_eval</code>, so parameters
+travel inside the token list as a dict literal:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">[</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="p">{</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="s2">"GROUP_VALUES_EMBEDDING"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>            <span class="s2">"similarity_threshold"</span><span class="p">:</span> <span class="mf">0.70</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>            <span class="s2">"min_share"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>            <span class="s2">"other_label"</span><span class="p">:</span> <span class="s2">"Sonstiges"</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            <span class="s2">"model_name"</span><span class="p">:</span> <span class="s2">"paraphrase-multilingual-MiniLM-L12-v2"</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>            <span class="s2">"custom_overrides"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"Drehen;_Rohr_ø119/50_x_938_(G/P)"</span><span class="p">:</span> <span class="s2">"Drehen"</span><span class="p">},</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="p">}</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="p">}</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">]</span>
+</span></code></pre></div>
+<p>The dict body maps 1:1 onto <code>EmbeddingValueGroupingConfig</code> fields; unknown
+keys fail loudly at parse time. <code>mapper_initialization._parse_special_handling()</code>
+splits each entry into token name and parameter mapping;
+<code>is_value_grouping_embedding()</code> matches the token name of either form;
+validation against <code>pipeline_building_blocks.yaml::special_handling_options</code>
+compares token names only, so the registry stays unchanged. <code>preprocess()</code>
+builds one <code>EmbeddingValueGroupingConfig</code> per column from the parsed
+parameters, falling back to module defaults for missing keys. A per-column
+<code>model_name</code> override is allowed; models are cached per preprocessing run, so
+several grouped columns never reload the same model.</p>
+<p><code>similarity_threshold</code> is the granularity knob. The yml persists the
+threshold; the resulting group count is an outcome, not an input. The level
+guidance (reporting level 5–9, working level 15–40 groups) is recorded as a
+comment next to the threshold — the group-count decision is documented, not
+machine-enforced (see Alternatives).</p>
+<h3 id="decision-6-other-bucket-min_share-cut-on-group-shares-other_label">Decision 6 — other bucket: <code>min_share</code> cut on group shares, <code>other_label</code></h3>
+<p><code>min_share</code> (default <code>0.0</code> — behaviour unchanged, pure clustering) with
+<code>other_label</code> (default <code>"Other"</code>, e.g. <code>"Sonstiges"</code> for a German report
+language) implements the 1%-cut of the review workflow. After clustering,
+every group whose share of the column's non-null values is below <code>min_share</code>
+collapses into the single canonical <code>other_label</code> group, which does not count
+towards the group number. The cut applies to group shares, never to raw value
+shares: a productive <code>Process</code> spread over many rare wordings (thirty <code>Drehen</code>
+variants, 0.5% each, 15% combined) is already one group and must survive the
+cut. <code>custom_overrides</code> remain the escape hatch and can map a value out of the
+other bucket explicitly.</p>
+<h3 id="decision-7-analysis-helpers-and-an-artifact-based-review-loop">Decision 7 — analysis helpers and an artifact-based review loop</h3>
+<p>Three read-only helpers sit next to <code>group()</code> in <code>value_grouping.py</code>:</p>
+<ul>
+<li><code>frequency_report(values)</code> — every distinct form with count and share,
+  sorted by frequency; the basis for judging a column's relevance and its
+  long tail before grouping.</li>
+<li><code>sweep_thresholds(values, thresholds, **parameters)</code> — one embedding pass
+  for the whole grid, clustered per threshold; reports per threshold the group
+  count (excluding the other bucket), the coverage (share of non-null values
+  mapped to a real group), the largest group's share and the other bucket's
+  share — the data for the threshold/group-count diagram.</li>
+<li><code>sweep_thresholds_groups(values, thresholds, **parameters)</code> (added
+  2026-10-12) — the same sweep, additionally listing per threshold every
+  group: canonical form, member values with per-value counts, group count and
+  share. Both sweep helpers derive their rows from the assignment maps of one
+  shared embedding pass, so the compound numbers agree with the metrics by
+  construction. This helper backs the webui groups list below the sweep
+  diagram.</li>
+</ul>
+<p><code>preprocess()</code> never invokes them. The review loop is artifact-based: run the
+helpers, inspect the frequency list and the sweep (tables exported as xlsx
+through the existing interim-results path for human inspection), then adjust
+the yml parameters — granularity too coarse: lower the threshold or split
+groups via <code>custom_overrides</code>; too fine: raise the threshold or merge groups
+via <code>custom_overrides</code> — and re-run. The settled mapping configuration entry is
+the decision protocol: parameters, overrides, the resulting group count and
+surrounding comments record the column's granularity level, threshold, bucket
+settings, each override's rationale, and per-group notes (canonical name,
+boundary, example values). No pipeline mode pauses for human input; the
+model_generation webui Table View renders the same artifacts read-only today
+(T-0066, validated 2026-10-12), and the copilot proposal mechanism remains the
+later interactive surface on top of them.</p>
+<h3 id="decision-8-cluster-linkage-leader-clustering-instead-of-connected-components">Decision 8 — cluster linkage: leader clustering instead of connected components</h3>
+<p>Connected components (single linkage) let two clusters merge through a chain
+of individually plausible edges: one chance edge joins whole components, and
+the cluster diameter is unbounded. On tk_uhde this produced catch-all groups —
+<code>FERTIG DREHEN</code> absorbing <code>Nachstreichen</code> and <code>Maßkontrolle</code> — that no
+threshold tuning can split, because no single edge falls below the threshold;
+that failure mode motivated this addendum. <code>EmbeddingValueGroupingConfig</code> gains
+<code>linkage: Literal["single", "leader"] = "leader"</code>. Leader clustering mirrors
+the difflib <code>ValueGrouper</code>: the most frequent unassigned value becomes a
+center and absorbs only values similar to the center itself (frequency order,
+ties alphabetical), so the cluster diameter stays bounded by the threshold
+and transitive chaining is structurally impossible. The <code>group()</code> contract
+thereby has one default cluster semantics in both groupers;
+<code>linkage: "single"</code> remains an explicit, documented opt-in reproducing the
+previous output. The default switch is a deliberate behaviour change: token
+columns keep parsing (the token surface is unchanged; <code>linkage</code> rides the
+parameterized body and is validated through the dataclass fields like
+Decision 5), but every embedding-grouped column changes its group counts and
+per-column thresholds must be re-picked with the sweep view (Decision 7).
+Known cost: two frequent, close centers can split a semantically uniform set —
+deterministic (frequency, then alphabetical), but a granularity shift to
+judge in the review loop.</p>
+<h3 id="decision-9-pre-core-post-structure-with-a-thin-strategy-protocol">Decision 9 — Pre / Core / Post structure with a thin strategy protocol</h3>
+<p>Grouping decomposes into three stages, of which only one is method-specific:</p>
+<ul>
+<li><strong>Pre</strong> — text normalization and the optional difflib pre-fold
+  (<code>fold_near_duplicates_first</code>, Decision 2).</li>
+<li><strong>Core</strong> — the clustering decision: difflib, embedding (Decision 8),
+  taxonomy, LLM (Decision 10).</li>
+<li><strong>Post</strong> — most-frequent-canonical selection, <code>min_share</code> bucket cut
+  (Decision 6), <code>custom_overrides</code>.</li>
+</ul>
+<p>The post steps become method-independent module functions
+(<code>assign_from_clusters</code>, <code>apply_bucket_cut</code>, <code>apply_overrides</code>) shared by
+<code>group()</code> and the sweep helpers, ending the duplication between them (the
+sweep path currently re-implements canonical/cut/override and reaches into
+private members of a grouper instance). The pre stage fixes two observed
+defects:</p>
+<ul>
+<li>The pre-fold hard-wires <code>ValueGrouper()</code> defaults (threshold 0.85). It gains
+  a flat <code>fold_similarity_threshold: float = 0.85</code> config field — and through
+  the 1:1 field-to-body mapping of Decision 5 a per-column yml parameter. A
+  nested <code>fold_config</code> dict was rejected (see Alternatives).</li>
+<li>Embeddings receive the original representatives today; normalization only
+  feeds the fold. <code>embed_normalized: bool = False</code> records that behaviour as
+  the default; <code>True</code> is the evaluation variant, switched only on
+  gold-sample evidence (the defect is observed, the gain is not).</li>
+</ul>
+<p>Cores implement a thin <code>ValueGroupingStrategy</code> protocol
+(<code>cluster(values, frequency) -&gt; list[list[str]]</code>) — no registry, no factory,
+no configuration inheritance. A deterministic <code>TaxonomyGrouper</code> core joins the
+module: rule/lexicon matches on German composite heads (verb stems such as
+<code>dreh</code>, <code>fräs</code>, <code>bohr</code>, <code>schleif</code>, <code>prüf</code>, <code>streich</code>, <code>härt</code>) route a value
+into a category or leave it unassigned. Cores are partial: an unassigned value
+passes to the next stage, so a column can chain cores (hard rules first, a
+model core for the remainder); the concrete composition of a column arrives
+with the respective cores (Follow-up). The public contract
+<code>group(values) -&gt; dict[original, canonical]</code> is unchanged — for the
+similarity cores the canonical form stays the most frequent original
+member of the cluster; amended 2026-10-17 in T-0070 for the taxonomy
+core: rule clusters route to the category name (<code>original -&gt; category</code>,
+the frozen artifact form of Decision 10) and unmatched values map to
+themselves.</p>
+<h3 id="decision-10-llm-classification-only-in-the-review-path-the-pipeline-consumes-a-frozen-mapping-artifact">Decision 10 — LLM classification only in the review path; the pipeline consumes a frozen mapping artifact</h3>
+<p>An <code>LlmValueGrouper</code> core classifies each value independently against a
+curated category list (<code>categories</code>, optional <code>category_descriptions</code>,
+<code>few_shot</code>). Classification against a fixed target set makes chaining
+structurally impossible — no value is ever compared to another value, and the
+chosen category granularity replaces the similarity threshold as the primary
+parameter. Responses are validated against the list; an invalid or unknown
+category falls to <code>other_label</code> and is logged, and <code>allow_new_categories</code>
+exists for exploration runs only. Three boundaries hold:</p>
+<ul>
+<li><strong>Review path only.</strong> <code>preprocess()</code> never calls the LLM. A review run
+  (Decision 7 loop) classifies a column, caches responses and exports a
+  frozen mapping artifact: original → category, written by
+  <code>save_frozen_grouping</code> as a project-side <code>frozen_grouping_&lt;column&gt;.yml</code>
+  (<code>load_frozen_grouping</code> reads it strictly, provenance keys <code>model</code> and
+  <code>categories</code> optional; <code>custom_overrides_snippet</code> renders the
+  <code>initial.yml</code> block). The pipeline consumes that artifact through the
+  existing <code>custom_overrides</code> — no new pipeline mechanism. This is distinct
+  from the rejected
+  API-<em>embeddings</em> alternative: network and cost stay out of <code>group()</code>, and
+  the pipeline stays local, deterministic and replayable.</li>
+<li><strong>Client pattern, not new surface.</strong> The core reuses the Copilot client
+  pattern (<code>copilot/llm_client.py</code>: lazy <code>openai</code> import, api key and model
+  roles from the environment, <code>None</code> without a key, so the caller degrades to
+  the deterministic path). <code>openai</code> stays undeclared and lazy as in the
+  Copilot — no new managed dependency — and the model name stays environment
+  configuration, never an ofact default. The import-direction question is
+  settled (2026-10-17, T-0071): the core takes its client through the
+  existing <code>LlmLabellerClient</code> seam — each caller injects its client
+  (<code>get_llm_client()</code> at the call site), <code>value_grouping.py</code> imports no
+  client and <code>copilot/llm_client.py</code> stays untouched, so preprocessing
+  grows no Copilot dependency.</li>
+<li><strong>Hermetic tests</strong> (Decision 4): the suite mocks the client and never
+  touches the network.</li>
+</ul>
+<h2 id="consequences">Consequences</h2>
+<ul>
+<li>Positive:<ul>
+<li><code>PROCESS</code> columns can be collapsed semantically, producing usable process
+  models instead of one <code>Process</code> per wording variant.</li>
+<li>The capability is opt-in and isolated: no extra imports or runtime cost
+  unless a column carries the token <strong>and</strong> the <code>[embeddings]</code> extra is
+  installed.</li>
+<li>The yml surface stays consistent with the existing <code>special_handling</code>
+  token mechanism (no new per-column config schema).</li>
+<li>The difflib <code>ValueGrouper</code> and its tests are untouched; the embedding path
+  is purely additive.</li>
+<li>Granularity is controllable per column — threshold, bucket and model via
+  the parameterized token, module defaults via the bare token — resolving
+  the token-only limitation.</li>
+<li>Review artifacts (frequency list, threshold sweep and, per threshold,
+  the group lists) feed the human granularity decision through two
+  read-only surfaces today: the xlsx export and, since T-0066, the
+  model_generation webui Table View, which renders the frequency table,
+  the sweep diagram and the groups of the selected threshold from the
+  same helper tables (no apply path).</li>
+<li>The other bucket keeps report-level group counts (5–9) usable by bundling
+  the long tail of one-off wordings.</li>
+<li>The cluster diameter is bounded: the single-link catch-all groups
+  observed on tk_uhde are structurally impossible, and the shared
+  contract carries one default cluster semantics across both groupers.</li>
+<li>The post steps exist exactly once: sweep helpers, xlsx export and webui
+  render the same numbers by construction, and every future core reuses
+  them instead of re-implementing them.</li>
+<li>Taxonomy and LLM cores give the review loop methods that do not depend
+  on a similarity valley: auditable rules for clear-headed composites,
+  classification against a curated list for the ambiguous remainder.</li>
+</ul>
+</li>
+<li>Negative:<ul>
+<li>A column carrying the token without the extra installed fails at runtime
+  with a clear <code>ImportError</code> from the lazy import (no silent skip).</li>
+<li>The parameterized token is more verbose than the bare string, must stay
+  a valid Python literal, and adds dict-key unpacking to token validation
+  and <code>is_value_grouping_embedding()</code>.</li>
+<li><code>min_share</code> can sweep genuinely distinct but rare activities into the
+  other bucket: information loss, opt-in (default <code>0.0</code> keeps today's
+  behaviour) and correctable per value via <code>custom_overrides</code>.</li>
+<li>The kwarg-based wiring tests from the pre-token planning
+  (<code>test_preprocessing_grouping.py</code>, which expected a <code>value_grouping=</code>
+  kwarg on <code>DataEntryMapping</code>) were removed with the superseded wiring
+  path (2026-10-10): they describe a <em>different</em> wiring path not pursued
+  here, and the integration behaviour on the token path is covered by
+  <code>test_embedding_value_grouping.py</code>.</li>
+<li>Decision 8 is a planned behaviour change: every embedding-grouped column
+  produces different group counts on re-run, so per-column thresholds must
+  be re-picked (sweep view); a column wanting the old output pins
+  <code>linkage: "single"</code> explicitly.</li>
+<li>Leader clustering can split a semantically uniform set when two
+  frequent centers lie close together — deterministic, but a granularity
+  shift to judge per column.</li>
+<li>Taxonomy rules are a curated inventory like <code>custom_overrides</code>; a
+  composite head no rule matches stays unassigned for the next stage to
+  catch or the review to notice.</li>
+<li>Decision 10 review runs cost network calls and money, and the category
+  list is manual curation — contained by the review-path-only boundary;
+  the LLM core also inherits the Copilot's undeclared <code>openai</code> dependency
+  and therefore runs only where that stack is installed.</li>
+</ul>
+</li>
+<li>Follow-up:<ul>
+<li>The copilot proposal mechanism as the interactive successor of the
+  read-only webui view: proposing mapping-configuration parameter changes
+  (e.g. a different <code>similarity_threshold</code>) from the rendered artifacts.</li>
+<li>Splitting a composite free-text column into sub-columns (e.g.
+  <code>Drehen;_Rohr_ø…</code> → process plus part attributes) is upstream column
+  derivation, not value grouping; it needs its own <code>special_handling</code>
+  extension and proposal.</li>
+<li>The difflib <code>GROUP_VALUES</code> token is wired through the same step
+  (2026-10-11), but the analysis artifacts stay embedding-only: the
+  threshold sweep and its group lists do not exist for difflib-only
+  columns; extending them needs difflib-based sweep helpers.</li>
+<li>Webui ergonomics details: closing the analysis modal by a backdrop
+  click (the footer button only, today) and a display cap for very large
+  other buckets in the groups table.</li>
+<li>Gold sample: ~100 hand-labelled values per column under review; a run
+  matrix (difflib / embedding single / embedding leader / taxonomy / LLM)
+  reusing <code>_sweep_metrics</code> plus a method diff (which values two runs
+  disagree on) — the basis for any statement about which method suits a
+  column. First live run (2026-10-17, tk_uhde <code>Kurztext</code>, 300-value gold
+  sample): gold F1 0.205 (difflib 0.85) / 0.061 (embedding single 0.75) /
+  0.469 (embedding leader 0.75), the leader sweep peaking at F1 0.552 at
+  threshold 0.80 — absolute numbers bounded by the single-model gold
+  passes (both ran as one LLM at <code>temperature=0.0</code>, the second
+  cache-identical), the method ordering is the robust statement.</li>
+<li>The gold-sample probe's annotation passes run via an LLM labeller in
+  <code>value_grouping.py</code> (<code>label_gold_sample</code> with an injected client,
+  <code>fill_agreed_labels</code>, <code>save_gold_sample</code>; review path only, Decision
+  10): agreed pairs pre-fill the final label, the human adjudication of
+  the remains keeps the gold standard human-approved. A webui section
+  triggers the passes. The labeller asks the client in chunks of at
+  most 50 values (one <code>complete()</code> per chunk, <code>temperature=0.0</code>,
+  <code>response_format</code> json object) with the FhGenie client's 120 s
+  request timeout (2026-10-17): the endpoint measurement showed
+  prompts beyond ~2k chars never answered (the former 600 s SDK
+  default burned) and key fidelity degraded with list size — chunking
+  keeps both failure modes out and shrinks the retry scope from ~30
+  minutes to per-chunk seconds, and the timeout bounds a hung
+  request instead of stalling the pass for ten minutes. Values
+  sharing a labeller key — case-folded, stripped of surrounding
+  whitespace and of trailing <code>:.,;</code> punctuation — never share a
+  chunk, which makes every per-chunk key unique under that key;
+  response keys drifting from a requested value only by case,
+  whitespace or that trailing punctuation are mapped back to it when
+  unambiguous (each acceptance logged, everything else fails the
+  pass; label agreement itself stays strict, so distinct labels never
+  falsely agree). Both drift forms observed live (2026-10-17,
+  <code>temperature=0.0</code>) were deterministic — <code>Masskontrolle</code> vs
+  <code>MASSKONTROLLE</code> (three identical observations) and the dropped
+  trailing colon on <code>Einlagern / Uhde Lg.Nr.:</code> — so strict-only would
+  deadlock the probe.</li>
+<li><code>TaxonomyGrouper</code> and <code>LlmValueGrouper</code> as their own tasks, including
+  the rule curation per value inventory, the frozen-artifact format and
+  the client import direction.</li>
+<li>Chained core composition as per-column configuration once several
+  cores exist (e.g. taxonomy first, a model core for the remainder).</li>
+</ul>
+</li>
+</ul>
+<h2 id="alternatives-considered">Alternatives considered</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rejected because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New top-level <code>value_grouping</code> yml field per column</td>
+<td>Introduces a new per-column config schema; the <code>special_handling</code> token hook already switches per-column behaviours (<code>CLASSIFY_SUBTYPE</code>) and was the chosen direction.</td>
+</tr>
+<tr>
+<td>HDBSCAN / agglomerative clustering via scikit-learn</td>
+<td>Adds a clustering dependency; connected components on a cosine-threshold graph is sufficient, dependency-free (numpy only) and deterministic.</td>
+</tr>
+<tr>
+<td>API-based embeddings (OpenAI / …)</td>
+<td>External dependency, per-call network and cost; a local model is the requirement.</td>
+</tr>
+<tr>
+<td>Wire the difflib <code>ValueGrouper</code> through the pipeline in the same change</td>
+<td>Separate concern; the kwarg-based wiring path planned in T-0043 was superseded by the token (its test file was removed with it, 2026-10-10). Kept out of scope.</td>
+</tr>
+<tr>
+<td>Make <code>sentence-transformers</code> a base dependency</td>
+<td>Heavyweight stack (torch + model download) must not be forced on all consumers; the optional-extra + lazy-import design keeps it isolated.</td>
+</tr>
+<tr>
+<td><code>target_group_count</code> in yml (choose the threshold so the group count hits n)</td>
+<td>Connected components reach group counts in discrete steps; an exact count is not enforceable, so the yml persists the true machine parameter (<code>similarity_threshold</code>); 5–9 / 15–40 remain documented human guidance.</td>
+</tr>
+<tr>
+<td>Value-level 1%-cut (drop rare raw values before clustering)</td>
+<td>Would erase productive activities spread over many rare wordings (thirty variants, 0.5% each, 15% combined); the cut therefore applies to group shares after clustering.</td>
+</tr>
+<tr>
+<td>Blocking interactive mode (pipeline pauses for human grouping decisions)</td>
+<td>Requires checkpoint/resume machinery plus a UI; the artifact-based loop (xlsx analysis, yml decision, re-run) reaches the same decisions without a new runtime mode, and a later webui surface reuses the same artifacts.</td>
+</tr>
+<tr>
+<td>Sub-column splitting (<code>Drehen;_Rohr_ø…</code> → process + part-attribute columns) inside this ADR</td>
+<td>Deriving several columns from one is a different pipeline concern upstream of value grouping, with its own schema and validation surface; needs its own proposal.</td>
+</tr>
+<tr>
+<td>Leader clustering as the <em>only</em> linkage (drop <code>single</code>)</td>
+<td>Columns reviewed under the old behaviour must stay reproducible; <code>linkage: "single"</code> documents the escape hatch while the default moves on.</td>
+</tr>
+<tr>
+<td>Complete / average linkage via scikit-learn</td>
+<td>New clustering dependency (Decision 2's rationale); average linkage bounds nothing — leader bounds the diameter with no library.</td>
+</tr>
+<tr>
+<td>Nested <code>fold_config</code> dict in the token body</td>
+<td>The token body maps 1:1 onto flat dataclass fields (Decision 5); a nested dict needs its own parse-and-validate layer for a single knob.</td>
+</tr>
+<tr>
+<td>LLM classification inside the pipeline <code>group()</code> path</td>
+<td>Network and cost in the productive path; the frozen-artifact loop keeps <code>preprocess()</code> local, deterministic, replayable (same rationale as the rejected API-embeddings row).</td>
+</tr>
+<tr>
+<td>Plugin registry / factory / config inheritance for strategy cores</td>
+<td>Three to four implementations do not justify a registration layer; the thin protocol documents the seam without one.</td>
+</tr>
+<tr>
+<td>A larger local embedding model instead of the taxonomy/LLM cores</td>
+<td>The failure on short isolated compounds is a missing similarity valley, not model size; a heavier download adds cost without separating <code>FERTIG DREHEN</code> from <code>Nachstreichen</code>.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2025-2026 Fraunhofer Institute for Software and Systems Engineering (ISST) & University of Applied Sciences Bielefeld (HSBI).
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.isst.fraunhofer.de/en/departments/industrial-manufacturing/technologies/OFacT.html" target="_blank" rel="noopener" title="www.isst.fraunhofer.de" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.625 1.499c-2.32 0-4.354 1.203-5.625 3.03-1.271-1.827-3.305-3.03-5.625-3.03C3.129 1.499 0 4.253 0 8.249c0 4.275 3.068 7.847 5.828 10.227a33 33 0 0 0 5.616 3.876l.028.017.008.003-.001.003c.163.085.342.126.521.125.179.001.358-.041.521-.125l-.001-.003.008-.003.028-.017a33 33 0 0 0 5.616-3.876C20.932 16.096 24 12.524 24 8.249c0-3.996-3.129-6.75-6.375-6.75m-.919 15.275a30.8 30.8 0 0 1-4.703 3.316l-.004-.002-.004.002a31 31 0 0 1-4.703-3.316c-2.677-2.307-5.047-5.298-5.047-8.523 0-2.754 2.121-4.5 4.125-4.5 2.06 0 3.914 1.479 4.544 3.684.143.495.596.797 1.086.796.49.001.943-.302 1.085-.796.63-2.205 2.484-3.684 4.544-3.684 2.004 0 4.125 1.746 4.125 4.5 0 3.225-2.37 6.216-5.048 8.523"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/OpenFactoryTwin/ofact" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "content.code.copy", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

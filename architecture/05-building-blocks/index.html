@@ -1,0 +1,3243 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://OpenFactoryTwin.github.io/ofact/architecture/05-building-blocks/">
+      
+      
+        <link rel="prev" href="../04-solution-strategy/">
+      
+      
+        <link rel="next" href="../06-runtime-view/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>5 Building Blocks - Open Factory Twin (OFacT) Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Times+New+Roman:300,300i,400,400i,700,700i%7CRed+Hat+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Times New Roman";--md-code-font:"Red Hat Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#5-building-block-view" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Open Factory Twin (OFacT) Documentation" class="md-header__button md-logo" aria-label="Open Factory Twin (OFacT) Documentation" data-md-component="logo">
+      
+  <img src="../../assets/imgs/ofact - logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Open Factory Twin (OFacT) Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              5 Building Blocks
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="orange"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../env/environment/" class="md-tabs__link">
+          
+  
+  
+  Environment
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../twin/digital_twin/" class="md-tabs__link">
+          
+  
+  
+  Digital Twin
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../planning_services/planning_services/" class="md-tabs__link">
+          
+  
+  
+  Planning Services
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../projects/projects/" class="md-tabs__link">
+          
+  
+  
+  Projects
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../ofact_ui/ofact_ui/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  OFacT UI
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Open Factory Twin (OFacT) Documentation" class="md-nav__button md-logo" aria-label="Open Factory Twin (OFacT) Documentation" data-md-component="logo">
+      
+  <img src="../../assets/imgs/ofact - logo.png" alt="logo">
+
+    </a>
+    Open Factory Twin (OFacT) Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Environment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../env/environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Real
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../env/data_integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../env/work_instruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work Instruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulated
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulated
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../env/simulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Twin
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Digital Twin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../twin/digital_twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../twin/state_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../twin/agent_control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/agent_flow.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../twin/change_handler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Change Handler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../twin/repository_services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning Services
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Planning Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../planning_services/planning_services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../planning_services/scenario_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../planning_services/scenario_analytics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Analytics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../planning_services/scenario_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projects/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projects/tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projects/t_shirt_factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T-Shirt Factory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projects/t_shirt_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T-Shirt Story
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projects/bicycle_factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bicycle Factory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ofact_ui/ofact_ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OFacT UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1 Introduction and Goals
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2 Constraints
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-context-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 Context and Scope
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4 Solution Strategy
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5 Building Blocks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5 Building Blocks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#level-1-top-level-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level 1 — Top-level packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#level-2-super-components-inside-ofact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level 2 — Super-components inside ofact
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Level 2 — Super-components inside ofact">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#digital-twin-ofacttwin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Digital Twin (ofact/twin/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#environment-ofactenv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment (ofact/env/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#planning-services-ofactplanning_services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planning Services (ofact/planning_services/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cross-cutting-ofactcross_cutting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-cutting (ofact/cross_cutting/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#level-3-key-building-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level 3 — Key building blocks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Level 3 — Key building blocks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#state-model-twinstate_model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State Model (twin/state_model/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent-control-twinagent_control" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent Control (twin/agent_control/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repository-services-twinrepository_services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository Services (twin/repository_services/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#change-handler-twinchange_handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change Handler (twin/change_handler/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#model-learning-twinmodel_learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Learning (twin/model_learning/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#path-planning-twinpath_planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Path Planning (twin/path_planning/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-integration-envdata_integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Integration (env/data_integration/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#llm-and-assistant-core-cross_cuttingllm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LLM and Assistant core (cross_cutting/llm/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simulation-envsimulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Simulation (env/simulation/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scenario-analytics-planning_servicesscenario_analytics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenario Analytics (planning_services/scenario_analytics/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scenario-generation-planning_servicesscenario_generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenario Generation (planning_services/scenario_generation/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frontend-twin-workflow-ofact_uimodules-adr-0026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frontend twin workflow (ofact_ui/modules/, ADR 0026)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6 Runtime View
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-deployment-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Deployment View
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-crosscutting-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8 Crosscutting Concepts
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9 Architecture Decisions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-quality-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Quality Requirements
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-risks-technical-debt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Risks and Technical Debt
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Glossary
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#level-1-top-level-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level 1 — Top-level packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#level-2-super-components-inside-ofact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level 2 — Super-components inside ofact
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Level 2 — Super-components inside ofact">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#digital-twin-ofacttwin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Digital Twin (ofact/twin/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#environment-ofactenv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment (ofact/env/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#planning-services-ofactplanning_services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planning Services (ofact/planning_services/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cross-cutting-ofactcross_cutting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-cutting (ofact/cross_cutting/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#level-3-key-building-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level 3 — Key building blocks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Level 3 — Key building blocks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#state-model-twinstate_model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State Model (twin/state_model/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agent-control-twinagent_control" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent Control (twin/agent_control/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repository-services-twinrepository_services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository Services (twin/repository_services/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#change-handler-twinchange_handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change Handler (twin/change_handler/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#model-learning-twinmodel_learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Learning (twin/model_learning/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#path-planning-twinpath_planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Path Planning (twin/path_planning/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-integration-envdata_integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Integration (env/data_integration/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#llm-and-assistant-core-cross_cuttingllm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LLM and Assistant core (cross_cutting/llm/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simulation-envsimulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Simulation (env/simulation/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scenario-analytics-planning_servicesscenario_analytics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenario Analytics (planning_services/scenario_analytics/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scenario-generation-planning_servicesscenario_generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenario Generation (planning_services/scenario_generation/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frontend-twin-workflow-ofact_uimodules-adr-0026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frontend twin workflow (ofact_ui/modules/, ADR 0026)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<!-- This file was developed with AI assistance. -->
+
+<h1 id="5-building-block-view">5. Building block view</h1>
+<p>This chapter describes the decomposition of OFacT into building blocks at three
+levels. All block names and relationships are verifiable in the package layout.</p>
+<h2 id="level-1-top-level-packages">Level 1 — Top-level packages</h2>
+<pre class="mermaid"><code>graph TD
+    OFACT["ofact&lt;br/&gt;framework"]
+    PROJ["projects&lt;br/&gt;use-case models"]
+    WEBUI["webui&lt;br/&gt;operator dashboard (Dash frontend)"]
+
+    PROJ --&gt;|"depends on"| OFACT
+    WEBUI --&gt;|"depends on"| OFACT
+    OPV --&gt;|"depends on"| OFACT</code></pre>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ofact</code></td>
+<td><code>ofact/</code></td>
+<td>The framework: Digital Twin, Environment, Planning Services.</td>
+</tr>
+<tr>
+<td><code>projects</code></td>
+<td><code>projects/</code></td>
+<td>Use-case-specific models and adaptations, built on <code>ofact</code>.</td>
+</tr>
+<tr>
+<td><code>webui</code></td>
+<td><code>../../ofact_ui</code></td>
+<td>Operator dashboard (Dash frontend); parent-repo package extracted from <code>operator_view</code> (ADR 0005).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="level-2-super-components-inside-ofact">Level 2 — Super-components inside <code>ofact</code></h2>
+<pre class="mermaid"><code>graph TD
+    TWIN["twin&lt;br/&gt;Digital Twin"]
+    ENV["env&lt;br/&gt;Environment"]
+    PS["planning_services&lt;br/&gt;Planning Services"]
+    CC["cross_cutting&lt;br/&gt;used by all, no domain imports"]
+
+    SM["state_model&lt;br/&gt;static world"]
+    AC["agent_control&lt;br/&gt;control logic"]
+    RS["repository_services&lt;br/&gt;persistence"]
+    CH["change_handler&lt;br/&gt;change mediation"]
+    ML["model_learning&lt;br/&gt;retrain process models"]
+    PP["path_planning&lt;br/&gt;AGV path planning"]
+
+    DI["data_integration&lt;br/&gt;data in"]
+    WI["work_instruction&lt;br/&gt;instructions out"]
+    SIM["simulation&lt;br/&gt;virtual world"]
+    DSC["interfaces&lt;br/&gt;frontend / data space"]
+
+    MG["model_generation&lt;br/&gt;build State Model"]
+    SG["scenario_generation&lt;br/&gt;create scenarios"]
+    SA["scenario_analytics&lt;br/&gt;KPIs, comparison"]
+    PA["assistant&lt;br/&gt;Factotum tools"]
+
+    LLM["llm&lt;br/&gt;LLM / Assistant core"]
+
+    TWIN --&gt; SM
+    TWIN --&gt; AC
+    TWIN --&gt; RS
+    TWIN --&gt; CH
+    TWIN --&gt; ML
+    TWIN --&gt; PP
+    ENV --&gt; DI
+    ENV --&gt; WI
+    ENV --&gt; SIM
+    ENV --&gt; DSC
+    PS --&gt; MG
+    PS --&gt; SG
+    PS --&gt; SA
+    PS --&gt; PA
+    CC --&gt; LLM
+
+    DI --&gt;|"builds / updates"| SM
+    AC --&gt;|"reads / controls"| SM
+    CH --&gt;|"notify / update"| SM
+    ML --&gt;|"updates process models"| SM
+    PP --&gt;|"reads"| SM
+    SIM --&gt;|"uses"| SM
+    WI --&gt;|"reads planned PE from"| SM
+    RS --&gt;|"persists / loads"| SM
+    MG --&gt;|"generates"| SM
+    SA --&gt;|"reads"| SM
+    PA --&gt;|"registers tools"| LLM
+    DI --&gt;|"uses"| LLM</code></pre>
+<h3 id="digital-twin-ofacttwin">Digital Twin (<code>ofact/twin/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State Model</td>
+<td><code>twin/state_model/</code></td>
+<td>Static world representation: orders, entities, processes, process models. Pure domain, no I/O.</td>
+</tr>
+<tr>
+<td>Agent Control</td>
+<td><code>twin/agent_control/</code></td>
+<td>Multi-agent control logic; reads and controls the State Model.</td>
+</tr>
+<tr>
+<td>Repository Services</td>
+<td><code>twin/repository_services/</code></td>
+<td>Persistence: serialization, deserialization, DB access.</td>
+</tr>
+<tr>
+<td>Change Handler</td>
+<td><code>twin/change_handler/</code></td>
+<td>Mediates changes between State Model, Environment, and Agent Control; model consistency checks.</td>
+</tr>
+<tr>
+<td>Model Learning</td>
+<td><code>twin/model_learning/</code></td>
+<td>Retrain process models from real-system data (extra <code>[learning]</code>).</td>
+</tr>
+<tr>
+<td>Path Planning</td>
+<td><code>twin/path_planning/</code></td>
+<td>AGV trajectory and path planning on the shop floor.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="environment-ofactenv">Environment (<code>ofact/env/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data Integration</td>
+<td><code>env/data_integration/</code></td>
+<td>Build (generation) and update (integration) the State Model from real-world data (sensors, MES, ERP); the former Auto Model Generation is part of it (ADR 0047).</td>
+</tr>
+<tr>
+<td>Work Instruction</td>
+<td><code>env/work_instruction/</code></td>
+<td>Send planned Process Executions back to the physical world.</td>
+</tr>
+<tr>
+<td>Simulation</td>
+<td><code>env/simulation/</code></td>
+<td>Discrete-event simulation; evaluates scenarios without the real system.</td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td><code>env/interfaces/</code></td>
+<td>Frontend and data space interface points.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="planning-services-ofactplanning_services">Planning Services (<code>ofact/planning_services/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model Generation</td>
+<td><code>planning_services/model_generation/</code></td>
+<td>Build the State Model from settings and generators.</td>
+</tr>
+<tr>
+<td>Scenario Generation</td>
+<td><code>planning_services/scenario_generation/</code></td>
+<td>Create scenarios via optimization (genetic optimizer), agent and state model adaptions.</td>
+</tr>
+<tr>
+<td>Scenario Analytics</td>
+<td><code>planning_services/scenario_analytics/</code></td>
+<td>Determine, visualize, and compare KPIs across scenarios.</td>
+</tr>
+<tr>
+<td>Assistant</td>
+<td><code>planning_services/assistant/</code></td>
+<td>Assistant Tools of the Factotum (facts, adaption, recommend, verify), the adaption interpreter and applying confirmed adaption proposals; thin adapters around the planning services (ADR 0044, ADR 0046).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cross-cutting-ofactcross_cutting">Cross-cutting (<code>ofact/cross_cutting/</code>)</h3>
+<p>Infrastructure every building block may use; it imports nothing from <code>twin</code>, <code>env</code>,
+<code>planning_services</code> or <code>ofact_ui</code> (ADR 0046, checked by <code>cross_cutting/llm/tests/test_import_rule.py</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM</td>
+<td><code>cross_cutting/llm/</code></td>
+<td>LLM and Assistant core: client, LLM / tool model, tool registry, Assistant Loop, documentation knowledge (extra <code>[llm]</code>).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="level-3-key-building-blocks">Level 3 — Key building blocks</h2>
+<h3 id="state-model-twinstate_model">State Model (<code>twin/state_model/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File / dir</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>StateModel</code></td>
+<td><code>model.py</code></td>
+<td>Central access to all Digital Twin objects; answers high-level requests.</td>
+</tr>
+<tr>
+<td>Entities</td>
+<td><code>entities.py</code></td>
+<td><code>Entity</code>, <code>Resource</code>, <code>StationaryResource</code>, <code>NonStationaryResource</code>, <code>Storage</code>, <code>WorkStation</code>, <code>ConveyorBelt</code>, <code>Part</code>, etc.</td>
+</tr>
+<tr>
+<td>Processes</td>
+<td><code>processes.py</code></td>
+<td><code>Process</code>, <code>ValueAddedProcess</code>, <code>WorkOrder</code>, priority chart logic.</td>
+</tr>
+<tr>
+<td>Process Models</td>
+<td><code>process_models.py</code>, <code>dt_models.py</code></td>
+<td><code>DTModel</code> base, resource / transition / transformation / quality / time models.</td>
+</tr>
+<tr>
+<td>Resource Models</td>
+<td><code>resource_models.py</code></td>
+<td><code>ResourceModel</code>, <code>ResourceGroup</code>.</td>
+</tr>
+<tr>
+<td>Sales</td>
+<td><code>sales.py</code></td>
+<td><code>Customer</code>, <code>Order</code>, <code>Feature</code>, <code>FeaturePool</code>, <code>FeatureCluster</code>.</td>
+</tr>
+<tr>
+<td>Sensors</td>
+<td><code>sensors.py</code></td>
+<td><code>Sensor</code> model objects.</td>
+</tr>
+<tr>
+<td>Time</td>
+<td><code>time.py</code></td>
+<td>Time representation for the State Model.</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td><code>validation.py</code></td>
+<td>State Model consistency checks.</td>
+</tr>
+<tr>
+<td>Serialization</td>
+<td><code>serialization.py</code>, <code>seralized_model.py</code></td>
+<td><code>Serializable</code> mixin, <code>SerializedStateModel</code>.</td>
+</tr>
+<tr>
+<td>Probabilities</td>
+<td><code>probabilities.py</code></td>
+<td>Probability helpers for quality / failure models.</td>
+</tr>
+<tr>
+<td>Helpers</td>
+<td><code>helpers/</code></td>
+<td><code>duplicate_digital_twin.py</code> and general helpers.</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>test/</code></td>
+<td><code>test_basic_elements.py</code>, <code>test_entities.py</code>, <code>test_model.py</code>, <code>test_processes.py</code>, <code>test_time.py</code>, <code>test_work_order.py</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="agent-control-twinagent_control">Agent Control (<code>twin/agent_control/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File / dir</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agents</td>
+<td><code>order.py</code>, <code>resource.py</code>, <code>supplier.py</code>, <code>information_desk.py</code>, <code>scheduling_coordinator.py</code>, <code>administration.py</code>, <code>organization.py</code>, <code>simulate.py</code></td>
+<td>Order, resource, and supplier agents; scheduling, administration, simulation entry point.</td>
+</tr>
+<tr>
+<td>Agent Model</td>
+<td><code>model.py</code></td>
+<td>Agent model representation.</td>
+</tr>
+<tr>
+<td>Behaviours</td>
+<td><code>behaviours/</code></td>
+<td><code>basic.py</code> plus sub-packages: <code>env_release/</code>, <code>negotiation/</code>, <code>order/</code>, <code>planning/</code>, <code>scheduling/</code>.</td>
+</tr>
+<tr>
+<td>Planning Services</td>
+<td><code>planning_services/</code></td>
+<td><code>process_execution_projection.py</code>, <code>routing.py</code>, <code>storage_reservation.py</code>.</td>
+</tr>
+<tr>
+<td>Helpers</td>
+<td><code>helpers/</code></td>
+<td><code>communication_objects.py</code>, <code>sort_process_executions.py</code>.</td>
+</tr>
+<tr>
+<td>Responsibilities</td>
+<td><code>responsibilities.py</code></td>
+<td>Agent responsibility definitions.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="repository-services-twinrepository_services">Repository Services (<code>twin/repository_services/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File / dir</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serialization</td>
+<td><code>serialization/</code></td>
+<td><code>static_state_model.py</code>, <code>dynamic_state_model.py</code>, <code>state_model.py</code>; <code>event_log.py</code> — OCEL export (<code>orders</code> + <code>executions</code> tables, ADR 0042).</td>
+</tr>
+<tr>
+<td>Deserialization</td>
+<td><code>deserialization/</code></td>
+<td><code>static_state_model.py</code>, <code>dynamic_state_model.py</code>, <code>agent_model.py</code>, <code>agent_model_yaml_deserialization.py</code>, <code>agents_importer.py</code>, <code>twin_mapping.py</code>.</td>
+</tr>
+<tr>
+<td>DB</td>
+<td><code>db/</code></td>
+<td><code>mongodb.py</code> — MongoDB persistence.</td>
+</tr>
+<tr>
+<td>Persistence</td>
+<td><code>persistence.py</code></td>
+<td>Persistence orchestration.</td>
+</tr>
+<tr>
+<td>Mapping files</td>
+<td><code>agents_model_excel_mapping.json</code>, <code>dynamic_model_mapping.json</code>, <code>static_model_excel_mapping.json</code></td>
+<td>Excel / JSON mapping configuration.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="change-handler-twinchange_handler">Change Handler (<code>twin/change_handler/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File / dir</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change Handler</td>
+<td><code>change_handler.py</code></td>
+<td>Interface between State Model, Environment, and Agent Control; passes Process Executions and actions.</td>
+</tr>
+<tr>
+<td>Observer</td>
+<td><code>Observer.py</code></td>
+<td>Singleton tracking resource utilisation and process executions.</td>
+</tr>
+<tr>
+<td>Reactions</td>
+<td><code>reactions.py</code></td>
+<td>Reaction definitions triggered by change handler events.</td>
+</tr>
+<tr>
+<td>Consistency Handlers</td>
+<td><code>state_model_consistency/</code></td>
+<td><code>BatchConsistencyHandler</code>, <code>SingleObjectConsistencyHandler</code> for model consistency.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="model-learning-twinmodel_learning">Model Learning (<code>twin/model_learning/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File / dir</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process Model Updater</td>
+<td><code>update_process_models.py</code></td>
+<td>Retrain process models from real-system data.</td>
+</tr>
+<tr>
+<td>Process Models Advanced</td>
+<td><code>process_models_advanced.py</code></td>
+<td>Advanced process model implementations.</td>
+</tr>
+<tr>
+<td>Data Processing</td>
+<td><code>data_processing/</code></td>
+<td>Data exploration, sample extraction, preparation.</td>
+</tr>
+<tr>
+<td>Learning</td>
+<td><code>learning/</code></td>
+<td>ML models: neural network, PCA, random forest.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="path-planning-twinpath_planning">Path Planning (<code>twin/path_planning/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File / dir</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classes</td>
+<td><code>classes.py</code></td>
+<td>Shop floor map, reservations, trajectory points, scenarios.</td>
+</tr>
+<tr>
+<td>Planner</td>
+<td><code>planner.py</code></td>
+<td>Route and leg planning.</td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td><code>scheduler.py</code></td>
+<td>Order scheduling on the shop floor.</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td><code>evaluation.py</code></td>
+<td>AGV metrics and trajectory visualization.</td>
+</tr>
+<tr>
+<td>RT Interface</td>
+<td><code>rt_interface.py</code></td>
+<td>Real-time interface from the Digital Twin.</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td><code>validation.py</code></td>
+<td>Path planning validation.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="data-integration-envdata_integration">Data Integration (<code>env/data_integration/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Dir</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipeline</td>
+<td><code>pipeline/</code></td>
+<td>Data integration pipeline execution.</td>
+</tr>
+<tr>
+<td>Preprocessing</td>
+<td><code>preprocessing/</code></td>
+<td>Source data preprocessing.</td>
+</tr>
+<tr>
+<td>Generation &amp; Integration</td>
+<td><code>generation_and_integration/</code></td>
+<td>Generate (<code>generation/</code>, ADR 0047) and integrate (<code>integration/</code>) State Model objects from data.</td>
+</tr>
+<tr>
+<td>Refinement &amp; Update</td>
+<td><code>refinement_and_update/</code></td>
+<td>Refine and continuously update the State Model.</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td><code>validation/</code></td>
+<td>Validate the integrated data / model.</td>
+</tr>
+<tr>
+<td>Integration Assistant</td>
+<td><code>integration_assistant/</code></td>
+<td>Data Integration Assistant: source classification, column mapping, interpreters, proposals; uses <code>cross_cutting/llm/</code> (ADR 0046).</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>tests/</code>, <code>integration_assistant/tests/</code></td>
+<td>Data integration tests.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="llm-and-assistant-core-cross_cuttingllm">LLM and Assistant core (<code>cross_cutting/llm/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM client</td>
+<td><code>client.py</code></td>
+<td>Process-wide client (<code>get_llm_client</code>), model roles from the environment; <code>None</code> without <code>api_key</code>.</td>
+</tr>
+<tr>
+<td>LLM / tool model</td>
+<td><code>model.py</code></td>
+<td><code>Tool</code>, <code>ToolCall</code>, <code>AssistantReply</code>, <code>ScriptedLLM</code> (test double).</td>
+</tr>
+<tr>
+<td>Tool registry</td>
+<td><code>registry.py</code></td>
+<td><code>ToolRegistry</code>: read-only and proposal-creating Assistant Tools, <code>Source</code>.</td>
+</tr>
+<tr>
+<td>Assistant Loop</td>
+<td><code>loop.py</code></td>
+<td><code>run_assistant</code>: bounded sequence of LLM requests and tool calls (<code>LoopLimits</code>).</td>
+</tr>
+<tr>
+<td>Knowledge</td>
+<td><code>knowledge.py</code></td>
+<td><code>DocsIndex</code>, <code>search_docs</code>: documentation search as Assistant Tool.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="simulation-envsimulation">Simulation (<code>env/simulation/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discrete Event</td>
+<td><code>event_discrete.py</code></td>
+<td>Discrete-event simulation engine.</td>
+</tr>
+<tr>
+<td>Entity Queue</td>
+<td><code>entity_queue.py</code></td>
+<td>Queue ensuring availability of required entities.</td>
+</tr>
+<tr>
+<td>Planned Event Queue</td>
+<td><code>planned_event_queue.py</code> (also at <code>env/</code>)</td>
+<td>Queue for planned Process Executions and order events.</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td><code>replay.py</code> (at <code>env/</code>)</td>
+<td>Replay of recorded process executions.</td>
+</tr>
+<tr>
+<td>Resource Execution Order</td>
+<td><code>resource_execution_order.py</code></td>
+<td>Resource execution ordering.</td>
+</tr>
+<tr>
+<td>Queue Logger</td>
+<td><code>queue_logger.py</code></td>
+<td>Event queue logging.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="scenario-analytics-planning_servicesscenario_analytics">Scenario Analytics (<code>planning_services/scenario_analytics/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Dir / file</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Business Logic</td>
+<td><code>business_logic/</code></td>
+<td>KPI calculation (<code>kpi/</code>), order trace, schedule, traces.</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td><code>interface/</code></td>
+<td><code>controller.py</code>, <code>services/</code>, <code>settings/</code> — REST API surface (extra <code>[frontend-analytics]</code>).</td>
+</tr>
+<tr>
+<td>Scenario Handling</td>
+<td><code>scenario_handling/</code></td>
+<td><code>single.py</code>, <code>multi.py</code>, <code>state_model_matcher.py</code>.</td>
+</tr>
+<tr>
+<td>Repository Services</td>
+<td><code>repository_services/</code></td>
+<td><code>kpi_data_controller.py</code>, <code>raw_data_controller.py</code> — KPI and raw data access.</td>
+</tr>
+<tr>
+<td>Data Basis</td>
+<td><code>data_basis.py</code></td>
+<td>Data basis for analytics.</td>
+</tr>
+</tbody>
+</table>
+<p>The schedule and the project KPI functions need <code>polars</code> (extra <code>[ofact_ui-analytics]</code>, ADR 0028).</p>
+<h3 id="scenario-generation-planning_servicesscenario_generation">Scenario Generation (<code>planning_services/scenario_generation/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Genetic Optimizer</td>
+<td><code>genetic_optimizer.py</code></td>
+<td>Genetic optimization of scenarios.</td>
+</tr>
+<tr>
+<td>State Model Adaption</td>
+<td><code>state_model_adaption.py</code></td>
+<td>Vary State Model parameters across scenarios; <code>duplicate_resource</code> copies a resource into selected Processes with own storages and initial stock, moved to the nearest free plant area (ADR 0026, E-018). <code>add_resource</code> adds a plain stationary resource without template (ADR 0043).</td>
+</tr>
+<tr>
+<td>Adaption Proposals</td>
+<td><code>adaption_proposals.py</code></td>
+<td>Adaption kinds as typed proposals (<code>validate</code>, <code>apply</code> via State Model Adaption, <code>agent_model_update</code>); kind <code>new_resource</code> (with template = duplicate). Used by the "New Resource" card of Scenario Analytics (ADR 0043).</td>
+</tr>
+<tr>
+<td>Agent Model Adaption</td>
+<td><code>agent_model_adaption.py</code>, <code>agents_model_adaption_yaml.py</code></td>
+<td>Vary agent model parameters across scenarios.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="frontend-twin-workflow-ofact_uimodules-adr-0026">Frontend twin workflow (<code>ofact_ui/modules/</code>, ADR 0026)</h3>
+<p>The workflow runs inside the existing pages; one current StateModel connects them.</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Current StateModel registry</td>
+<td><code>shared/current_state_model.py</code></td>
+<td>Server-side registry of the current StateModel (<code>set_current</code> / <code>get_current</code> / <code>describe</code> / <code>mark_saved</code> / <code>clear</code>); reference = file name or <code>unsaved:&lt;label&gt;:&lt;n&gt;</code>.</td>
+</tr>
+<tr>
+<td>Workflow glue</td>
+<td><code>shared/twin_workflow.py</code></td>
+<td>Sidebar badge "Current model: <label> · saved/unsaved" and next-step links between the pages.</td>
+</tr>
+<tr>
+<td>Agent model adaption</td>
+<td><code>agent_model_adaption/</code> on the <code>scenario_configurator/</code> editor core: the Control tab of Model Generation (<code>mg-ctl</code>) and the Scenario Analytics <code>agent-control</code> panels (ADR 0039)</td>
+<td>Edit the Agent Model adaption: every scenario form section except <code>scenario</code> plus the ResourceAgent table; base models stay unmutated (ADR 0035). Stacked mounts show an Agent Template / Agent Variant header and the agent fields in 15 parameter areas with layers and gate conditions (ADR 0048).</td>
+</tr>
+<tr>
+<td>Resource duplication</td>
+<td><code>manual_model_generation/resource_duplication.py</code></td>
+<td>"Duplicate resource" on Manually; "Save as variant" writes <code>&lt;base&gt;_&lt;variant&gt;.xlsx</code> and <code>&lt;base&gt;_&lt;variant&gt;_v2.yaml</code>.</td>
+</tr>
+<tr>
+<td>v2 run mode</td>
+<td><code>analytics/callbacks/simulation.py</code> (<code>run_v2_simulation</code>)</td>
+<td><code>ScenarioSimulation</code> on StateModel + <code>*_v2.yaml</code> with integrated or generated Orders; runs a copy of the column's edited model or of the current StateModel, applies the column's failures switch, warns when the scenario names another State Model (ADR 0050).</td>
+</tr>
+<tr>
+<td>Column change list</td>
+<td><code>scenario_analytics/column_changes.py</code></td>
+<td>Model changes of a Scenario Analytics column against its base models (duplications, failure models, process-model edits, failures switch, agent panel); shown on run start and in the done status, written as a comment block into a saved scenario YAML (ADR 0050).</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../04-solution-strategy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 4 Solution Strategy">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                4 Solution Strategy
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../06-runtime-view/" class="md-footer__link md-footer__link--next" aria-label="Next: 6 Runtime View">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                6 Runtime View
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2025-2026 Fraunhofer Institute for Software and Systems Engineering (ISST) & University of Applied Sciences Bielefeld (HSBI).
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.isst.fraunhofer.de/en/departments/industrial-manufacturing/technologies/OFacT.html" target="_blank" rel="noopener" title="www.isst.fraunhofer.de" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.625 1.499c-2.32 0-4.354 1.203-5.625 3.03-1.271-1.827-3.305-3.03-5.625-3.03C3.129 1.499 0 4.253 0 8.249c0 4.275 3.068 7.847 5.828 10.227a33 33 0 0 0 5.616 3.876l.028.017.008.003-.001.003c.163.085.342.126.521.125.179.001.358-.041.521-.125l-.001-.003.008-.003.028-.017a33 33 0 0 0 5.616-3.876C20.932 16.096 24 12.524 24 8.249c0-3.996-3.129-6.75-6.375-6.75m-.919 15.275a30.8 30.8 0 0 1-4.703 3.316l-.004-.002-.004.002a31 31 0 0 1-4.703-3.316c-2.677-2.307-5.047-5.298-5.047-8.523 0-2.754 2.121-4.5 4.125-4.5 2.06 0 3.914 1.479 4.544 3.684.143.495.596.797 1.086.796.49.001.943-.302 1.085-.796.63-2.205 2.484-3.684 4.544-3.684 2.004 0 4.125 1.746 4.125 4.5 0 3.225-2.37 6.216-5.048 8.523"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/OpenFactoryTwin/ofact" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "content.code.copy", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

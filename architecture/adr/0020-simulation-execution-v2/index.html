@@ -1,0 +1,2416 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://OpenFactoryTwin.github.io/ofact/architecture/adr/0020-simulation-execution-v2/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>SPDX-License-Identifier: Apache-2.0 - Open Factory Twin (OFacT) Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Times+New+Roman:300,300i,400,400i,700,700i%7CRed+Hat+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Times New Roman";--md-code-font:"Red Hat Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#spdx-license-identifier-apache-20" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Open Factory Twin (OFacT) Documentation" class="md-header__button md-logo" aria-label="Open Factory Twin (OFacT) Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/imgs/ofact - logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Open Factory Twin (OFacT) Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              SPDX-License-Identifier: Apache-2.0
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="orange"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../env/environment/" class="md-tabs__link">
+          
+  
+  
+  Environment
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../twin/digital_twin/" class="md-tabs__link">
+          
+  
+  
+  Digital Twin
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../planning_services/planning_services/" class="md-tabs__link">
+          
+  
+  
+  Planning Services
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projects/projects/" class="md-tabs__link">
+          
+  
+  
+  Projects
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../ofact_ui/ofact_ui/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  OFacT UI
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Open Factory Twin (OFacT) Documentation" class="md-nav__button md-logo" aria-label="Open Factory Twin (OFacT) Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/imgs/ofact - logo.png" alt="logo">
+
+    </a>
+    Open Factory Twin (OFacT) Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Environment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Real
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/data_integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/work_instruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work Instruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulated
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulated
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/simulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Twin
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Digital Twin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/digital_twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/state_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/agent_control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/agent_flow.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/change_handler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Change Handler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/repository_services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning Services
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Planning Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/planning_services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_analytics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Analytics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/t_shirt_factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T-Shirt Factory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/t_shirt_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T-Shirt Story
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/bicycle_factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bicycle Factory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ofact_ui/ofact_ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OFacT UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-introduction-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1 Introduction and Goals
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2 Constraints
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-context-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 Context and Scope
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4 Solution Strategy
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-building-blocks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5 Building Blocks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6 Runtime View
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-deployment-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Deployment View
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-crosscutting-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8 Crosscutting Concepts
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9 Architecture Decisions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-quality-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Quality Requirements
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-risks-technical-debt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Risks and Technical Debt
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../12-glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Glossary
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="spdx-license-identifier-apache-20">SPDX-License-Identifier: Apache-2.0</h1>
+<!-- This file was developed with AI assistance. -->
+
+<h1 id="0020-execute-plan-pes-in-a-lean-event-discrete-engine-with-gates-instead-of-a-plan-event-queue">0020. Execute plan-PEs in a lean event-discrete engine with gates instead of a plan-event queue</h1>
+<ul>
+<li>Status: accepted</li>
+<li>Date: 2026-10-31</li>
+<li>Revisions:<ul>
+<li>2026-11-01 (user: "currently wait for all delays in the simulation
+  execution — no fail") — <code>ExecutionPolicy.max_delay</code> defaults to <code>None</code>
+  (no failure by delay); waiting for a predecessor in the planned order
+  never counts towards an allowed delay — a configured delay counts again
+  once the predecessor is finished, so only the plan-PE's own blockers
+  (resource, part, storage) can make it fail. Status unchanged.</li>
+<li>2026-11-23 (user: Orders whose parts cannot arrive are deferred, no silent
+  hang; E-023 T-0209) — in an execution deadlock a plan-PE blocked by
+  <code>PART_NOT_AVAILABLE</code> fails with that reason instead of waiting without
+  end (section "Deadlock report"); an error while the engine runs inside a
+  clock advance ends the run with that error (ADR 0019 clock). Status
+  unchanged.</li>
+<li>2026-11-23 (user, E-025 F22b: no silently open Orders) — in a deadlock also
+  plan-PEs blocked by <code>STORAGE_FULL</code> or <code>PART_NOT_AT_ORIGIN</code> fail with their
+  reason; the deadlock is reported once before. A run names every Order that is
+  neither finished nor deferred in its warnings. Status unchanged.</li>
+</ul>
+</li>
+<li>Affects:<ul>
+<li><code>ofact/env/simulation/v2/</code> (new package, E-014) — <code>ledgers.py</code> (T-0095),
+  <code>claim.py</code>, <code>watchers.py</code> (T-0096), <code>engine.py</code>, <code>events.py</code> (incl. the
+  <code>ExecutionFeedback</code> protocol), <code>sequences.py</code>, <code>policy.py</code> (T-0097),
+  <code>completion.py</code> (T-0098)</li>
+<li><code>ofact/twin/change_handler/change_handler_v2.py</code> (new, T-0099) —
+  <code>ChangeHandlerSimulationV2</code></li>
+</ul>
+</li>
+<li>Related:<ul>
+<li>Concept <code>ofact/twin/agent_control_v2/docs/concepts/simulation_execution.md</code>
+  (this ADR decides its open questions 1, 2, 5, 6, 9 for the MVP)</li>
+<li>ADR 0019 (in-process runtime) — the engine is an external event source of
+  the <code>SimulationClock</code>; integer ticks</li>
+<li>v1 <code>ofact/env/simulation/event_discrete.py</code>, v1 <code>ChangeHandlerSimulation</code>,
+  v1 <code>EnvInterfaceBehaviour</code> — frozen, not modified</li>
+<li>Epic E-014, user decisions 2026-10-31 (lean engine; three unavailabilities;
+  material parts <code>dispatched</code> from the station storage)</li>
+</ul>
+</li>
+</ul>
+<h2 id="context">Context</h2>
+<p>The v1 engine (<code>EventDiscreteSimulation</code>) keeps a future calendar of plan-PEs,
+fixed per-resource execution orders and predecessor lists, and silently shifts a
+plan-PE into the future when it cannot start. Agents never learn why a process
+execution is late, storage capacity is not checked at all (<code>Storage.add_entity</code>
+only checks the entity type), and the engine is driven by the change handler's
+round barrier. v2 agents need an environment that tells them when the physical
+world deviates from the plan: (1) a part is not at the origin, (2) a resource is
+not available as planned (occupied, outside its working times, down), (3) there
+is no spatial capacity at the destination. The StateModel already applies the
+effects of an actual-PE correctly (<code>ProcessExecution.create_actual</code>,
+<code>ProcessExecution.execute</code> -&gt; transformation, transition, quality).</p>
+<h2 id="decision">Decision</h2>
+<p>We will execute plan-PEs in a new <strong>event-discrete</strong> simulation
+(<code>ofact.env.simulation.v2.SimulationExecution</code>) that keeps the existing entry
+point <code>execute_process_execution</code>, replaces the plan-event queue by an
+engine-event heap plus gates, holds only the <strong>state now</strong> of the shop floor,
+starts a
+plan-PE when all its gates can be claimed at once, reports blocking reasons and
+failures to the submitting agent, and reuses the StateModel's own actual-PE
+logic.</p>
+<h3 id="1-place-and-shape-event-discrete-one-entry-point">1. Place and shape — event-discrete, one entry point</h3>
+<ul>
+<li>New package <code>ofact/env/simulation/v2/</code>; v1 stays untouched.</li>
+<li>It is an event-discrete simulation: time jumps from event to event. What
+  changes against v1 are the internals, not the paradigm.</li>
+<li><strong>Entry point:</strong> <code>execute_process_execution(process_execution,
+  deviation_tolerance_time_delta=None, notification_time_delta=None)</code> — same
+  name and signature as <code>Environment.execute_process_execution</code>, so the base
+  <code>ChangeHandler.add_planned_process_execution</code> hands plan-PEs to v1 and v2 the
+  same way. This is the only <code>Environment</code> method v2 keeps; <code>SimulationExecution</code>
+  does <strong>not</strong> subclass <code>Environment</code> (time getters come from the clock via
+  <code>ChangeHandlerSimulationV2</code>, order releases from the OPA).</li>
+<li>v2 additions: <code>cancel(plan_pe)</code>, <code>next_event_tick()</code>, <code>run_until(tick)</code>. The
+  last two implement the <code>ExternalEventSource</code> protocol of the <code>SimulationClock</code>
+  (ADR 0019); the engine never advances time itself.</li>
+<li>Integer ticks inside the engine; conversion only at the StateModel boundary
+  via the clock (<code>to_tick</code>, <code>to_ticks</code>, <code>to_datetime</code>).</li>
+</ul>
+<h3 id="1a-event-heap-gates-instead-of-the-plan-event-queue">1a. Event heap + gates instead of the plan-event queue</h3>
+<p>v1 (<code>PlannedEventsQueue</code>) stores <strong>plan-PEs themselves as future events</strong> in a
+sorted numpy array: every insert/remove copies the array (<code>np.insert</code> /
+<code>np.delete</code>, O(n)), lookups scan it (<code>np.where</code>, O(n)), and a plan-PE that cannot
+start is popped, checked and <strong>re-inserted at a later time</strong> — the same PE is
+handled again and again, and the plan silently moves.</p>
+<p>v2 separates the two things the queue mixes:</p>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>v1</th>
+<th>v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What happens when</td>
+<td>plan-PEs + actual-PEs in one sorted array</td>
+<td><code>heapq</code> of <strong>engine events only</strong>: <code>START_DUE</code> (planned start reached), <code>FINISH</code>, <code>RETRY</code> (resource working time / repair), <code>EXPIRE</code> (allowed delay over); O(log n) push/pop, tie-break by (tick, kind, sequence)</td>
+</tr>
+<tr>
+<td>Why a PE waits</td>
+<td>re-insert at a guessed later time</td>
+<td>the PE waits on <strong>the one gate</strong> that blocks it (<code>WatcherIndex</code>); it is touched again only when that gate is released</td>
+</tr>
+<tr>
+<td>Where a PE is</td>
+<td>implicit in the queue</td>
+<td><code>PERegistry</code>: pe -&gt; handle with state ADMITTED / BLOCKED / RUNNING / DONE / FAILED / CANCELLED</td>
+</tr>
+</tbody>
+</table>
+<p>Effect: each PE is handled a constant number of times (admit, start, finish,
+plus one wake per gate release), independent of how long it waits; a delayed
+predecessor blocks its successor through the shared gate without any
+re-scheduling; and the engine can always name the blocking reason.</p>
+<h3 id="2-state-now-ledgers-no-calendar">2. State-now ledgers (no calendar)</h3>
+<p>Built once from the StateModel, then updated only by the engine:</p>
+<table>
+<thead>
+<tr>
+<th>Ledger</th>
+<th>Holds</th>
+<th>Answers in O(1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ResourceLedger</code></td>
+<td>holder (running PE) per resource; <code>unavailable_until</code> per resource</td>
+<td>is the resource free now?</td>
+</tr>
+<tr>
+<td><code>MaterialLedger</code></td>
+<td>location (resource) per part; reserving PE per part; free parts per (entity type, location)</td>
+<td>is the part at the origin and not taken? which free part of type X at L?</td>
+</tr>
+<tr>
+<td><code>StorageLedger</code></td>
+<td>occupied + reserved slots vs. capacity per (resource, entity type) and per resource</td>
+<td>is there room for one more entity of type X at L?</td>
+</tr>
+</tbody>
+</table>
+<p>Capacity comes from the StateModel (<code>Storage.capacity</code>, <code>StoragePlaces</code> /
+<code>WorkStation</code> / <code>Warehouse</code> <code>get_available_capacity_entity_type</code>); the engine
+enforces it because <code>add_entity</code> does not.</p>
+<h3 id="3-gates-one-per-unavailability">3. Gates — one per unavailability</h3>
+<p>A plan-PE needs all of its gates; each gate maps to one blocking reason:</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Free when</th>
+<th>Blocking reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part gate (pre-planned part)</td>
+<td>part is at <code>origin</code> and not taken by a running PE</td>
+<td><code>PART_NOT_AT_ORIGIN</code></td>
+</tr>
+<tr>
+<td>Pool gate (dispatched material part)</td>
+<td>a free part of the required entity type is at the location</td>
+<td><code>PART_NOT_AVAILABLE</code></td>
+</tr>
+<tr>
+<td>Resource gate</td>
+<td>resource has no holder</td>
+<td><code>RESOURCE_OCCUPIED</code></td>
+</tr>
+<tr>
+<td>Resource time gate</td>
+<td>now is inside the resource's working time and the resource is not down (<code>AvailabilityPlan</code> working times, <code>get_next_available_time</code>)</td>
+<td><code>RESOURCE_NOT_AVAILABLE</code></td>
+</tr>
+<tr>
+<td>Storage gate</td>
+<td>destination has a free slot for the moved entity's type</td>
+<td><code>STORAGE_FULL</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Claim all-or-nothing</strong> in a deterministic order (gate kind, entity id); on
+  the first busy gate everything is rolled back. No hold-and-wait, so no
+  resource deadlock inside the engine.</li>
+<li><strong>Waiting:</strong> a PE blocked by an occupancy gate (part, pool, resource, storage)
+  registers on exactly that gate in the <code>WatcherIndex</code> and is retried only when
+  the gate is released (wake the highest-priority waiter; priority = planned
+  start time at full precision, then submission sequence — see section 5a).
+  A PE blocked by the resource time gate gets one timed
+  retry at <code>unavailable_until</code>. No polling.</li>
+<li><strong>Storage slots:</strong> at start the destination slot is reserved and the origin
+  slot is freed (the entity leaves the origin); at finish the reservation becomes
+  occupancy. Freed slots wake storage waiters.</li>
+</ul>
+<h3 id="3a-planned-order-per-entity-predecessor-graph-amendment-2026-10-31">3a. Planned order per entity (predecessor graph) — amendment 2026-10-31</h3>
+<p>Durations vary (sampled from distributions), so a predecessor may take longer or
+shorter than planned. Gates alone would then let a later-planned process
+execution overtake an earlier one on the same resource (e.g. A waits for a late
+part, B is due and the resource is free). User decision: the planned order must
+be kept. Therefore:</p>
+<ul>
+<li><strong>Sequence per entity.</strong> For every exclusive resource and every (non-created)
+  part of a plan-PE, the engine keeps the ordered list of admitted plan-PEs
+  (inserted by planned start at full precision, then submission sequence; never
+  before a running one). Together these lists form the predecessor graph over
+  entities.</li>
+<li><strong>Sequence gate.</strong> A plan-PE may only start when it is the head of the
+  sequence of each of its entities; otherwise it is blocked with reason
+  <code>PREDECESSOR_NOT_FINISHED</code> and waits on that entity's sequence. A finished
+  (or removed) plan-PE leaves its sequences, which wakes the next one.
+  Dispatched (anonymous) parts have no sequence.</li>
+<li>Because every sequence is ordered by the same global key, the graph is
+  acyclic; <code>shift</code> keeps positions, so it stays acyclic.</li>
+<li><strong>Availability is determined by the engine</strong> from this graph and the gates —
+  not from planned data such as <code>AvailabilityPlan</code> / <code>get_next_available_time</code>
+  (which are agent plans). The <code>ResourceAvailability</code> hook stays for real
+  calendars or disturbances later (default: always available).</li>
+</ul>
+<h3 id="4-start-policy-and-failures">4. Start policy and failures</h3>
+<ul>
+<li><strong>Start mode</strong> (engine setting, user decision):</li>
+<li><code>PULL_FORWARD</code> (default): a plan-PE that has a predecessor in one of its
+    sequences may start as soon as all predecessors are finished and all gates
+    are free — also before its planned start (like v1's pull-forward), limited by
+    an optional <code>max_pull_forward</code>. A plan-PE without any predecessor starts at
+    its planned start.</li>
+<li><code>AS_PLANNED</code>: never before the planned start.</li>
+<li>The allowed start delay bounds the wait: the plan-PE's
+  <code>deviation_tolerance_time_delta</code> (existing <code>execute_process_execution</code> /
+  <code>ProcessExecutionAction</code> parameter: "permitted to handle deviations from the
+  planned start within the time delta"), falling back to one global engine
+  setting <code>max_delay</code>. If not started by planned start + allowed delay, the PE
+  fails with the reason of its current blocking gate. An expiry event is
+  scheduled for every admitted PE, so a blocked PE always ends.</li>
+<li><strong>Failure policy for the order</strong> (configurable globally, overridable per
+  resource, user decision):</li>
+<li><code>ADVANCE</code> (default): a failed plan-PE leaves its sequences; successors move
+    up. A replacement submitted later is inserted behind the already started
+    plan-PEs.</li>
+<li><code>HOLD</code>: on the sequences of resources with this policy the failed plan-PE
+    keeps its position as a hole; successors wait until the agent submits a
+    replacement with <code>replace(failed, new)</code> (takes over the position) or removes
+    the hole with <code>cancel(failed)</code>.
+  Parts follow the global policy.</li>
+<li><code>cancel(pe)</code> removes a plan-PE that has not started (or a failed one's holes);
+  successors move up; after start it is a no-op.</li>
+<li><code>shift(pe, new_planned_start)</code> moves a plan-PE that has not started to a new
+  planned start; its positions in the sequences stay the same (order kept), its
+  start and expiry events are re-scheduled.</li>
+<li><strong>Deadlock report:</strong> when all admitted PEs are blocked and the only pending
+  engine events are expiries, the engine reports an execution deadlock once
+  (list of PE + blocking gate). Agents may react; otherwise the expiries fail the
+  PEs.</li>
+<li><strong>Starved plan-PEs (revisions 2026-11-23):</strong> in such a deadlock nothing in the
+  engine can bring a part, free a storage place or move a part to the origin any
+  more, and the clock advances only when all agents wait (no supply is being
+  negotiated). After the deadlock report (once), a plan-PE blocked by
+  <code>PART_NOT_AVAILABLE</code>, <code>STORAGE_FULL</code> or <code>PART_NOT_AT_ORIGIN</code> therefore fails at
+  once with that reason (also without <code>max_delay</code>); successors that then block the
+  same way fail too. The agents' failure path (FAILED result, retry budget) defers
+  the Order; the run reports deferred Orders in its warnings and as
+  <code>orders_deferred</code>, and every Order still open at the end with its open step and
+  blocking reason. Resource blockers keep the report-once behaviour.</li>
+<li>A later end of a predecessor holds its gates and sequence positions longer;
+  successors start later automatically. Reporting larger deviations to the
+  agents is a follow-up (section 8).</li>
+</ul>
+<h3 id="5-duration">5. Duration</h3>
+<ul>
+<li>MVP: deterministic <strong>expected</strong> lead time of the plan-PE
+  (<code>ProcessExecution.get_expected_process_lead_time</code>, seconds), converted with
+  <code>SimulationClock.to_ticks</code>: a positive duration rounds up to at least 1 tick,
+  a duration of <strong>0 stays 0</strong> (section 5a).</li>
+<li>Behind a <code>DurationModel</code> protocol so stochastic sampling
+  (<code>get_process_lead_time</code>, seeded per resource) can follow without engine
+  changes.</li>
+</ul>
+<h3 id="5a-zero-duration-processes-and-their-order">5a. Zero-duration processes and their order</h3>
+<p>Some processes take no time, e.g. a switch deciding whether an entity continues
+on conveyor belt A or B. They are executed with duration 0 (start = end), not
+stretched to one tick. Their order is guaranteed by three rules:</p>
+<ol>
+<li><strong>Causality through gates (main rule).</strong> Processes that must follow each other
+   share an entity: the switch decision and the following transport both need
+   the same part. The second process cannot claim the part before the first one
+   has finished and released it, so the order holds even inside one tick, with
+   no timestamps involved.</li>
+<li><strong>Same-tick processing.</strong> <code>run_until(t)</code> processes events until the heap holds
+   no event at tick &lt;= t, including events created during the run: a 0-duration
+   start pushes its <code>FINISH</code> at the same tick; same-tick tie-break is
+   <code>FINISH</code> &lt; <code>START_DUE</code> &lt; <code>RETRY</code> &lt; <code>EXPIRE</code>, then sequence — so a finished
+   process releases its gates before further starts at that tick are tried, and
+   the waiting successor starts right after it, still at tick t.</li>
+<li><strong>Order without a shared entity.</strong> Several plan-PEs due at the same tick are
+   tried in their planned order: planned start time at full precision (sub-tick),
+   then the order in which they were submitted (<code>execute_process_execution</code>
+   call sequence) — never by object id.</li>
+</ol>
+<p>Guards: a chain of 0-duration processes is bounded by the number of admitted
+PEs; more same-tick events than a configured limit (default: 10 x admitted PEs)
+raises an error naming the PEs (zero-time loop). The always-on invariant is
+start &lt;= end (not start &lt; end).</p>
+<p><strong>Consequence for ADR 0019:</strong> <code>SimulationClock.to_ticks</code> currently returns at
+least 1 tick for every duration. It is amended: <code>to_ticks(0) == 0</code>, positive
+durations still round up to at least 1 tick (so a 5 ms process at 1 s resolution
+does not vanish). Code change and test in T-0095 (first E-014 code task).</p>
+<h3 id="6-actual-pe-creation-and-state-change">6. Actual-PE creation and state change</h3>
+<p>At finish the engine creates the actual-PE with the StateModel's own logic:
+<code>plan.create_actual(source_application, time_specification=True,
+executed_start_time=..., process_lead_time=...)</code> and <code>actual.execute()</code>
+(transformation, transition incl. <code>situated_in</code> / storage add and remove,
+quality). The actual-PE is then handed to the change handler
+(<code>add_actual_process_execution</code>), which stores it and informs subscribers. The
+engine updates its ledgers from the claimed gates, not by re-reading the
+StateModel. Material parts picked through a pool gate are written into the plan-PE's
+<code>parts_involved</code> (with their entity transformation node) right before
+<code>create_actual</code> / <code>execute()</code>, because <code>execute()</code> applies the plan-PE's parts —
+the engine fills in what the ResourceAgent left open (T-0098). The open inputs
+are derived by <code>read_plan</code> from the process's transformation model (root nodes
+of type ingredient / sub entity not covered by the plan-PE). The actual-PE's end
+time is set to the exact tick time (<code>create_actual</code> rounds to whole seconds);
+afterwards the material ledger is re-synchronised from <code>situated_in</code>.</p>
+<h3 id="7-feedback-to-agents">7. Feedback to agents</h3>
+<p><code>ExecutionFeedback</code> protocol in <code>ofact/env/simulation/v2/events.py</code> (producer
+side; <code>twin/change_handler</code> and agents implement it structurally — revised
+2026-10-31, user):</p>
+<table>
+<thead>
+<tr>
+<th>Callback</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on_started(plan_pe, tick)</code></td>
+<td>all gates claimed, PE runs</td>
+</tr>
+<tr>
+<td><code>on_finished(plan_pe, actual_pe, tick)</code></td>
+<td>PE finished, actual-PE stored (plan-PE for routing)</td>
+</tr>
+<tr>
+<td><code>on_failed(plan_pe, reason, tick)</code></td>
+<td>allowed start delay expired (reason = blocking gate) or cancelled</td>
+</tr>
+<tr>
+<td><code>on_deadlock(report, tick)</code></td>
+<td>deadlock report (section 4)</td>
+</tr>
+</tbody>
+</table>
+<p><code>ChangeHandlerSimulationV2</code> (new class, inherits the StateModel write path of
+the base <code>ChangeHandler</code> and answers the time getters from the clock) routes each callback by <strong>direct call</strong> to the agent
+that submitted the plan-PE (the RA of <code>main_resource</code>), which wakes itself
+(ADR 0019 "wake now"). <code>act(ProcessExecutionAction)</code> stores the plan-PE and calls
+<code>engine.submit</code> in the same call — no batch, no round barrier. The v1
+<code>EnvInterfaceBehaviour</code> is not extended.</p>
+<h3 id="8-out-of-the-mvp-follow-up-epic">8. Out of the MVP (follow-up epic)</h3>
+<ul>
+<li><strong>Deviation feedback</strong> (user requirement, later): report larger deviations to
+  the agents while a PE runs or when it ends — e.g. <code>on_deviation(plan_pe,
+  expected_end, tick)</code> when the expected end moves beyond the tolerance, and the
+  existing <code>notification_time_delta</code> ("notify before completion"). The
+  parameters are already accepted and stored per PE in the MVP, so this needs
+  no interface change.</li>
+<li>Stochastic durations, quality-based failures, disturbances during a run,
+  dispatching of resources incl. relocation, invariant modes FAST/SAFE/PARANOID
+  beyond the always-on cheap checks (monotonic time, holder free before claim,
+  start &lt;= end, part at origin at start).</li>
+</ul>
+<h2 id="consequences">Consequences</h2>
+<ul>
+<li>Positive: agents learn <em>why</em> a process execution is late or failed (part,
+  resource, storage); the plan stays the agents' business, the engine never
+  re-plans or shifts plans.</li>
+<li>Positive: O(1) gate checks, event-driven waiting, no calendar and no polling;
+  the engine only consumes CPU when events happen.</li>
+<li>Positive: actual-PEs are created by the same StateModel code as before, so
+  results stay comparable to v1.</li>
+<li>Negative: storage capacity becomes a real constraint, so blocking and
+  deadlocks become possible where v1 silently overfilled storages; mitigated by
+  the deadlock report, <code>max_delay</code> and the failure of part-starved plan-PEs.</li>
+<li>Negative: <code>ProcessExecution.execute()</code> is comparatively expensive; if the
+  benchmark (E-016) shows it as a hotspot, a lighter state applier is the
+  follow-up.</li>
+<li>Positive: same entry point <code>execute_process_execution</code> as v1 — the change
+  handler hands plan-PEs over unchanged, and <code>deviation_tolerance_time_delta</code> /
+  <code>notification_time_delta</code> are reused instead of new parameters.</li>
+<li>Negative: two engines coexist until v1 is retired.</li>
+<li>Follow-up: concept <code>simulation_execution.md</code> open questions 1, 2, 5, 6, 9
+  marked decided; v2 arc42 ch. 05/08/09 updated in T-0113.</li>
+</ul>
+<h2 id="alternatives-considered">Alternatives considered</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rejected because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extend v1 <code>event_discrete.py</code></td>
+<td>v1 is frozen; predecessor/queue logic is hard to understand and shifts plans silently</td>
+</tr>
+<tr>
+<td>Subclass <code>Environment</code></td>
+<td>only <code>execute_process_execution</code> is needed; the base drags the unused v1 <code>PlannedEventsQueue</code> and time setter along</td>
+</tr>
+<tr>
+<td>Keep the <code>PlannedEventsQueue</code></td>
+<td>O(n) array copies and scans per event; plan-PEs re-inserted while waiting; no blocking reason</td>
+</tr>
+<tr>
+<td>Engine-owned future calendar of plan-PEs</td>
+<td>duplicates the agents' local schedules; O(log m) calendar checks instead of O(1) state-now</td>
+</tr>
+<tr>
+<td>Order only through gates (no predecessor graph, original concept)</td>
+<td>with varying durations later-planned process executions overtake earlier ones on the same resource; the planned order must be kept (user, 2026-10-31)</td>
+</tr>
+<tr>
+<td>Re-implement transformation/transition in a new <code>StateApplier</code></td>
+<td>duplicates domain logic already in <code>ProcessExecution.execute()</code>; risk of diverging results</td>
+</tr>
+<tr>
+<td>Extend v1 <code>EnvInterfaceBehaviour</code> with new callbacks</td>
+<td>v1 is frozen; v2 needs its own small protocol</td>
+</tr>
+<tr>
+<td>Storage capacity not checked (as v1)</td>
+<td>user requirement: spatial capacity is one of the three unavailabilities</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2025-2026 Fraunhofer Institute for Software and Systems Engineering (ISST) & University of Applied Sciences Bielefeld (HSBI).
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.isst.fraunhofer.de/en/departments/industrial-manufacturing/technologies/OFacT.html" target="_blank" rel="noopener" title="www.isst.fraunhofer.de" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.625 1.499c-2.32 0-4.354 1.203-5.625 3.03-1.271-1.827-3.305-3.03-5.625-3.03C3.129 1.499 0 4.253 0 8.249c0 4.275 3.068 7.847 5.828 10.227a33 33 0 0 0 5.616 3.876l.028.017.008.003-.001.003c.163.085.342.126.521.125.179.001.358-.041.521-.125l-.001-.003.008-.003.028-.017a33 33 0 0 0 5.616-3.876C20.932 16.096 24 12.524 24 8.249c0-3.996-3.129-6.75-6.375-6.75m-.919 15.275a30.8 30.8 0 0 1-4.703 3.316l-.004-.002-.004.002a31 31 0 0 1-4.703-3.316c-2.677-2.307-5.047-5.298-5.047-8.523 0-2.754 2.121-4.5 4.125-4.5 2.06 0 3.914 1.479 4.544 3.684.143.495.596.797 1.086.796.49.001.943-.302 1.085-.796.63-2.205 2.484-3.684 4.544-3.684 2.004 0 4.125 1.746 4.125 4.5 0 3.225-2.37 6.216-5.048 8.523"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/OpenFactoryTwin/ofact" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "content.code.copy", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

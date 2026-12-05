@@ -1,0 +1,2350 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://OpenFactoryTwin.github.io/ofact/architecture/adr/0011-opa-release-fsm/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>SPDX-License-Identifier: Apache-2.0 - Open Factory Twin (OFacT) Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Times+New+Roman:300,300i,400,400i,700,700i%7CRed+Hat+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Times New Roman";--md-code-font:"Red Hat Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#spdx-license-identifier-apache-20" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Open Factory Twin (OFacT) Documentation" class="md-header__button md-logo" aria-label="Open Factory Twin (OFacT) Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/imgs/ofact - logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Open Factory Twin (OFacT) Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              SPDX-License-Identifier: Apache-2.0
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="orange"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../env/environment/" class="md-tabs__link">
+          
+  
+  
+  Environment
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../twin/digital_twin/" class="md-tabs__link">
+          
+  
+  
+  Digital Twin
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../planning_services/planning_services/" class="md-tabs__link">
+          
+  
+  
+  Planning Services
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projects/projects/" class="md-tabs__link">
+          
+  
+  
+  Projects
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../ofact_ui/ofact_ui/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  OFacT UI
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Open Factory Twin (OFacT) Documentation" class="md-nav__button md-logo" aria-label="Open Factory Twin (OFacT) Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/imgs/ofact - logo.png" alt="logo">
+
+    </a>
+    Open Factory Twin (OFacT) Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Environment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Real
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/data_integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/work_instruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work Instruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulated
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulated
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env/simulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Twin
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Digital Twin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/digital_twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/state_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/agent_control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/agent_flow.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/change_handler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Change Handler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../twin/repository_services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning Services
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Planning Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/planning_services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_analytics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Analytics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../planning_services/scenario_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/t_shirt_factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T-Shirt Factory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/t_shirt_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T-Shirt Story
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/bicycle_factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bicycle Factory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ofact_ui/ofact_ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OFacT UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-introduction-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1 Introduction and Goals
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2 Constraints
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-context-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 Context and Scope
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4 Solution Strategy
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-building-blocks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5 Building Blocks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6 Runtime View
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-deployment-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Deployment View
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-crosscutting-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8 Crosscutting Concepts
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9 Architecture Decisions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../10-quality-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Quality Requirements
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../11-risks-technical-debt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Risks and Technical Debt
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../12-glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Glossary
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--as-is"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="spdx-license-identifier-apache-20">SPDX-License-Identifier: Apache-2.0</h1>
+<!-- This file was developed with AI assistance. -->
+
+<h1 id="0011-opa-event-driven-release-fsm-on-demand-order-agent-creation">0011. OPA event-driven release FSM + on-demand Order-Agent creation</h1>
+<ul>
+<li>Status: accepted</li>
+<li>Date: 2026-09-30</li>
+<li>Supersedes: ADR 0008 (in part — see Decision 3 supersession table)</li>
+<li>Affects:<ul>
+<li><code>ofact/twin/agent_control_v2/states/release.py</code> (new, T-0055)</li>
+<li><code>ofact/twin/agent_control_v2/behaviours/order_pool.py</code> (extended, T-0056)</li>
+<li><code>ofact/twin/agent_control_v2/behaviours/order_pool_env_interface.py</code> (removed, T-0056)</li>
+<li><code>ofact/twin/agent_control_v2/agents/order_pool.py</code> (rewired setup, T-0056)</li>
+<li><code>ofact/twin/agent_control_v2/utils/agent_context/</code> — <code>OrderPoolContext</code> (extended, T-0054)</li>
+<li><code>ofact/twin/agent_control_v2/utils/order_agent_factory.py</code> (new, T-0057)</li>
+</ul>
+</li>
+<li>Related:<ul>
+<li>ADR 0008 (order pool agent v2 architecture — superseded in part by this ADR)</li>
+<li>ADR 0010 (OPA release-config system — the <code>ReleaseConfig</code> sections injected at the
+  states named in Decision 6; revised in place to rev 2 by this ADR for the
+  <code>SequencingConfig</code>→<code>PriorityConfig</code> rename + new <code>InitConfig</code>)</li>
+<li>ADR 0012 (v2 SimulationStarter, T-0052 — affected by Decision 5: the starter must
+  not pre-create Order Agents the OPA now creates on release)</li>
+<li><code>ofact/twin/agent_control_v2/docs/order_pool_release.md</code> (to-be proposal, section
+  "Alternative proposal — event-driven WIP-regulating release (to-be)" — the
+  worked-out design source; includes a concrete <code>states/release.py</code> sketch)</li>
+<li><code>ofact/twin/agent_control_v2/AGENTS.md</code> (layer split: <code>states/</code> = FSM states,
+  <code>utils/</code> = stateless helpers + per-agent state; new states go in a domain module
+  under <code>states/</code>, not in <code>basic.py</code>)</li>
+<li><code>ofact/twin/agent_control_v2/behaviours/basic.py:124</code>
+  (<code>OneShotDigitalTwinFSMBehaviour</code> forbids cycles — drives Decision 2)</li>
+<li><code>ofact/twin/agent_control_v2/behaviours/initiator.py:126</code>
+  (<code>InitiatorEvaluateProposalsBehaviour</code> — the FSM+Idle+TickRequest pattern the
+  WAIT state reuses, drives Decision 2)</li>
+</ul>
+</li>
+</ul>
+<h2 id="context">Context</h2>
+<p>ADR 0008 delivered the v2 <code>OrderPoolAgent</code> as two negotiation FSM behaviours
+(<code>OrderReleaseSendCFP</code>, <code>OrderReleaseEvaluateProposals</code>) plus a polling env-interface
+shim (<code>behaviours/order_pool_env_interface.py</code>, a <code>DigitalTwinCyclicBehaviour</code> that
+reads new Orders from the state model each cycle, marked <code># TODO: switch to
+ChangeHandlerV2</code>). Three assumptions baked into that design are now being reopened by
+the E-008 re-plan and the T-0040 review:</p>
+<ol>
+<li><strong>Order intake via the polling shim.</strong> The shim is a cyclic behaviour that polls the
+   state model every cycle. It is not event-ready: replacing it with a real event source
+   (<code>ChangeHandlerV2</code> / Kafka) means ripping out a cyclic behaviour and re-wiring the
+   OPA, not swapping one trigger point.</li>
+<li><strong>The implicit release orchestration.</strong> ADR 0008 never makes the release <em>cycle</em>
+   explicit. The shim feeds <code>OrderPoolContext.order_queue</code>; <code>OrderReleaseSendCFP</code>
+   picks the next order; capacity control and the release decision live as strategy
+   instances read inside the CFP behaviour. There is no visible state for "prioritise
+   the pool", "gate on WIP", "gate on due date", "drain until the WIP cap is reached",
+   "defer and move on". The WIP-regulating ConWIP loop the T-0040 review asks for is
+   implicit in shim + SendCFP interplay, not an explicit FSM.</li>
+<li><strong>The agent hierarchy: negotiate with pre-existing Order Agents.</strong> ADR 0008 assumes
+   <code>OrderAgent</code>s already exist (created up front by the simulation starter) and the OPA
+   negotiates with them. The E-008 re-plan reverses this: the OPA creates an Order Agent
+   on release when none exists for the order. The hierarchy becomes OPA → OrderAgent →
+   SubOrderAgent, with Order Agents created on demand at release.</li>
+</ol>
+<p>Two v2 base-class facts constrain the shape. <code>OneShotDigitalTwinFSMBehaviour</code>
+forbids cycles (<code>behaviours/basic.py:124</code>), so the repeating release cycle cannot live
+in a one-shot behaviour. The polling shim being removed <em>is</em> a
+<code>DigitalTwinCyclicBehaviour</code>. The to-be therefore cannot be "one more cyclic
+behaviour" — it must be an FSM with a WAIT state for the trigger, reusing the
+established FSM+Idle+TickRequest pattern from <code>InitiatorEvaluateProposalsBehaviour</code>
+(<code>behaviours/initiator.py:126</code>).</p>
+<p><code>ChangeHandlerV2</code> / real event sources are <strong>out of scope for E-008</strong> (same boundary as
+ADR 0008). The to-be is event-<em>ready</em> — the WAIT state is the single swap point — but
+ships with a periodic-tick fallback trigger so the OPA is functional now.</p>
+<h2 id="decision">Decision</h2>
+<h3 id="1-overarching-release-fsm-in-statesreleasepy">1. Overarching release FSM in <code>states/release.py</code></h3>
+<p>A new domain module <code>states/release.py</code> (subclassing <code>DigitalTwinFSMState</code> /
+<code>LinearState</code> / <code>BranchingState</code> per the v2 <code>AGENTS.md</code>, not editing
+<code>states/basic.py</code>) owns the release cycle as <strong>10 states</strong>:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>WAIT → UPDATE → PRIORITISE → NEXT_CANDIDATE → GATE_WIP → GATE_DUEDATE
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>     → ENSURE_ORDER_AGENT → DISPATCH → AWAIT_PROPOSAL → RELEASE_OR_DEFER
+</span></code></pre></div>
+<p>Transition graph:</p>
+<ul>
+<li><code>WAIT</code> — the trigger state. Periodic-tick fallback (Decision 6) fires the cycle when
+  no real event source is wired; it is the single swap point for <code>ChangeHandlerV2</code>/Kafka.</li>
+<li><code>UPDATE</code> — refresh the pool and WIP accounting from <code>OrderPoolContext</code>.</li>
+<li><code>PRIORITISE</code> — (re)build the priority sequence from <code>PriorityConfig</code> (ADR 0010 rev 2),
+  reset the cursor.</li>
+<li><code>NEXT_CANDIDATE</code> — advance the cursor over the priority sequence <strong>without mutating
+  it</strong> (non-destructive iteration). End-of-sequence with WIP-not-full → back to <code>WAIT</code>.</li>
+<li><code>GATE_WIP</code> — global WIP cap (the configured <code>WipMeasure</code>, ADR 0010 Decision 2b). Cap
+  full → end the cycle (back to <code>WAIT</code>); not full → <code>GATE_DUEDATE</code>.</li>
+<li><code>GATE_DUEDATE</code> — order-specific due-date / advance-horizon gate. Not ok → skip this
+  order (→ <code>NEXT_CANDIDATE</code>); ok → <code>ENSURE_ORDER_AGENT</code>.</li>
+<li><code>ENSURE_ORDER_AGENT</code> — delegate to the <code>OrderAgentFactory</code> interface (Decision 5,
+  T-0057) to ensure an Order Agent exists for the order.</li>
+<li><code>DISPATCH</code> — launch the one-shot <code>OrderReleaseSendCFP</code> (ADR 0008 reuse, Decision 4).</li>
+<li><code>AWAIT_PROPOSAL</code> — read the result the separate cyclic
+  <code>OrderReleaseEvaluateProposals</code> writes via <code>OrderPoolContext</code> (ADR 0008 reuse).</li>
+<li><code>RELEASE_OR_DEFER</code> — release or defer; the <strong>drain loop</strong> continues releasing
+  (→ <code>NEXT_CANDIDATE</code>) until the WIP cap is reached, then ends the cycle (→ <code>WAIT</code>).</li>
+</ul>
+<p>Step 5 is <strong>two states</strong> (<code>GATE_WIP</code>, <code>GATE_DUEDATE</code>) because <code>BranchingState</code> is binary
+and the two gates are orthogonal: the global WIP cap ends the <em>cycle</em>; the
+order-specific due date skips <em>that order</em>.</p>
+<h3 id="2-two-behaviours-not-a-cyclic-behaviour">2. Two behaviours (not a cyclic behaviour)</h3>
+<p>The FSM is driven by two behaviours on the <code>OrderPoolAgent</code>:</p>
+<ul>
+<li><code>OrderPoolInitBehaviour</code> — <code>OneShotDigitalTwinFSMBehaviour</code>, runs once in <code>setup()</code>,
+  implements Step 0 Initialise (acyclic: <code>INITIALISE → FINAL</code>) reading <code>InitConfig</code>
+  (ADR 0010 rev 2). No cycles, per the <code>OneShotDigitalTwinFSMBehaviour</code> constraint
+  (<code>behaviours/basic.py:124</code>).</li>
+<li><code>OrderPoolReleaseFSMBehaviour</code> — <code>DigitalTwinFSMBehaviour</code>, drives the 10-state
+  release FSM (Decision 1). Its <code>WAIT</code> state implements the periodic-tick fallback
+  trigger, reusing the FSM+Idle+TickRequest pattern from
+  <code>InitiatorEvaluateProposalsBehaviour</code> (<code>behaviours/initiator.py:126</code>).</li>
+</ul>
+<p>This is explicitly <strong>not</strong> a <code>DigitalTwinCyclicBehaviour</code>. The polling shim being
+removed (Decision 7) <em>is</em> the <code>CyclicBehaviour</code>; replacing it with another cyclic
+behaviour would preserve the polling cost and keep the release cycle implicit. The FSM
+with a <code>WAIT</code> state makes the cycle explicit and event-ready.</p>
+<h3 id="3-adr-0008-supersession-what-survives-what-is-replaced">3. ADR 0008 supersession — what survives, what is replaced</h3>
+<p>This ADR supersedes ADR 0008 <strong>in part only</strong>. The supersession is scoped to three axes
+(intake mechanism, release orchestration, agent hierarchy); ADR 0008's other decisions
+survive.</p>
+<table>
+<thead>
+<tr>
+<th>ADR 0008 decision</th>
+<th>Status under ADR 0011</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.</strong> <code>OrderPoolAgent</code> in <code>agents/order_pool.py</code>, subclasses <code>DigitalTwinAgent</code>, owns an <code>OrderPoolContext</code>.</td>
+<td><strong>Survives.</strong> <code>setup()</code> is rewired (T-0056) to register the two new behaviours; the agent + context ownership pattern is unchanged.</td>
+</tr>
+<tr>
+<td><strong>2.</strong> Two negotiation FSM behaviours reusing <code>InitiatorSendCFPBehaviour</code> / <code>InitiatorEvaluateProposalsBehaviour</code> — <code>OrderReleaseSendCFP</code> (one-shot) + <code>OrderReleaseEvaluateProposals</code> (cyclic).</td>
+<td><strong>Survives.</strong> <code>OrderReleaseSendCFP</code> is launched by the <code>DISPATCH</code> state; <code>OrderReleaseEvaluateProposals</code> writes the result <code>AWAIT_PROPOSAL</code> reads (Decision 4). The negotiation-behaviour investment is reused, not rewritten.</td>
+</tr>
+<tr>
+<td><strong>3.</strong> Env-interface shim — a <code>DigitalTwinCyclicBehaviour</code> polling the state model, marked <code># TODO: switch to ChangeHandlerV2</code>.</td>
+<td><strong>Replaced.</strong> Removed (T-0056). Its trigger role moves to the <code>WAIT</code> state's periodic-tick fallback; real events swap at <code>WAIT</code> only.</td>
+</tr>
+<tr>
+<td><em>Implicit:</em> the shim feeds <code>OrderPoolContext.order_queue</code> and <code>OrderReleaseSendCFP</code> picks the next order; the WIP-regulating ConWIP loop is implicit in shim + SendCFP interplay.</td>
+<td><strong>Replaced.</strong> The 10-state release FSM (Decision 1) makes intake (<code>UPDATE</code>), prioritisation (<code>PRIORITISE</code>), candidate selection (<code>NEXT_CANDIDATE</code>), gating, dispatch, await, and release/defer explicit. The drain loop is a visible FSM path, not implicit.</td>
+</tr>
+<tr>
+<td><strong>4.</strong> <code>OrderPoolContext</code> dataclass in <code>utils/agent_context/</code>.</td>
+<td><strong>Survives (extended).</strong> Additive fields in T-0054: <code>wip_state</code>, <code>priority_sequence</code>, <code>cursor</code>, <code>in_negotiation</code>. Existing ADR 0008 fields preserved.</td>
+</tr>
+<tr>
+<td><strong>5.</strong> Release strategies split stateless (pure functions in <code>utils/release_strategies.py</code>) vs stateful (classes, instances in <code>OrderPoolContext</code>).</td>
+<td><strong>Survives.</strong> <code>PRIORITISE</code> delegates to the stateless sequencing functions; the stateful capacity/release classes are read by the gates and <code>RELEASE_OR_DEFER</code>.</td>
+</tr>
+<tr>
+<td><em>Agent hierarchy:</em> the OPA negotiates with pre-existing <code>OrderAgent</code>s created up front by the simulation starter.</td>
+<td><strong>Replaced.</strong> The OPA creates an Order Agent on release via <code>OrderAgentFactory</code> (Decision 5) when none exists. The starter no longer pre-creates Order Agents (ADR 0012 / T-0052 coupling).</td>
+</tr>
+<tr>
+<td><strong>6.</strong> v1 frozen; v2 OPA additive.</td>
+<td><strong>Survives.</strong> No v1 file is modified or deleted.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="4-negotiation-stays-separate">4. Negotiation stays separate</h3>
+<p>The release FSM orchestrates <em>around</em> the negotiation; it does not fold
+<code>OrderReleaseSendCFP</code> / <code>OrderReleaseEvaluateProposals</code> in. <code>DISPATCH</code> launches the
+one-shot <code>OrderReleaseSendCFP</code> (ADR 0008 Decision 2, reused); <code>AWAIT_PROPOSAL</code> reads the
+result the separate cyclic <code>OrderReleaseEvaluateProposals</code> writes via the shared
+<code>OrderPoolContext</code>. This honours ADR 0008's rejection of the monolith: the FSM owns the
+release <em>cycle</em> (prioritise, gate, ensure-agent, dispatch, await, release/defer); the
+negotiation behaviours own the CFP/Proposal exchange.</p>
+<h3 id="5-opa-creates-order-agents-on-release-via-orderagentfactory">5. OPA creates Order Agents on release via <code>OrderAgentFactory</code></h3>
+<p>When no Order Agent exists for an order being released, the OPA creates one via an
+<code>OrderAgentFactory</code> (T-0057). The <code>ENSURE_ORDER_AGENT</code> state delegates to it. The
+hierarchy becomes OPA → OrderAgent → SubOrderAgent; Order Agents are created on demand
+at release, not pre-built by the simulation starter. The factory is an <strong>interface</strong>
+(<code>Protocol</code> / <code>ABC</code>) the FSM depends on, so the FSM (T-0055) is testable with a fake
+factory; T-0057 is the real SPADE-platform implementation. The factory creates only the
+OrderAgent; the OrderAgent's own SubOrderAgent creation (ADR 0008) survives unchanged.
+The factory is idempotent (existing handle returned if an Order Agent already exists).</p>
+<p>This reverses ADR 0008's "negotiate with existing Order Agents" on the hierarchy axis
+only. It also creates a coupling tracked as R7: the simulation starter's
+<code>mapping_class_agents</code> (ADR 0012 / T-0052) must <strong>not</strong> pre-create Order Agents the OPA
+now creates on release — the starter maps order types to the OPA, and the OPA spawns
+Order Agents via the factory during the release cycle.</p>
+<h3 id="6-config-injection-points-adr-0010">6. Config injection points (ADR 0010)</h3>
+<p>The <code>ReleaseConfig</code> sections (ADR 0010, after rev 2) inject at these states:</p>
+<table>
+<thead>
+<tr>
+<th><code>ReleaseConfig</code> section</th>
+<th>FSM injection point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TriggerConfig</code></td>
+<td><code>WAIT</code> — trigger interval / periodic-tick fallback cadence</td>
+</tr>
+<tr>
+<td><code>PriorityConfig</code> (renamed from <code>SequencingConfig</code>, ADR 0010 rev 2)</td>
+<td><code>PRIORITISE</code> — prioritisation strategy</td>
+</tr>
+<tr>
+<td><code>InitConfig</code> (new, ADR 0010 rev 2)</td>
+<td>Step 0 Initialise — <code>OrderPoolInitBehaviour</code></td>
+</tr>
+<tr>
+<td><code>CriterionConfig</code> (ADR 0010 Decision 2)</td>
+<td><code>GATE_WIP</code> + <code>GATE_DUEDATE</code> — the release criteria</td>
+</tr>
+<tr>
+<td><code>ExecutionConfig</code>, <code>TerminationConfig</code> (T-0048)</td>
+<td>bound the cycle (max release cycles / <code>orders_limit</code> / wall-clock stop), enforced at the FSM/trigger layer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-polling-shim-removed">7. Polling shim removed</h3>
+<p><code>behaviours/order_pool_env_interface.py</code> (the <code>DigitalTwinCyclicBehaviour</code> polling shim
+with <code># TODO: switch to ChangeHandlerV2</code>) is removed in T-0056. Its order-intake role
+moves to the <code>UPDATE</code> state; its trigger role moves to the <code>WAIT</code> state's
+periodic-tick fallback. The file is removed or reduced to an empty deprecation stub;
+no <code>agents/order_pool.py</code> import of it remains.</p>
+<h3 id="8-adr-0010-revised-in-place-rev-2">8. ADR 0010 revised in place (rev 2)</h3>
+<p>ADR 0010 is revised in place (not superseded) with a second dated <code>Revisions:</code> entry:</p>
+<ul>
+<li><code>SequencingConfig</code> → <code>PriorityConfig</code> rename (the section that drives <code>PRIORITISE</code>).</li>
+<li>New <code>InitConfig</code> section (the section that drives Step 0 Initialise).</li>
+<li>The foundation reference in ADR 0010's <code>Related</code> block is repointed from ADR 0008 to
+  <strong>ADR 0011</strong> as the now-current OPA architecture (ADR 0008 remains the history of the
+  negotiation behaviours + context + strategy split that survive).</li>
+</ul>
+<p>ADR 0010's status stays <code>accepted</code>; this is an in-place revision, matching the rev-1
+pattern (T-0045, <code>Order.urgent</code>).</p>
+<h2 id="consequences">Consequences</h2>
+<h3 id="positive">Positive</h3>
+<ul>
+<li>The release cycle is an explicit, visible FSM: prioritise, gate, ensure-agent,
+  dispatch, await, release/defer. The WIP-regulating ConWIP drain loop is a visible
+  path, not implicit in shim + SendCFP interplay (addresses T-0040 review challenges 3
+  and 4 directly).</li>
+<li>Event-ready: <code>WAIT</code> is the single swap point for <code>ChangeHandlerV2</code> / Kafka. There is
+  no cyclic-polling behaviour to rip out; the swap is localised to one state.</li>
+<li>On-demand Order-Agent creation matches the re-plan's hierarchy: the OPA creates an
+  Order Agent at release when none exists, so Order Agents exist precisely for orders
+  in flight, not pre-built in bulk by the starter.</li>
+<li>ADR 0008's investment in the negotiation behaviours (<code>OrderReleaseSendCFP</code>,
+  <code>OrderReleaseEvaluateProposals</code>) and the <code>OrderPoolContext</code> / strategy split is
+  reused, not rewritten (Decision 3).</li>
+<li>The FSM depends on an <code>OrderAgentFactory</code> interface, so T-0055 is testable with a fake
+  factory; the real SPADE-platform implementation (T-0057) is decoupled from the FSM
+  logic.</li>
+</ul>
+<h3 id="negative">Negative</h3>
+<ul>
+<li>10 states + two behaviours is more structure than ADR 0008's two-behaviours + shim;
+  larger surface to implement and test (T-0055, T-0056). This is the cost of making the
+  release cycle explicit.</li>
+<li>The periodic-tick fallback is <strong>not</strong> real event-driven release — it preserves the
+  polling cost until <code>ChangeHandlerV2</code> lands (R8). <code>WAIT</code> isolates the future swap to a
+  single state, but until then the OPA still polls on a tick.</li>
+<li>Agent-spawning from within an agent (OQ-5) needs SPADE platform access. If the
+  platform exposes no direct spawn-from-agent API, <code>OrderAgentFactory</code> must use a
+  workaround (R7, resolved in T-0057); the chosen approach is recorded here as a
+  follow-up note (T-0053 follow-up, see T-0057).
+  <strong>Resolution (T-0057):</strong> a running v2 <code>DigitalTwinAgent</code> exposes no direct
+  spawn-from-agent API (no AMS / starter / registry reachable at run time), so
+  the established SPADE workaround is used: the factory instantiates an
+  <code>OrderAgent</code> and schedules <code>agent.start()</code> on the running event loop via
+  <code>asyncio.create_task</code> (fire-and-forget). SPADE's <code>async.def start(auto_register=True)</code>
+  connects to XMPP and runs <code>setup()</code> asynchronously; the handle is returned
+  immediately and the FSM proceeds. Since the F-2 amendment (E-011, 2026-10-25)
+  <code>DISPATCH</code> addresses the ensured Order Agent's JID directly, so the CFP is no
+  longer discovery-based and there is no contact-provider round-trip before it;
+  a small start delay is still tolerable because the flow is fire-and-forget
+  (this tolerance is superseded by the F-3 amendment below).
+  No new platform layer is introduced.
+  <strong>Interface coexistence:</strong> the authoritative <code>OrderAgentFactory</code> Protocol in
+  <code>utils/order_agent_factory.py</code> declares <code>ensure_order_agent(order) -&gt; OrderAgent</code>
+  (returns the handle, per this ADR's AC#1 / AC#3). Originally <code>states/release.py</code>
+  kept an interim structural Protocol declaring <code>ensure_order_agent(order) -&gt; None</code>
+  and the FSM discarded the handle (CFP dispatch was discovery-based, not
+  handle-based); the two Protocols coexisted with the concrete
+  <code>SpadeOrderAgentFactory</code> satisfying both.
+  <strong>Amendment (F-2, E-011, 2026-10-25 — direct addressing of per-order Order
+  Agents):</strong> with per-order Order Agents the discovery-based <code>release_order</code> CFP no
+  longer reliably reached the freshly created Order Agent. <code>states/release.py</code>'s
+  Protocol was consolidated to <code>ensure_order_agent(order) -&gt; Optional[OrderAgent]</code>
+  (the <code>Optional</code> covers <code>pool</code>-mode factories and test fakes, which return <code>None</code>).
+  <code>ENSURE_ORDER_AGENT</code> stages the returned handle on the FSM blackboard under
+  <code>ensured_order_agent</code>, and <code>DISPATCH</code> passes it to <code>OrderReleaseSendCFP</code> as
+  <code>receivers=[str(handle.jid)]</code>: the behaviour then replaces its discovery-LOOKUP
+  pre-state with a <code>DirectAddressing</code> state (<code>states/initiator.py</code>) that addresses
+  the CFP directly, without a contact-provider round-trip. With <code>receivers=None</code>
+  the behaviour keeps the discovery-based LOOKUP (pool mode, test fakes).</li>
+</ul>
+<p><strong>Amendment (F-3, E-011, 2026-10-25 — awaited Order-Agent start before DISPATCH):</strong></p>
+<p>the live demo run (E-011, 2026-10-25) showed that with F-2's direct addressing a</p>
+<p>CFP sent right after <code>ENSURE_ORDER_AGENT</code> can be dropped: the Order Agent's</p>
+<p>behaviours were not yet registered when the first CFP arrived, and SPADE drops</p>
+<p>unmatched stanzas (no queue). The T-0057 fire-and-forget resolution above is</p>
+<p>therefore reversed: <code>ensure_order_agent</code> is now an <code>async</code> method that</p>
+<p><code>await</code>s <code>agent.start()</code> before returning the handle, and <code>ENSURE_ORDER_AGENT</code></p>
+<p>awaits the factory call before <code>DISPATCH</code> sends the CFP. Readiness gating stays</p>
+<p>behind the factory seam (a platform concern); the FSM states remain</p>
+<p>platform-agnostic. SPADE's <code>Agent._async_start</code> resolves only after the XMPP</p>
+<p>connection is established and <code>setup()</code> has registered all behaviours, which is</p>
+<p>exactly the readiness point where a CFP is matched instead of dropped. The</p>
+<p><code>await</code> is deliberately unbounded (no <code>asyncio.wait_for</code> timeout): on an XMPP</p>
+<p>outage the release FSM may block, which is acceptable because the previous</p>
+<p>fire-and-forget behaviour was equally broken in that scenario.</p>
+<p><strong>AC#3 nuance:</strong> "returns the existing handle" is expressed as
+  <em>no-duplicate-creation idempotency</em> — the factory keeps
+  a <code>dict[int, OrderAgent]</code> keyed by <code>Order.identification</code> and returns the same
+  handle on a repeat call. Since the F-2 amendment the FSM itself consumes the
+  staged handle for direct addressing (see above); the starter (T-0052) may
+  additionally use it for bookkeeping. End-to-end SPADE verification (a real XMPP
+  round-trip from <code>ENSURE_ORDER_AGENT</code> → <code>DISPATCH</code> → proposal) is deferred to
+  T-0052 (M7, R7).
+- R7 coupling: ADR 0012 / T-0052's <code>mapping_class_agents</code> must not pre-create Order
+  Agents the OPA now creates on release. The starter maps order types to the OPA; the
+  OPA spawns Order Agents via the factory during the release cycle.</p>
+<h3 id="follow-up">Follow-up</h3>
+<ul>
+<li>T-0054 — <code>OrderPoolContext</code> extensions (<code>wip_state</code>, <code>priority_sequence</code>, <code>cursor</code>,
+  <code>in_negotiation</code>).</li>
+<li>T-0055 — <code>states/release.py</code>, the 10-state FSM (this ADR's core).</li>
+<li>T-0056 — <code>OrderPoolInitBehaviour</code> + <code>OrderPoolReleaseFSMBehaviour</code>; remove the
+  polling shim; rewire <code>OrderPoolAgent.setup()</code>.</li>
+<li>T-0057 — <code>OrderAgentFactory</code> + the SPADE-platform agent-spawning mechanism (resolves
+  OQ-5; the chosen spawn approach — fire-and-forget <code>asyncio.create_task(agent.start())</code>
+  on the running loop, no direct spawn-from-agent API — is recorded in the
+  Negative Consequences above and is superseded by the F-3 amendment above).</li>
+<li>T-0052 (M7) — wires the restructured OPA end-to-end via the v2 <code>SimulationStarter</code>;
+  ADR 0012 records the starter + the <code>mapping_class_agents</code> interaction (R7).</li>
+<li>Swap <code>WAIT</code>'s periodic-tick fallback to <code>ChangeHandlerV2</code> / Kafka when real event
+  sources land (out of scope for E-008; <code>WAIT</code> is the swap point).</li>
+<li>After the v2 OPA is verified in a running simulation, archive v1
+  <code>agent_control/order.py</code> + <code>behaviours/order/release.py</code> (unchanged from ADR 0008
+  follow-up; separate post-epic step, explicit sign-off).</li>
+</ul>
+<h2 id="alternatives-considered">Alternatives considered</h2>
+<table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Description</th>
+<th>Rejected because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep ADR 0008 as-is (no FSM restructure)</td>
+<td>Leave the polling shim + the implicit shim-feeds-queue / SendCFP-picks-next orchestration; keep the starter pre-creating Order Agents.</td>
+<td>Leaves WIP regulation implicit and not event-ready; does not give the OPA the on-demand Order-Agent creation the E-008 re-plan requires; the T-0040 review challenges (explicit ConWIP drain loop, event-readiness) go unmet.</td>
+</tr>
+<tr>
+<td>Fold negotiation into the release FSM (monolith)</td>
+<td>One FSM that does prioritise, gate, CFP send, proposal evaluate, release.</td>
+<td>ADR 0008 explicitly rejected the monolith. The two-behaviour negotiation split (<code>InitiatorSendCFPBehaviour</code> / <code>InitiatorEvaluateProposalsBehaviour</code>) is the right separation; the release FSM orchestrates <em>around</em> it via shared context (Decision 4). Folding it in re-creates the v1 problem ADR 0008 fixed.</td>
+</tr>
+<tr>
+<td>Use a <code>DigitalTwinCyclicBehaviour</code> for the release cycle instead of an FSM with <code>WAIT</code></td>
+<td>Replace the polling shim with another cyclic behaviour that runs the release cycle each tick.</td>
+<td>The polling shim being removed <em>is</em> the <code>DigitalTwinCyclicBehaviour</code>; replacing it with another cyclic behaviour preserves the polling cost, keeps the release cycle implicit (a loop body, not states), and is not event-ready (no single swap point). The FSM with a <code>WAIT</code> state makes the cycle explicit and isolates the future event-source swap.</td>
+</tr>
+<tr>
+<td>Pre-create Order Agents in the starter (ADR 0008 hierarchy)</td>
+<td>Keep the starter building Order Agents up front; the OPA negotiates with the existing ones.</td>
+<td>The E-008 re-plan reverses this: Order Agents should be created on demand at release, not in bulk up front. Pre-creating them couples the starter to the order count and re-introduces the hierarchy ADR 0011 replaces.</td>
+</tr>
+<tr>
+<td>Wait for <code>ChangeHandlerV2</code> before the FSM</td>
+<td>Defer the restructure until the real event source is ready, so <code>WAIT</code> ships event-driven from day one.</td>
+<td>Blocks the restructure on an unrelated service not in E-008 scope (same boundary as ADR 0008). The periodic-tick fallback makes the FSM functional now and the swap localised to <code>WAIT</code> later — the same rationale as ADR 0008's shim, but now isolated to one state instead of a whole cyclic behaviour.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2025-2026 Fraunhofer Institute for Software and Systems Engineering (ISST) & University of Applied Sciences Bielefeld (HSBI).
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.isst.fraunhofer.de/en/departments/industrial-manufacturing/technologies/OFacT.html" target="_blank" rel="noopener" title="www.isst.fraunhofer.de" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.625 1.499c-2.32 0-4.354 1.203-5.625 3.03-1.271-1.827-3.305-3.03-5.625-3.03C3.129 1.499 0 4.253 0 8.249c0 4.275 3.068 7.847 5.828 10.227a33 33 0 0 0 5.616 3.876l.028.017.008.003-.001.003c.163.085.342.126.521.125.179.001.358-.041.521-.125l-.001-.003.008-.003.028-.017a33 33 0 0 0 5.616-3.876C20.932 16.096 24 12.524 24 8.249c0-3.996-3.129-6.75-6.375-6.75m-.919 15.275a30.8 30.8 0 0 1-4.703 3.316l-.004-.002-.004.002a31 31 0 0 1-4.703-3.316c-2.677-2.307-5.047-5.298-5.047-8.523 0-2.754 2.121-4.5 4.125-4.5 2.06 0 3.914 1.479 4.544 3.684.143.495.596.797 1.086.796.49.001.943-.302 1.085-.796.63-2.205 2.484-3.684 4.544-3.684 2.004 0 4.125 1.746 4.125 4.5 0 3.225-2.37 6.216-5.048 8.523"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/OpenFactoryTwin/ofact" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "content.code.copy", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.footer"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
