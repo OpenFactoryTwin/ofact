@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 """charts — KPI cards, chart callbacks and clientside resize trigger."""
 
 from typing import Dict
@@ -59,7 +60,7 @@ def _register_kpis(ctx: Ctx, prefixes):
                 else:
                     value = 0
 
-                if _kpi.get("id") == "delivery_reliability":
+                if _kpi.get("percent"):  # shares 0..1 shown in percent
                     try:
                         value = float(value) * 100.0
                     except (TypeError, ValueError):

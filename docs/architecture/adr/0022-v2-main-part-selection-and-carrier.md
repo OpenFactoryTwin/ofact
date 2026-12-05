@@ -24,6 +24,14 @@
       → the simulation execution assigns a free one at start; `pre-planned` →
       needs a ResourceRequest (not built; the request is refused with a reason).
       No agent-to-agent delegation for boxes.
+    - 2026-12-05 (T-0330, user: "bei Abholung wäre auch eine Anfahrt sinnvoll")
+      — Decision 3: a single pick up at a station (process with the carrier as
+      destination, e.g. loading at the warehouse) also gets the **access** first
+      if the carrier is elsewhere (chain access → pick up). An access is any
+      process the carrier performs from its location to the station whose main
+      entity is the carrier or that needs no part at all (generated models have
+      no part demand). A carrier standing on several stations is at the one a
+      drive of it starts from.
 - Affects (E-017):
     - `ofact/twin/agent_control_v2/behaviours/order.py`, `agent_context/order.py` —
       main part selection, carrier binding per order

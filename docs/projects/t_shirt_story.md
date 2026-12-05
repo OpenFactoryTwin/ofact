@@ -118,9 +118,14 @@ Process times are not a Scenario Analytics lever: they are reviewed in Model Gen
 
 - A resource added in a column joins the Resource Agent of its Entity Type
   automatically (T-0327); the agent model need not be chosen again.
+- An added AGV works since T-0330: before loading at the warehouse every AGV drives
+  there first (access). With these drives column 5 gives 0.98, 98 Orders (headless
+  single run, 2026-12-05).
 - KPI cards: **Actual Hours** = time on the stations (Resource Schedule rows);
-  **Planned Hours** = all resource hours incl. AGVs, so roughly twice as high
-  (info icons: T-0326, open).
+  **Planned Hours** = all resource hours incl. AGVs, so roughly twice as high.
+- **Delivery Reliability** (since T-0326) = on-time Orders / Orders processed in the
+  period or due by its end, shown as "x% (on time/Orders)"; **(finished)** = over the
+  delivered Orders only. Every KPI card has an info icon.
 - `origin_destination_resource` in the utilisation is a placeholder of the generation
   (events without origin / destination); it stays at 0 %.
 - The warehouse loads several AGVs at the same time (only the main resource is

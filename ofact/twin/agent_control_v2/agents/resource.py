@@ -49,7 +49,10 @@ from ofact.twin.agent_control_v2.services.execution_planning import (
     single_process_locations,
 )
 from ofact.twin.agent_control_v2.utils.messaging_models import ExecutionResult
-from ofact.twin.agent_control_v2.utils.transport_chain import TransportChain
+from ofact.twin.agent_control_v2.utils.transport_chain import (
+    TransportChain,
+    moves_carrier,
+)
 from ofact.twin.state_model.entities import (
     NonStationaryResource,
     StationaryResource,
@@ -430,6 +433,10 @@ class ResourceAgent(DigitalTwinAgent):
             and resource.physical_body.position is not None
             and resource.check_intersection_base_areas(carrier)
         ]
+        if len(candidates) > 1:
+            # a station a drive of the carrier starts from wins (T-0330)
+            starts = self._drive_origins(carrier)
+            candidates = [c for c in candidates if id(c) in starts] or candidates
         if len(candidates) <= 1:
             return candidates[0] if candidates else None
         destination = self.last_destination_of(carrier)
@@ -447,6 +454,21 @@ class ResourceAgent(DigitalTwinAgent):
             stacklevel=2,
         )
         return chosen
+
+    def _drive_origins(self, carrier: Any) -> set[int]:
+        """ids of the stations a drive of the carrier (station to station) starts from."""
+        drives = [
+            capability.process
+            for capability in self.capabilities_of(carrier).values()
+            if moves_carrier(capability, [carrier])
+        ]
+        return {
+            id(origin)
+            for process in drives
+            if carrier not in process.get_possible_origins()
+            and carrier not in process.get_possible_destinations()
+            for origin in process.get_possible_origins()
+        }
 
     def note_destination(self, carrier: Any, destination: Any) -> None:
         """Remember where the carrier was sent last (destination resource).
@@ -484,6 +506,8 @@ class ResourceAgent(DigitalTwinAgent):
         destination = self.find_resource(cfp.destination_id)
         if chain is not None and "process" in chain.kinds:  # carrier process
             origin, destination = carrier_location, chain_end
+        elif chain is not None and chain.kinds == ("access", "pick_up"):
+            origin = chain_end  # the station of the pick up (T-0330)
         branch = self.supply_branches.get(cfp_id)
         carrier = self.find_resource(branch.carrier_id) if branch else None
         if carrier is None and chain is None:

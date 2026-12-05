@@ -1057,3 +1057,39 @@ def test_derive_categories_from_data_without_sample_file_shows_hint(armed_run):
     )
     assert categories_text is dash.no_update
     assert "gold_sample_kurztext__coarse.yml" in str(message)
+
+
+# ── update_handling: the review dialogs open without an extra save (T-0331) ──
+
+
+def _unsaved_mapping(tmp_path):
+    path = tmp_path / "spec.yml"
+    path.write_text(yaml.safe_dump({"columns": []}))
+    row = {"identification": 1, "external": "Operation", "class": "Process"}
+    return str(path), [row]
+
+
+def test_update_handling_saves_the_row_and_opens_the_value_extraction(tmp_path):
+    path, data = _unsaved_mapping(tmp_path)
+
+    *_, grouping_store, extraction_store = column_callbacks.update_handling(
+        1, ["EXTRACT_VALUE"], 0, data, path, None
+    )
+
+    assert grouping_store is dash.no_update
+    assert extraction_store["external"] == "Operation"
+    saved = yaml.safe_load(Path(path).read_text())["columns"]
+    assert [row["external"] for row in saved] == ["Operation"]
+
+
+def test_update_handling_saves_the_token_and_opens_the_value_grouping(tmp_path):
+    path, data = _unsaved_mapping(tmp_path)
+
+    *_, grouping_store, extraction_store = column_callbacks.update_handling(
+        1, [_DIFFLIB], 0, data, path, None
+    )
+
+    assert extraction_store is dash.no_update
+    assert grouping_store["tokens"] == [_DIFFLIB]
+    saved = yaml.safe_load(Path(path).read_text())["columns"]
+    assert detect_grouping_token(saved[0]["special_handling"]) == _DIFFLIB

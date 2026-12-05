@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 """comparison — Compare All modal that aggregates every scenario's results."""
 
 from typing import Dict
@@ -92,12 +93,24 @@ def _register_central_modal_callbacks(ctx: Ctx):
         return tabs
 
 
+def _of(results: Dict, on_time_key: str, orders_key: str) -> str:
+    """ " (x/y)" of on-time and considered Orders; empty for older results."""
+    if on_time_key not in results or orders_key not in results:
+        return ""
+    return f" ({results[on_time_key]}/{results[orders_key]})"
+
+
 def _build_modal_content(prefix: str, data: Dict, color_hex: str) -> html.Div:
     results = data.get("results", {})
     schedule = data.get("schedule", "—")
     start = data.get("start_time", "—")
     hours = data.get("hours", "—")
-    delivery = float(results.get("delivery_reliability", 0)) * 100
+    # results of runs before T-0326 have the mixed value only
+    mixed = results.get("delivery_reliability", 0)
+    delivery = float(results.get("delivery_reliability_relevant", mixed)) * 100
+    delivery_finished = float(results.get("delivery_reliability_finished", mixed)) * 100
+    relevant_text = _of(results, "delivery_on_time_relevant", "orders_relevant")
+    finished_text = _of(results, "delivery_on_time_finished", "orders_delivered")
     orders_f = results.get("orders_finished", 0)
     total_o = results.get("total_orders", 0)
     actual_h = results.get("actual_hours", 0)
@@ -149,7 +162,6 @@ def _build_modal_content(prefix: str, data: Dict, color_hex: str) -> html.Div:
                 ),
                 style=card_sty,
             ),
-            width=3,
         )
 
     return html.Div(
@@ -191,7 +203,13 @@ def _build_modal_content(prefix: str, data: Dict, color_hex: str) -> html.Div:
             ),
             dbc.Row(
                 [
-                    _kpi_card(f"{delivery:.0f}%", "Delivery Reliability"),
+                    _kpi_card(
+                        f"{delivery:.0f}%{relevant_text}", "Delivery Reliability"
+                    ),
+                    _kpi_card(
+                        f"{delivery_finished:.0f}%{finished_text}",
+                        "Delivery Reliability (finished)",
+                    ),
                     _kpi_card(f"{orders_f}/{total_o}", "Orders Completed"),
                     _kpi_card(f"{actual_h:.1f}h", "Actual Hours"),
                     _kpi_card(f"{planned_h:.1f}h", "Planned Hours"),

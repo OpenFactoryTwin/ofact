@@ -19,7 +19,8 @@ Usage example:
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Literal, Optional
+from datetime import datetime
+from typing import TYPE_CHECKING, Iterable, Literal, NamedTuple, Optional
 
 import pandas as pd
 
@@ -32,6 +33,7 @@ from ofact.planning_services.scenario_analytics.data_basis import (
 
 if TYPE_CHECKING:
     from ofact.twin.state_model.model import StateModel
+    from ofact.twin.state_model.sales import Order
 
 EventType = Literal["PLAN", "ACTUAL"]
 
@@ -300,6 +302,80 @@ def get_delivery_reliability(state_model: StateModel) -> float:
     except Exception:
         logger.exception("Delivery reliability could not be computed")
         return 0.0
+
+
+class DeliveryReliabilities(NamedTuple):
+    """On-time Orders of the finished and of the relevant Orders of a period (T-0326)."""
+
+    on_time_finished: int
+    finished: int
+    on_time_relevant: int
+    relevant: int
+
+    @property
+    def finished_share(self) -> float:
+        return self.on_time_finished / self.finished if self.finished else 0.0
+
+    @property
+    def relevant_share(self) -> float:
+        return self.on_time_relevant / self.relevant if self.relevant else 0.0
+
+
+def count_delivery_reliabilities(
+    orders: Iterable[Order], start: datetime, end: datetime
+) -> DeliveryReliabilities:
+    """Count the on-time Orders of the finished and of the relevant Orders (T-0326).
+
+    Relevant are the Orders not delivered before the period that were released
+    in the period or were due by its end (user, 2026-12-05). On time: delivered,
+    and not after the planned delivery date (none planned: on time once
+    delivered). Finished: delivered in the period.
+
+    Args:
+        orders: The Orders of the model.
+        start: Start of the period.
+        end: End of the period.
+
+    Returns:
+        The counts.
+    """
+    on_time_finished = finished = on_time_relevant = relevant = 0
+    for order in orders:
+        delivered, due = order.delivery_date_actual, order.delivery_date_planned
+        if delivered is not None and delivered < start:
+            continue
+        released = order.release_date_actual
+        if not (
+            (released is not None and released <= end)
+            or (due is not None and due <= end)
+            or (delivered is not None and delivered <= end)
+        ):
+            continue
+        relevant += 1
+        if delivered is None or delivered > end:
+            continue
+        finished += 1
+        if due is None or delivered <= due:
+            on_time_finished += 1
+            on_time_relevant += 1
+    return DeliveryReliabilities(on_time_finished, finished, on_time_relevant, relevant)
+
+
+def get_delivery_reliabilities(state_model: StateModel) -> DeliveryReliabilities:
+    """Delivery reliabilities of the model over its consideration period.
+
+    Args:
+        state_model: The StateModel.
+
+    Returns:
+        The counts; all zero if they cannot be determined.
+    """
+    try:
+        start, end = state_model.get_consideration_period()
+        return count_delivery_reliabilities(state_model.get_orders(), start, end)
+    except Exception:
+        logger.exception("Delivery reliabilities could not be computed")
+        return DeliveryReliabilities(0, 0, 0, 0)
 
 
 def get_order_finished(state_model: StateModel) -> int:
