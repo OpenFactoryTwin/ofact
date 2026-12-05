@@ -84,6 +84,7 @@ from ofact.twin.agent_control_v2.utils.time_provider import TickRequest
 from ofact.twin.agent_control_v2.utils.transport_chain import (
     TransportChain,
     derive_transport_chain,
+    find_access,
 )
 from ofact.twin.state_model.entities import NonStationaryResource, StationaryResource
 
@@ -360,6 +361,8 @@ class ResourceCFPResponder(ParticipantCFPResponseBehaviour):
         if self._is_carrier_process(capability, resource):
             return self._carrier_process_capability(cfp, capability, resource)
         if cfp.origin_id is None or cfp.destination_id is None:
+            if self._is_carrier_pick_up(capability, resource):
+                return self._pick_up_capability(cfp, capability, resource)
             return capability, None, None
         carrier_location = agent.carrier_location(resource)
         origin = agent.find_resource(cfp.origin_id)
@@ -397,6 +400,56 @@ class ResourceCFPResponder(ParticipantCFPResponseBehaviour):
         carrier = carrier_of(resource) if resource is not None else self.agent.carrier
         return (
             carrier is not None and carrier in capability.process.get_possible_origins()
+        )
+
+    def _is_carrier_pick_up(self, capability: ProcessCapability, resource=None) -> bool:
+        """A process that puts a part onto the carrier at a station (e.g. loading)."""
+        carrier = carrier_of(resource) if resource is not None else self.agent.carrier
+        process = capability.process
+        return (
+            carrier is not None
+            and carrier in process.get_possible_destinations()
+            and carrier not in process.get_possible_origins()
+        )
+
+    def _pick_up_capability(
+        self, cfp: ProcessExecutionCFP, capability: ProcessCapability, resource=None
+    ):
+        """Move the empty carrier to the station first, then the pick up (T-0330).
+
+        Without a known carrier location, at the station already or without an
+        access process, the pick up stays a single process.
+        """
+        agent = self.agent
+        single = capability, None, None
+        locations = self._single_process_locations(cfp, capability, resource)
+        if locations is None or not isinstance(locations[0], StationaryResource):
+            return single
+        station, carrier = locations
+        location = agent.carrier_location(resource)
+        if location is None or location is station:
+            return single
+        access = find_access(
+            agent.capabilities_of(resource).values(),
+            location,
+            station,
+            [resource] if resource is not None else agent.resources,
+        )
+        if access is None:
+            return single
+        chain = with_step_durations(  # distance per step (T-0128)
+            TransportChain(steps=(access, capability), kinds=("access", "pick_up")),
+            station,
+            carrier,
+            capability.resource,
+            location,
+            agent.time_provider.tick_duration,
+        )
+        # the carrier ends at the station; the submission takes it as origin
+        return (
+            replace(capability, duration_ticks=chain.duration_ticks),
+            chain,
+            (location, station),
         )
 
     def _carrier_process_capability(

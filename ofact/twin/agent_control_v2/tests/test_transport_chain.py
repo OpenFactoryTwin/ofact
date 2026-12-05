@@ -337,3 +337,75 @@ def test_pick_up_must_handle_the_part_type(mini_factory):
     processes = [ink_loading, *f.state_model.get_all_processes()]
     chain = _chain(f, processes, part_type=f.t_shirt)
     assert chain.steps[0].process.name == "pick_up_at_warehouse_p"
+
+
+# ---------- approach drive before a pick up at a station (T-0330) ----------
+
+
+def _pick_up_request(f, carrier_at):
+    f.workstation.position = (10, 0)
+    f.agv.position = carrier_at
+    agent = ResourceAgent(
+        f"agv_agent_t0330_{next(_ids)}",
+        resources=[f.agv],
+        processes=[*f.state_model.get_all_processes(), _access_process(f)],
+        state_model=f.state_model,
+    )
+    cfp, responder = _transport_request(f, agent, (1, 500))
+    cfp = cfp.model_copy(
+        update={
+            "subject": "pick_up_at_warehouse_p",
+            "origin_id": None,
+            "destination_id": None,
+        }
+    )
+    agent.negotiation_progress.add_record(cfp, is_initiator=False)
+    responder.eval_cfp_fn(cfp)
+    return agent, cfp
+
+
+def test_pick_up_with_the_carrier_elsewhere_books_the_access_first(mini_factory):
+    agent, cfp = _pick_up_request(mini_factory, carrier_at=(10, 0))
+    chain = agent.transport_chains[str(cfp.cfp_id)]
+    assert ([s.process.name for s in chain.steps], chain.kinds) == (
+        ["access_to_warehouse_p", "pick_up_at_warehouse_p"],
+        ("access", "pick_up"),
+    )
+
+
+def test_pick_up_with_an_unknown_carrier_location_stays_a_single_process(
+    mini_factory,
+):
+    agent, cfp = _pick_up_request(mini_factory, carrier_at=(99, 99))
+    assert str(cfp.cfp_id) not in agent.transport_chains
+
+
+def test_after_the_access_and_pick_up_the_carrier_is_at_the_station(mini_factory):
+    agent, cfp = _pick_up_request(mini_factory, carrier_at=(10, 0))
+    assert agent.chain_locations[str(cfp.cfp_id)] == (
+        mini_factory.workstation,
+        mini_factory.warehouse,
+    )
+
+
+def test_a_process_without_part_demand_is_an_empty_move(mini_factory):
+    from dataclasses import replace
+
+    from ofact.twin.agent_control_v2.utils.transport_chain import find_access
+
+    f = mini_factory
+    access = _agv_capabilities(f, [_access_process(f)])["access_to_warehouse_p"]
+    generated = replace(access, part_demand=())
+    assert find_access([generated], f.workstation, f.warehouse, [f.agv]) is generated
+
+
+def test_carrier_on_two_stations_is_at_the_one_its_drive_starts_from(mini_factory):
+    f = mini_factory
+    f.workstation.position = f.warehouse.position = f.agv.position = (10, 0)
+    agent = ResourceAgent(
+        f"agv_agent_t0330_{next(_ids)}",
+        resources=[f.agv],
+        processes=[_access_process(f)],
+        state_model=f.state_model,
+    )
+    assert agent.carrier_location() is f.workstation

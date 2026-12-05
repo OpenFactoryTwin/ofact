@@ -116,15 +116,7 @@ def derive_transport_chain(
     capabilities = [c for c in capabilities if c is not transport]
     access = None
     if carrier_location is not None and carrier_location is not origin:
-        access = next(
-            (
-                c
-                for c in capabilities
-                if _moves(c, {id(carrier_location)}, origin_ids)
-                and _moves_carrier(c, carriers)
-            ),
-            None,
-        )
+        access = find_access(capabilities, carrier_location, origin, carriers)
     handles = [c for c in capabilities if _handles(c, part_type)]
     pick_up = None
     if not part_on_carrier:
@@ -149,6 +141,35 @@ def derive_transport_chain(
     )
 
 
+def find_access(
+    capabilities: Iterable[ProcessCapability],
+    carrier_location: Any,
+    station: Any,
+    carriers: Iterable[Any],
+) -> Optional[ProcessCapability]:
+    """The empty move of the carrier from where it is to a station (ADR 0022).
+
+    Args:
+        capabilities: processes the agent can perform.
+        carrier_location: where the carrier is.
+        station: where the carrier is needed (e.g. the warehouse of a pick up).
+        carriers: the carriers that may move.
+
+    Returns:
+        The first access process connecting both, or None.
+    """
+    carriers = list(carriers)
+    return next(
+        (
+            c
+            for c in capabilities
+            if _moves(c, {id(carrier_location)}, {id(station)})
+            and moves_carrier(c, carriers)
+        ),
+        None,
+    )
+
+
 def _handles(capability: ProcessCapability, part_type: Optional[Any]) -> bool:
     """True if no type is given or the step's main entity matches the part."""
     if part_type is None:
@@ -157,10 +178,13 @@ def _handles(capability: ProcessCapability, part_type: Optional[Any]) -> bool:
     return demand is not None and part_type.check_entity_type_match(demand.entity_type)
 
 
-def _moves_carrier(capability: ProcessCapability, carriers: list) -> bool:
-    """True if the main entity of the process is the carrier itself (empty move)."""
+def moves_carrier(capability: ProcessCapability, carriers: list) -> bool:
+    """True if the process moves the carrier empty: its main entity is the carrier
+    itself, or it needs no part at all (e.g. a generated 'transport access', T-0330)."""
     demand = capability.main_part_demand
-    return demand is not None and any(
+    if demand is None:
+        return True
+    return any(
         carrier.entity_type.check_entity_type_match(demand.entity_type)
         for carrier in carriers
     )
