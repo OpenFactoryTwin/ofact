@@ -175,16 +175,28 @@ The models are provided in the `{project_name}/model/twin/` folder, modeled in E
 ### Quick Start with Docker-Compose 
 ---
 
-**1. Build & Run Services**
+**1. Create the `.env` file**
 
 ```bash
-docker-compose up --build
+cp .env.template .env
 ```
+
+Set at least `OFACT_UI_USER` and `OFACT_UI_PASSWORD` (login of the OFacT UI);
+`api_key`, `api_endpoint` and the model names are needed for Factotum only.
+Never commit the `.env`.
+
+**2. Build & Run Services**
+
+```bash
+docker compose up --build
+```
+
+**3. Open the OFacT UI** at http://localhost:8050 and log in with the user from the `.env`.
 
 **4. Stop Services**
 
 ```bash
-docker-compose down
+docker compose down
 ```
 ---
 
