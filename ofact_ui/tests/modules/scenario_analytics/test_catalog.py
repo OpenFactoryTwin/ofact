@@ -110,6 +110,7 @@ def test_hidden_input_is_not_an_element():
 def test_kpis_come_from_the_results_section():
     assert building_blocks().assignable("kpi") == (
         "delivery_reliability",
+        "delivery_reliability_finished",
         "orders_completed",
         "actual_hours_display",
         "planned_hours_display",

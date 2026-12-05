@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 id: flex
 label: Flexibility
 lifecycle_phases:
@@ -25,6 +26,7 @@ scenario_creation:
 results:
   kpis:
   - delivery_reliability
+  - delivery_reliability_finished
   - orders_completed
   - actual_hours_display
   - planned_hours_display

@@ -66,14 +66,19 @@ def _build_intro(results: dict):
     its tooltip.
     """
     color_hex = results.get("color_hex", "#6c757d")
-    delivery = float(results.get("delivery_reliability", 0))
+    # results of runs before T-0326 have the mixed value only
+    delivery = float(
+        results.get(
+            "delivery_reliability_relevant", results.get("delivery_reliability", 0)
+        )
+    )
     orders_done = results.get("orders_finished", 0)
     total_ord = results.get("total_orders", 0)
     parts = [
         html.Span(
             [html.I(className="fas fa-truck me-1"), f"{delivery * 100:.0f}%"],
             style={"color": color_hex, "fontWeight": "600"},
-            title="Delivery reliability",
+            title="Delivery reliability (relevant Orders)",
         ),
         html.Span(
             [html.I(className="fas fa-box me-1"), f"{orders_done}/{total_ord}"],
@@ -2037,6 +2042,7 @@ def _run_simulation_thread(ctx: Ctx, params: dict, sim_cfg: dict):
             planned_hours = period_hours * schedule_df["resource"].nunique()
 
         delivery = scenario_kpis.get_delivery_reliability(state_model)
+        reliabilities = scenario_kpis.get_delivery_reliabilities(state_model)
         orders_done = scenario_kpis.get_order_finished(state_model)
         total_ord = len(state_model.get_orders())
         efficiency = actual_hours / planned_hours * 100 if planned_hours else 0.0
@@ -2048,6 +2054,13 @@ def _run_simulation_thread(ctx: Ctx, params: dict, sim_cfg: dict):
             "planned_hours": planned_hours,
             "efficiency": efficiency,
             "delivery_reliability": delivery,
+            # T-0326: share and "on time / Orders" of finished and relevant Orders
+            "delivery_reliability_finished": reliabilities.finished_share,
+            "delivery_reliability_relevant": reliabilities.relevant_share,
+            "delivery_on_time_finished": reliabilities.on_time_finished,
+            "orders_delivered": reliabilities.finished,
+            "delivery_on_time_relevant": reliabilities.on_time_relevant,
+            "orders_relevant": reliabilities.relevant,
             "orders_finished": orders_done,
             "total_orders": total_ord,
             "schedule_name": params["schedule_name"],

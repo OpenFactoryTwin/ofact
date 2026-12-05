@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 import dash_bootstrap_components as dbc
 from dash import html
 from typing import Dict, Any
@@ -28,6 +29,18 @@ class KPIRow:
         title = kpi["title"]
         color = kpi.get("color", "primary")
 
+        label = [title]
+        if kpi.get("info"):
+            # short explanation on hover (T-0326)
+            label += [
+                html.I(
+                    className="fas fa-circle-info ms-1",
+                    id=f"{kpi_id}-info",
+                    style={"cursor": "help"},
+                ),
+                dbc.Tooltip(kpi["info"], target=f"{kpi_id}-info", placement="top"),
+            ]
+
         # Card content
         card_content = [
             html.H3(
@@ -35,7 +48,7 @@ class KPIRow:
                 children="Loading...",
                 className=f"text-{color} mb-2",
             ),
-            html.P(title, className="text-muted mb-0 small"),
+            html.P(label, className="text-muted mb-0 small"),
         ]
 
         # Optional subtitle
@@ -52,7 +65,7 @@ class KPIRow:
                 )
             ],
             id=f"{kpi_id}-card",  # toggled by config_apply
-            md=3,
+            md=True,  # equal widths for any number of cards
         )
 
 

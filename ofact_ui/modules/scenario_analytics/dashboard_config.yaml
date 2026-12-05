@@ -236,29 +236,41 @@ sections:
       - type: "kpi_row"
         id:   "kpi-cards"
         kpis:
+          # info: one sentence shown at the card's info icon (T-0326)
           - id:          "delivery_reliability"
             title:       "Delivery Reliability"
-            format:      "{:.0f}%"
+            format:      "{}"
             color:       "success"
-            data_source: "delivery_reliability"
+            calculation: "f\"{results['delivery_reliability_relevant'] * 100:.0f}% ({results['delivery_on_time_relevant']}/{results['orders_relevant']})\""
+            info:        "On-time Orders / Orders processed in the period or due by its end."
+
+          - id:          "delivery_reliability_finished"
+            title:       "Delivery Reliability (finished)"
+            format:      "{}"
+            color:       "success"
+            calculation: "f\"{results['delivery_reliability_finished'] * 100:.0f}% ({results['delivery_on_time_finished']}/{results['orders_delivered']})\""
+            info:        "On-time Orders / Orders delivered in the period."
 
           - id:          "orders_completed"
             title:       "Orders Completed / Total"
             format:      "{}"
             color:       "primary"
             calculation: "f\"{results['orders_finished']}/{results['total_orders']}\""
+            info:        "Delivered Orders / all Orders of the run."
 
           - id:          "actual_hours_display"
             title:       "Actual Hours"
             format:      "{:.1f}h"
             color:       "info"
             data_source: "actual_hours"
+            info:        "Working time of the stations (AGVs not included)."
 
           - id:          "planned_hours_display"
             title:       "Planned Hours"
             format:      "{:.1f}h"
             color:       "warning"
             data_source: "planned_hours"
+            info:        "Planned time of all resources incl. AGVs; a step with two resources counts twice."
 
       - type:        "bar_chart"
         id:          "utilization-resource-chart"
