@@ -24,3 +24,10 @@ This repository contains code and data related to the following publications:
 - **Status**: Published
 - **DOI**: [10.25368/2025.247](https://doi.org/10.25368/2025.247)
 - **Keywords**: Simulation, Artificial Intelligence, Modelling, Optimisation, Production line, design phase
+
+## 4. Enabling Non-Simulation Experts to Adapt Digital Twins during Production System Redesign using Agentic AI (2026)
+- **Authors**: Christian Schwede, Lennart Schipper, Jan Cirullies
+- **Venue**: Proceedings of the 2026 9th International Conference on Computers in Management and Business (ACM)
+- **Pages**: 102-106
+- **Status**: Published
+- **DOI**: [10.1145/3802463.3802479](https://doi.org/10.1145/3802463.3802479)
