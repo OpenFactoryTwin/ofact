@@ -59,3 +59,25 @@ def test_a_classified_order_source_gets_the_columns_the_rules_match():
     )
 
     assert {row["external"] for row in suggestion.rows} >= {"Customer", "Feature 0"}
+
+
+@pytest.mark.parametrize(
+    "column, attribute",
+    [
+        ("Order Date", "ORDER_DATE"),
+        ("Release Date", "RELEASE_DATE_ACTUAL"),
+        ("Delivery Date Planned", "DELIVERY_DATE_PLANNED"),
+        ("Delivery Date Actual", "DELIVERY_DATE_ACTUAL"),
+        ("Product Class", "PRODUCT_CLASSES"),
+    ],
+)
+def test_an_order_column_gets_its_order_attribute(column, attribute):
+    suggestion = propose_columns(
+        _T_SHIRT_INITIAL.with_name("orders.xlsx"),
+        source="orders",
+        classification="OCEL - Order",
+        use_llm=False,
+    )
+    row = next(row for row in suggestion.rows if row["external"] == column)
+
+    assert (row["class"], row["attribute"]) == (None, attribute)

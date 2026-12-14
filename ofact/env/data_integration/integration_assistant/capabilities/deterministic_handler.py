@@ -59,6 +59,7 @@ from ofact.env.data_integration.integration_assistant.sources.knowledge_source_a
     SourceSummary,
 )
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
+    EventLogOrderAttributes,
     EventLogProcessExecutionAttributes,
     EventLogStandardClasses,
     EventLogStandardHandling,
@@ -164,6 +165,113 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
         confidence=0.85,
         mandatory=True,
         source_type_hints=frozenset({SourceTypeHint.EVENT_LOG}),
+    ),
+    # ════════════════════════════════════════════════════════════════════════
+    # ORDER DATE (Bestelldatum / Auftragsdatum)
+    # ════════════════════════════════════════════════════════════════════════
+    ColumnPattern(
+        keywords=frozenset(
+            {
+                "order date",
+                "bestelldatum",
+                "auftragsdatum",
+            }
+        ),
+        state_model_class=None,
+        state_model_attribute=EventLogOrderAttributes.ORDER_DATE.string,
+        handling=None,
+        confidence=0.80,
+        mandatory=False,
+        source_type_hints=frozenset({SourceTypeHint.ORDER}),
+    ),
+    # ════════════════════════════════════════════════════════════════════════
+    # RELEASE DATE PLANNED (geplante Freigabe)
+    # ════════════════════════════════════════════════════════════════════════
+    ColumnPattern(
+        keywords=frozenset(
+            {
+                "release date planned",
+                "planned release",
+                "geplante freigabe",
+            }
+        ),
+        state_model_class=None,
+        state_model_attribute=EventLogOrderAttributes.RELEASE_DATE_PLANNED.string,
+        handling=None,
+        confidence=0.80,
+        mandatory=False,
+        source_type_hints=frozenset({SourceTypeHint.ORDER}),
+    ),
+    # ════════════════════════════════════════════════════════════════════════
+    # RELEASE DATE ACTUAL (Freigabedatum)
+    # ════════════════════════════════════════════════════════════════════════
+    ColumnPattern(
+        keywords=frozenset(
+            {
+                "release date",
+                "release date actual",
+                "freigabedatum",
+            }
+        ),
+        state_model_class=None,
+        state_model_attribute=EventLogOrderAttributes.RELEASE_DATE_ACTUAL.string,
+        handling=None,
+        confidence=0.80,
+        mandatory=False,
+        source_type_hints=frozenset({SourceTypeHint.ORDER}),
+    ),
+    # ════════════════════════════════════════════════════════════════════════
+    # DELIVERY DATE PLANNED (geplanter Liefertermin)
+    # ════════════════════════════════════════════════════════════════════════
+    ColumnPattern(
+        keywords=frozenset(
+            {
+                "delivery date planned",
+                "planned delivery",
+                "geplanter liefertermin",
+            }
+        ),
+        state_model_class=None,
+        state_model_attribute=EventLogOrderAttributes.DELIVERY_DATE_PLANNED.string,
+        handling=None,
+        confidence=0.80,
+        mandatory=False,
+        source_type_hints=frozenset({SourceTypeHint.ORDER}),
+    ),
+    # ════════════════════════════════════════════════════════════════════════
+    # DELIVERY DATE ACTUAL (tatsächlicher Liefertermin)
+    # ════════════════════════════════════════════════════════════════════════
+    ColumnPattern(
+        keywords=frozenset(
+            {
+                "delivery date actual",
+                "actual delivery",
+                "tatsächlicher liefertermin",
+            }
+        ),
+        state_model_class=None,
+        state_model_attribute=EventLogOrderAttributes.DELIVERY_DATE_ACTUAL.string,
+        handling=None,
+        confidence=0.80,
+        mandatory=False,
+        source_type_hints=frozenset({SourceTypeHint.ORDER}),
+    ),
+    # ════════════════════════════════════════════════════════════════════════
+    # PRODUCT CLASS (Produktklasse)
+    # ════════════════════════════════════════════════════════════════════════
+    ColumnPattern(
+        keywords=frozenset(
+            {
+                "product class",
+                "produktklasse",
+            }
+        ),
+        state_model_class=None,
+        state_model_attribute=EventLogOrderAttributes.PRODUCT_CLASSES.string,
+        handling=None,
+        confidence=0.80,
+        mandatory=False,
+        source_type_hints=frozenset({SourceTypeHint.ORDER}),
     ),
     # ════════════════════════════════════════════════════════════════════════
     # CUSTOMER (Kunde / Debitor)
