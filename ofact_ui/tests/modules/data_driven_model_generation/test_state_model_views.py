@@ -41,6 +41,13 @@ def test_the_overview_counts_the_static_elements(state_model):
     assert "ProcessExecutions" not in counts.index
 
 
+def test_the_parts_are_counted_per_entity_type(state_model):
+    table = state_model_views.parts(state_model)
+
+    assert table["parts"].sum() == len(state_model.get_parts())
+    assert table["entity type"].is_unique
+
+
 def test_the_resources_show_their_place_and_processes(state_model):
     table = state_model_views.resources(state_model)
     agvs = table[table["class"] == "ActiveMovingResource"]

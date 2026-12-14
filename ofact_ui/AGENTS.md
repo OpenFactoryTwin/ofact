@@ -83,28 +83,44 @@ legacy `operator_view` package (ADR 0016).
   (app-level `shared-unsaved-modal`, Save / Ignore / Cancel) and replay callbacks live in
   `index.py`. A new save surface wires all three parts in its owning module.
 - The MG automatic decisions review modal (`ui/panels/decisions_review_modal.py`, app-level,
-  `mg-adr-*` ids) is the single entry point for the pipeline's review pause points. Three
+  `mg-adr-*` ids) is the single entry point for the pipeline's review pause points. Four
   tabs: "Classification" (subtype proposals of the families Process and Resource, content
-  ids `mg-str-*`), "Process Models" (section "Process Time Models": proposed process time
-  models per Process incl. fitted parameters and evidence, content ids `mg-ptm-*`) and
+  ids `mg-str-*`), "Entities" (read-only lists of the recognized Resources, Parts,
+  Processes and Orders once the State Model is created, content ids `mg-dto-*`, no
+  Approve), "Process Models" (section "Process Time Models": proposed process time
+  models per Process incl. fitted parameters and evidence, content ids `mg-ptm-*`;
+  section "Transition Models": proposed origins / destinations per Process, corrected via
+  multi-select of the Resources, content ids `mg-tmr-*`; section "Resource Models": Resource
+  Groups per Process as Entity Types plus main resource Entity Types, editable, addable and
+  removable, content ids `mg-rmr-*`; both hidden unless the spec enables their review) and
   "Resource Models" (section "Resource Availability", content ids `mg-avr-*`, incl. the
-  blocks Gantt fed only by the serialized artifact). It is a view on the review artifacts
+  blocks Gantt fed only by the serialized artifact). Every section is a collapsed
+  `mg-adr-sec-<key>`; only the section of the pending review opens, explanations sit in
+  info icons beside the section titles. It is a view on the review artifacts
   beside the pipeline spec, not a second classifier or derivation: when the
   `SubtypeReview` (ADR 0041), `AvailabilityReview` (ADR 0045, opt-in via the pipeline
   spec's `general: Availability Review: interactive` key) or `ProcessTimeModelReview`
-  (ADR 0048, opt-in via `general: Process Time Model Review: interactive`) step reports
-  review-pending,
+  (ADR 0048, opt-in via `general: Process Time Model Review: interactive`) or
+  `TransitionModelReview` / `ResourceModelReview` (ADR 0058, opt-in via `general:
+  Transition Model Review: interactive` / `Resource Model Review: interactive`) step
+  reports review-pending,
   the modal opens automatically — on the tab of the pending review — or via the pipeline
   panel's "Automatic Decisions Review" button. Approvals stay per review (the pipeline
   pauses at different points): each tab keeps its own Approve that persists corrections
   only through `PipelineRun.approve_subtype_review` /
   `PipelineRun.approve_availability_review` /
-  `PipelineRun.approve_process_time_model_review` — never by recomputing classification,
+  `PipelineRun.approve_process_time_model_review` /
+  `PipelineRun.approve_transition_model_review` /
+  `PipelineRun.approve_resource_model_review` — never by recomputing classification,
   blocks, modes or model parameters in the UI. Reviewed availability modes apply through
   the existing update and the exported schedule file
   (`schedule_derived_from_executions.xlsx`); reviewed process time models (model type
   and/or parameters) apply through the next process time model update
-  (`process_time_model_review/process_time_model_overrides.yml`).
+  (`process_time_model_review/process_time_model_overrides.yml`); reviewed origins /
+  destinations apply through the next transition model update
+  (`transition_model_review/transition_model_overrides.yml`); reviewed Resource Groups
+  through the next resource model update
+  (`resource_model_review/resource_model_overrides.yml`).
 - Control/state is per-pipeline (ADR 0006): shared base in `modules/shared/` plus variants
   `control_generation`/`state_generation` (MG) and `control_adaption`/`state_adaption` (MAD).
   `factory_visualization` has none — it is not a pipeline.

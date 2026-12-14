@@ -68,6 +68,12 @@ from ofact.env.data_integration.refinement_and_update.static_model_update.proces
 from ofact.env.data_integration.refinement_and_update.static_model_update.process_time_model_review import (
     default_process_time_model_overrides_path,
 )
+from ofact.env.data_integration.refinement_and_update.static_model_update.resource_model_review import (
+    default_resource_model_overrides_path,
+)
+from ofact.env.data_integration.refinement_and_update.static_model_update.transition_model_review import (
+    default_transition_model_overrides_path,
+)
 
 
 class PipelineModules:
@@ -147,6 +153,14 @@ def build_pipeline_modules(
 
     # process time model review artifact beside the pipeline spec (ADR 0048)
     process_time_model_review_path = default_process_time_model_overrides_path(
+        data_source_entry_mapper_path
+    )
+
+    # transition model review artifact beside the pipeline spec (ADR 0058)
+    transition_model_review_path = default_transition_model_overrides_path(
+        data_source_entry_mapper_path
+    )
+    resource_model_review_path = default_resource_model_overrides_path(
         data_source_entry_mapper_path
     )
 
@@ -282,6 +296,8 @@ def build_pipeline_modules(
         project_path=project_path,
         process_time_model_parameters=process_time_model_parameters,
         process_time_model_review_path=process_time_model_review_path,
+        transition_model_review_path=transition_model_review_path,
+        resource_model_review_path=resource_model_review_path,
         availability_overrides_path=availability_overrides_path,
         schedule_export_path=schedule_export_path,
     )

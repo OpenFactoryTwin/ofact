@@ -11,6 +11,7 @@ Usage example:
     pytest -q ofact_ui/tests/modules/data_driven_model_generation/test_decisions_review_callbacks.py
 """
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
@@ -29,6 +30,9 @@ from ofact.env.data_integration.refinement_and_update.static_model_update.proces
 )
 from ofact_ui.modules.data_driven_model_generation.callbacks import (
     decisions_review_callbacks as callbacks,
+)
+from ofact.planning_services.model_generation.persistence import (
+    deserialize_state_model,
 )
 from ofact_ui.modules.data_driven_model_generation.utils import pipeline_runner
 
@@ -472,3 +476,51 @@ def test_approve_process_time_model_review_forwards_complete_section(monkeypatch
 
     monkeypatch.setattr(pipeline_runner, "_executor", None)
     assert pipeline_runner.approve_process_time_model_review()["status"] == "error"
+
+
+# ── Digital Twin Objects tab (E-031 T-0332) ──────────────────────────────────
+
+_PLAN_ONLY_MODEL = (
+    Path(__file__).resolve().parents[4]
+    / "projects"
+    / "t_shirt"
+    / "test_data"
+    / "generated_model.pkl"
+)
+
+
+def test_digital_twin_objects_wait_for_the_state_model():
+    payload = callbacks._digital_twin_objects_payload(None)
+
+    assert "State Model Creation" in payload[0].children
+    assert payload[1:] == (
+        "Resources", [], [], "Parts", [], [], "Processes", [], [], "Orders", [], []
+    )
+
+
+def test_digital_twin_objects_list_the_four_groups():
+    state_model = deserialize_state_model(_PLAN_ONLY_MODEL, dynamics=True)
+
+    msg, *groups = callbacks._digital_twin_objects_payload(state_model)
+    heads, rows = groups[0::3], dict(zip(["r", "pa", "pr", "o"], groups[1::3]))
+
+    assert msg == ""
+    assert heads[0] == f"Resources ({len(state_model.get_all_resources())})"
+    assert heads[2] == f"Processes ({len(state_model.get_all_processes())})"
+    assert heads[3] == f"Orders ({len(state_model.get_orders())})"
+    assert len(rows["o"]) == len(state_model.get_orders())
+
+
+def test_created_state_model_only_after_the_creation_step(monkeypatch):
+    state_model = object()
+    running = SimpleNamespace(
+        status={"StateModelCreation": "running"}, state_model=state_model
+    )
+    monkeypatch.setattr(pipeline_runner, "_executor", running)
+    assert pipeline_runner.get_created_state_model() is None
+
+    done = SimpleNamespace(
+        status={"StateModelCreation": "done"}, state_model=state_model
+    )
+    monkeypatch.setattr(pipeline_runner, "_executor", done)
+    assert pipeline_runner.get_created_state_model() is state_model

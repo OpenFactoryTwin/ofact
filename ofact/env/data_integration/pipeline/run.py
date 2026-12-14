@@ -51,6 +51,20 @@ from ofact.env.data_integration.refinement_and_update.static_model_update.proces
     load_process_time_model_overrides,
     save_review_state as save_process_time_model_review_state,
 )
+from ofact.env.data_integration.refinement_and_update.static_model_update.resource_model import (
+    entity_types_by_name,
+)
+from ofact.env.data_integration.refinement_and_update.static_model_update.resource_model_review import (
+    GROUP_KEYS,
+    comparable_groups,
+    load_resource_model_overrides,
+    save_review_state as save_resource_model_review_state,
+)
+from ofact.env.data_integration.refinement_and_update.static_model_update.transition_model_review import (
+    TRANSITION_KEYS,
+    load_transition_model_overrides,
+    save_review_state as save_transition_model_review_state,
+)
 
 if TYPE_CHECKING:
     from ofact.twin.state_model.model import StateModel
@@ -87,6 +101,8 @@ class PipelineRun:
         "StateModelRefinement",
         "AvailabilityReview",
         "ProcessTimeModelReview",
+        "TransitionModelReview",
+        "ResourceModelReview",
         "ControlModelCreation",
         "ControlModelUpdate",
         "ValidationAndVerification",
@@ -115,6 +131,10 @@ class PipelineRun:
         availability_review_mode=None,
         process_time_model_review_path=None,
         process_time_model_review_mode=None,
+        transition_model_review_path=None,
+        transition_model_review_mode=None,
+        resource_model_review_path=None,
+        resource_model_review_mode=None,
     ):
         self.modules = pipeline_modules
         self.pipeline_type = pipeline_type
@@ -141,6 +161,17 @@ class PipelineRun:
         self.process_time_model_review_mode = process_time_model_review_mode
         # taken before each model update, like the availability snapshot above
         self._process_time_model_reviewed_proposal = None
+
+        # transition model review artifact + mode (ADR 0058); same mechanics
+        # ('Transition Model Review' spec key)
+        self.transition_model_review_path = transition_model_review_path
+        self.transition_model_review_mode = transition_model_review_mode
+        self._transition_model_reviewed_proposal = None
+
+        # resource model review artifact + mode (ADR 0058), same mechanics
+        self.resource_model_review_path = resource_model_review_path
+        self.resource_model_review_mode = resource_model_review_mode
+        self._resource_model_reviewed_proposal = None
 
         self.interim_writer = InterimResultWriter(interim_results)
         preprocessing_module = pipeline_modules.get_preprocessing_module()
@@ -868,6 +899,297 @@ class PipelineRun:
             "Aggregation", f"Preprocessing complete ({len(logs)} source(s))."
         )
 
+    @staticmethod
+    def _transition_sets(proposal: dict) -> dict:
+        """Comparable origins / destinations per Process of a transition proposal."""
+        return {
+            name: tuple(frozenset(entry.get(key) or []) for key in TRANSITION_KEYS)
+            for name, entry in (proposal or {}).items()
+        }
+
+    def run_transition_model_review(self) -> dict:
+        """Pause point of the transition model review (ADR 0058, ADR 0048 mechanics).
+
+        Reviews the origins / destinations per Process that the model update
+        froze into the artifact; it never recomputes them:
+
+          * step disabled (no ``Transition Model Review`` key) -> ``skipped``;
+          * no proposal in the artifact -> ``skipped``;
+          * reviewed and the derived proposal unchanged -> ``done``;
+          * changed and ``interactive`` -> ``review-pending`` (``run_all``
+            pauses, approval via :meth:`approve_transition_model_review`);
+          * changed and ``auto`` -> approved without pausing.
+
+        "Changed" compares the derived proposal with the proposal of the last
+        reviewed artifact; reviewed overrides do not take part, so a kept
+        correction does not re-open the review on every run.
+        """
+        step = "TransitionModelReview"
+        if not self.transition_model_review_mode:
+            self._status[step] = StepStatus.SKIPPED
+            return self._result(
+                step,
+                "Transition model review off — set 'Transition Model Review: "
+                "interactive' in the general section of the pipeline spec.",
+            )
+        if self._status.get("ProcessModelUpdate") not in StepStatus.COMPLETED:
+            return self._prereq_error(step, "ProcessModelUpdate")
+
+        self._status[step] = StepStatus.RUNNING
+        try:
+            artifact = load_transition_model_overrides(
+                self.transition_model_review_path
+            )
+            current = artifact.get("proposal") or {}
+            if not current:
+                self._status[step] = StepStatus.SKIPPED
+                return self._result(
+                    step, "No transition model proposal in the artifact — skipped."
+                )
+            snapshot = self._transition_model_reviewed_proposal
+            if snapshot is not None and self._transition_sets(
+                snapshot
+            ) == self._transition_sets(current):
+                self._status[step] = StepStatus.DONE
+                return self._result(
+                    step, "Transition models unchanged — reviewed models kept."
+                )
+
+            if self.transition_model_review_mode == "interactive":
+                save_transition_model_review_state(
+                    self.transition_model_review_path, reviewed_at=None
+                )
+                self._status[step] = StepStatus.REVIEW_PENDING
+                self._invalidate_downstream(step)
+                return self._result(
+                    step,
+                    "Transition models changed — review pending "
+                    "(approve_transition_model_review).",
+                )
+
+            save_transition_model_review_state(
+                self.transition_model_review_path,
+                reviewed_at=datetime.now().isoformat(timespec="seconds"),
+            )
+            self._status[step] = StepStatus.DONE
+            self._invalidate_downstream(step)
+            return self._result(
+                step, "Transition models auto-approved (review mode 'auto')."
+            )
+        except Exception as exc:
+            return self._handle_exc(step, exc)
+
+    def approve_transition_model_review(self, processes: dict | None = None) -> dict:
+        """Approve a pending transition model review (ADR 0058) and persist it.
+
+        Args:
+            processes: Complete reviewed overrides
+                (``{process: {"origins": [...], "destinations": [...]}}``,
+                ``Resource`` names); the section replaces the previous one.
+                ``None`` accepts the proposal as-is and drops old overrides.
+
+        Returns:
+            The step result; unknown processes or resources keep the review
+            pending, without a pending review the call is a no-op.
+        """
+        step = "TransitionModelReview"
+        if self._status.get(step) != StepStatus.REVIEW_PENDING:
+            return self._result(step, "No transition model review pending.")
+        try:
+            overrides = {}
+            if processes is not None:
+                overrides = self._checked_transition_overrides(processes)
+                if isinstance(overrides, str):
+                    return self._result(step, overrides)  # stays pending
+            save_transition_model_review_state(
+                self.transition_model_review_path,
+                overrides=overrides,
+                reviewed_at=datetime.now().isoformat(timespec="seconds"),
+            )
+            self._status[step] = StepStatus.DONE
+            self._invalidate_downstream(step)
+            return self._result(step, "Transition models approved.")
+        except Exception as exc:
+            return self._handle_exc(step, exc)
+
+    def _checked_transition_overrides(self, processes: dict) -> dict | str:
+        """Validated transition overrides; an error message instead of them."""
+        proposal = (
+            load_transition_model_overrides(self.transition_model_review_path).get(
+                "proposal"
+            )
+            or {}
+        )
+        unknown_processes = sorted(set(processes) - set(proposal))
+        if unknown_processes:
+            return (
+                "Unknown process(es) in the reviewed transition models: "
+                + ", ".join(unknown_processes)
+            )
+        resource_names = (
+            {resource.name for resource in self._state_model.get_all_resources()}
+            if self._state_model is not None
+            else set()
+        )
+        checked = {}
+        for name, entry in processes.items():
+            if not isinstance(entry, dict) or not set(entry) <= set(TRANSITION_KEYS):
+                return (
+                    f"Invalid reviewed transition model for process '{name}': "
+                    f"expected a mapping with {' / '.join(TRANSITION_KEYS)}."
+                )
+            for key, names in entry.items():
+                unknown = sorted(set(names or []) - resource_names)
+                if unknown:
+                    return (
+                        f"Unknown resource(s) in the {key} of process '{name}': "
+                        + ", ".join(unknown)
+                    )
+            checked[name] = {key: list(names or []) for key, names in entry.items()}
+        return checked
+
+    def run_resource_model_review(self) -> dict:
+        """Pause point of the resource model review (ADR 0058).
+
+        Same mechanics as :meth:`run_transition_model_review`; "changed"
+        compares the sets of Resource Groups per Process of the derived
+        proposal with the proposal of the last reviewed artifact.
+        """
+        step = "ResourceModelReview"
+        if not self.resource_model_review_mode:
+            self._status[step] = StepStatus.SKIPPED
+            return self._result(
+                step,
+                "Resource model review off — set 'Resource Model Review: "
+                "interactive' in the general section of the pipeline spec.",
+            )
+        if self._status.get("ProcessModelUpdate") not in StepStatus.COMPLETED:
+            return self._prereq_error(step, "ProcessModelUpdate")
+
+        self._status[step] = StepStatus.RUNNING
+        try:
+            artifact = load_resource_model_overrides(self.resource_model_review_path)
+            current = artifact.get("proposal") or {}
+            if not current:
+                self._status[step] = StepStatus.SKIPPED
+                return self._result(
+                    step, "No resource model proposal in the artifact — skipped."
+                )
+            snapshot = self._resource_model_reviewed_proposal
+            if snapshot is not None and {
+                name: comparable_groups(groups) for name, groups in snapshot.items()
+            } == {name: comparable_groups(groups) for name, groups in current.items()}:
+                self._status[step] = StepStatus.DONE
+                return self._result(
+                    step, "Resource models unchanged — reviewed models kept."
+                )
+
+            if self.resource_model_review_mode == "interactive":
+                save_resource_model_review_state(
+                    self.resource_model_review_path, reviewed_at=None
+                )
+                self._status[step] = StepStatus.REVIEW_PENDING
+                self._invalidate_downstream(step)
+                return self._result(
+                    step,
+                    "Resource models changed — review pending "
+                    "(approve_resource_model_review).",
+                )
+
+            save_resource_model_review_state(
+                self.resource_model_review_path,
+                reviewed_at=datetime.now().isoformat(timespec="seconds"),
+            )
+            self._status[step] = StepStatus.DONE
+            self._invalidate_downstream(step)
+            return self._result(
+                step, "Resource models auto-approved (review mode 'auto')."
+            )
+        except Exception as exc:
+            return self._handle_exc(step, exc)
+
+    def approve_resource_model_review(self, processes: dict | None = None) -> dict:
+        """Approve a pending resource model review (ADR 0058) and persist it.
+
+        Args:
+            processes: Complete reviewed overrides
+                (``{process: [{"resources": [...], "main_resources": [...]}]}``,
+                ``Entity Type`` names); the section replaces the previous one.
+                ``None`` accepts the proposal as-is and drops old overrides.
+
+        Returns:
+            The step result; unknown processes or Entity Types, or a main
+            resource outside its group keep the review pending.
+        """
+        step = "ResourceModelReview"
+        if self._status.get(step) != StepStatus.REVIEW_PENDING:
+            return self._result(step, "No resource model review pending.")
+        try:
+            overrides = {}
+            if processes is not None:
+                overrides = self._checked_resource_group_overrides(processes)
+                if isinstance(overrides, str):
+                    return self._result(step, overrides)  # stays pending
+            save_resource_model_review_state(
+                self.resource_model_review_path,
+                overrides=overrides,
+                reviewed_at=datetime.now().isoformat(timespec="seconds"),
+            )
+            self._status[step] = StepStatus.DONE
+            self._invalidate_downstream(step)
+            return self._result(step, "Resource models approved.")
+        except Exception as exc:
+            return self._handle_exc(step, exc)
+
+    def _checked_resource_group_overrides(self, processes: dict) -> dict | str:
+        """Validated Resource Group overrides; an error message instead of them."""
+        proposal = (
+            load_resource_model_overrides(self.resource_model_review_path).get(
+                "proposal"
+            )
+            or {}
+        )
+        unknown_processes = sorted(set(processes) - set(proposal))
+        if unknown_processes:
+            return "Unknown process(es) in the reviewed resource models: " + ", ".join(
+                unknown_processes
+            )
+        known = (
+            set(entity_types_by_name(self._state_model))
+            if self._state_model is not None
+            else set()
+        )
+        checked = {}
+        for name, groups in processes.items():
+            if not isinstance(groups, list) or not all(
+                isinstance(group, dict) and set(group) <= set(GROUP_KEYS)
+                for group in groups
+            ):
+                return (
+                    f"Invalid reviewed resource model for process '{name}': "
+                    f"expected a list of groups with {' / '.join(GROUP_KEYS)}."
+                )
+            for group in groups:
+                resources = list(group.get("resources") or [])
+                main_resources = list(group.get("main_resources") or [])
+                unknown = sorted(set(resources + main_resources) - known)
+                if unknown:
+                    return (
+                        f"Unknown entity type(s) in a resource group of process "
+                        f"'{name}': " + ", ".join(unknown)
+                    )
+                outside = sorted(set(main_resources) - set(resources))
+                if outside:
+                    return (
+                        f"Main resource(s) not part of their resource group of "
+                        f"process '{name}': " + ", ".join(outside)
+                    )
+            checked[name] = [
+                {key: list(group.get(key) or []) for key in GROUP_KEYS}
+                for group in groups
+            ]
+        return checked
+
     def run_generation_or_integration(self, state_model=None) -> dict:
         """Event logs → state model objects; aggregated result preferred."""
         event_logs = self._aggregated_event_logs or self._preprocessed_event_logs
@@ -942,6 +1264,24 @@ class PipelineRun:
                     self._process_time_model_reviewed_proposal = ptm_artifact.get(
                         "proposal"
                     )
+            # transition model review snapshot (ADR 0058), same mechanics
+            self._transition_model_reviewed_proposal = None
+            if self.transition_model_review_path:
+                tm_artifact = load_transition_model_overrides(
+                    self.transition_model_review_path
+                )
+                if tm_artifact.get("reviewed_at"):
+                    self._transition_model_reviewed_proposal = tm_artifact.get(
+                        "proposal"
+                    )
+            # resource model review snapshot (ADR 0058), same mechanics
+            self._resource_model_reviewed_proposal = None
+            if self.resource_model_review_path:
+                rm_artifact = load_resource_model_overrides(
+                    self.resource_model_review_path
+                )
+                if rm_artifact.get("reviewed_at"):
+                    self._resource_model_reviewed_proposal = rm_artifact.get("proposal")
             module = self.modules.get_refinement_and_update_module()
             self._state_model = module.get_refined_and_updated_state_model(
                 state_model=self._state_model, pipeline_type=self.pipeline_type
@@ -1010,6 +1350,8 @@ class PipelineRun:
             self.run_refinement_and_update,
             self.run_availability_review,
             self.run_process_time_model_review,
+            self.run_transition_model_review,
+            self.run_resource_model_review,
         ):
             result = runner()
             if result["status"] == StepStatus.REVIEW_PENDING:

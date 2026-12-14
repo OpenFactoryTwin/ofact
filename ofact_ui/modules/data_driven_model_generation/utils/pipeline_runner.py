@@ -19,6 +19,15 @@ from ofact.env.data_integration.refinement_and_update.static_model_update.availa
 from ofact.env.data_integration.refinement_and_update.static_model_update.process_time_model_review import (
     load_process_time_model_overrides,
 )
+from ofact.env.data_integration.refinement_and_update.static_model_update.resource_model import (
+    entity_types_by_name,
+)
+from ofact.env.data_integration.refinement_and_update.static_model_update.resource_model_review import (
+    load_resource_model_overrides,
+)
+from ofact.env.data_integration.refinement_and_update.static_model_update.transition_model_review import (
+    load_transition_model_overrides,
+)
 from ofact.planning_services.model_generation.persistence import serialize_state_model
 from ofact_ui.modules.shared import current_state_model
 
@@ -179,6 +188,8 @@ def run_step(step: str) -> dict:
         "StateModelRefinement": _executor.run_refinement_and_update,
         "AvailabilityReview": _executor.run_availability_review,
         "ProcessTimeModelReview": _executor.run_process_time_model_review,
+        "TransitionModelReview": _executor.run_transition_model_review,
+        "ResourceModelReview": _executor.run_resource_model_review,
         "ControlModelCreation": _executor.run_control_model,
         "ControlModelUpdate": _executor.run_control_model,
         "ValidationAndVerification": _executor.run_validation,
@@ -313,6 +324,26 @@ def approve_availability_review(resources: dict | None = None) -> dict:
         }
 
 
+def get_created_state_model():
+    """The State Model of the run once it is created, otherwise None.
+
+    Model Generation and Model Update both report the step under
+    ``StateModelCreation`` in the run (T-0309).
+
+    Returns:
+        The StateModel after ``StateModelCreation`` is done or loaded, else None.
+    """
+    if _executor is None:
+        return None
+    try:
+        if _executor.status.get("StateModelCreation") not in ("done", "loaded"):
+            return None
+        return _executor.state_model
+    except Exception as exc:
+        print(f"[pipeline_runner] get_created_state_model failed: {exc}")
+        return None
+
+
 def get_process_time_model_review() -> dict:
     """The process time model review state for the review modal (ADR 0048).
 
@@ -347,6 +378,139 @@ def get_process_time_model_review() -> dict:
         "proposal": artifact.get("proposal") or {},
         "overrides": artifact.get("overrides") or {},
     }
+
+
+def get_transition_model_review() -> dict:
+    """The transition model review state for the review modal (ADR 0058).
+
+    Reads the artifact beside the pipeline spec and hands over only serialized
+    data: the proposed and reviewed origins / destinations per Process and the
+    names of the Resources of the State Model as choices.
+
+    Returns:
+        ``status`` (``off`` / ``pending`` / ``reviewed`` / ``none`` /
+        ``error``), ``reviewed_at``, ``proposal``, ``overrides`` and
+        ``resources``. ``off`` means the spec has no 'Transition Model
+        Review' key.
+    """
+    if _executor is None:
+        return {"status": "error", "msg": "Pipeline not initialized."}
+    if not getattr(_executor, "transition_model_review_mode", None):
+        return {"status": "off", "proposal": {}, "overrides": {}, "resources": []}
+    try:
+        artifact = load_transition_model_overrides(
+            getattr(_executor, "transition_model_review_path", None)
+        )
+        state_model = getattr(_executor, "state_model", None)
+        resources = (
+            sorted({resource.name for resource in state_model.get_all_resources()})
+            if state_model is not None
+            else []
+        )
+    except Exception as exc:
+        return {"status": "error", "msg": f"{type(exc).__name__}: {exc}"}
+    if not artifact:
+        return {
+            "status": "none",
+            "reviewed_at": None,
+            "proposal": {},
+            "overrides": {},
+            "resources": resources,
+        }
+    pending = get_status().get("TransitionModelReview") == "review-pending"
+    return {
+        "status": "pending" if pending else "reviewed",
+        "reviewed_at": artifact.get("reviewed_at"),
+        "proposal": artifact.get("proposal") or {},
+        "overrides": artifact.get("overrides") or {},
+        "resources": resources,
+    }
+
+
+def approve_transition_model_review(processes: dict | None = None) -> dict:
+    """Approve the pending transition model review (ADR 0058).
+
+    Args:
+        processes: Complete reviewed overrides
+            (``{process: {"origins": [...], "destinations": [...]}}``);
+            ``None`` accepts the proposal as-is.
+
+    Returns:
+        The step result dict of ``PipelineRun.approve_transition_model_review``.
+    """
+    if _executor is None:
+        return {"status": "error", "msg": "Pipeline not initialized."}
+    try:
+        return _executor.approve_transition_model_review(processes=processes)
+    except Exception as exc:
+        return {
+            "status": "error",
+            "msg": f"{type(exc).__name__}: {exc}\n{traceback.format_exc()}",
+        }
+
+
+def get_resource_model_review() -> dict:
+    """The resource model review state for the review modal (ADR 0058).
+
+    Reads the artifact beside the pipeline spec and hands over only serialized
+    data: the proposed and reviewed Resource Groups per Process (Entity Type
+    names) and the Entity Type names of the State Model as choices.
+
+    Returns:
+        ``status`` (``off`` / ``pending`` / ``reviewed`` / ``none`` /
+        ``error``), ``reviewed_at``, ``proposal``, ``overrides`` and
+        ``entity_types``. ``off`` means the spec has no 'Resource Model
+        Review' key.
+    """
+    if _executor is None:
+        return {"status": "error", "msg": "Pipeline not initialized."}
+    if not getattr(_executor, "resource_model_review_mode", None):
+        return {"status": "off", "proposal": {}, "overrides": {}, "entity_types": []}
+    try:
+        artifact = load_resource_model_overrides(
+            getattr(_executor, "resource_model_review_path", None)
+        )
+        state_model = getattr(_executor, "state_model", None)
+        entity_types = (
+            sorted(entity_types_by_name(state_model)) if state_model is not None else []
+        )
+    except Exception as exc:
+        return {"status": "error", "msg": f"{type(exc).__name__}: {exc}"}
+    if not artifact:
+        return {
+            "status": "none",
+            "reviewed_at": None,
+            "proposal": {},
+            "overrides": {},
+            "entity_types": entity_types,
+        }
+    pending = get_status().get("ResourceModelReview") == "review-pending"
+    return {
+        "status": "pending" if pending else "reviewed",
+        "reviewed_at": artifact.get("reviewed_at"),
+        "proposal": artifact.get("proposal") or {},
+        "overrides": artifact.get("overrides") or {},
+        "entity_types": entity_types,
+    }
+
+
+def approve_resource_model_review(processes: dict | None = None) -> dict:
+    """Approve the pending resource model review (ADR 0058).
+
+    Args:
+        processes: Complete reviewed overrides
+            (``{process: [{"resources": [...], "main_resources": [...]}]}``);
+            ``None`` accepts the proposal as-is.
+
+    Returns:
+        The step result dict of ``PipelineRun.approve_resource_model_review``.
+    """
+    if _executor is None:
+        return {"status": "error", "msg": "Pipeline not initialized."}
+    try:
+        return _executor.approve_resource_model_review(processes=processes)
+    except Exception as exc:
+        return {"status": "error", "msg": f"{type(exc).__name__}: {exc}"}
 
 
 def approve_process_time_model_review(processes: dict | None = None) -> dict:

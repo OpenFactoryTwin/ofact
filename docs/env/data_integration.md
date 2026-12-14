@@ -47,7 +47,7 @@ flowchart TB
     end
     subgraph R["Refinement and Update"]
         direction LR
-        R1["Process model update<br/>times, resources, transitions"] --> R2["State Model refinement"] --> R3["Availability review<br/>Process time model review"]
+        R1["Process model update<br/>times, resources, transitions"] --> R2["State Model refinement"] --> R3["Availability review<br/>Process time model review<br/>Transition model review<br/>Resource model review"]
     end
     P --> G --> R
 ```
@@ -69,6 +69,38 @@ proposal and stores the decision next to the pipeline spec, so the next run reus
 | Subtype classification | whether a Process is a transport or a value added Process, whether a Resource is stationary or moving (see below) |
 | Availability | the working times of the resources |
 | Process time model | the distribution of the process times |
+| Transition model | from which Resources a Process starts (origins) and at which it ends (destinations) |
+| Resource model | which resource types a Process needs (Resource Groups) and which of them is the main resource |
+
+### Transition model review
+
+The process model update derives the possible origins and destinations of each Process from its
+Process Executions. With `Transition Model Review: interactive` (or `auto`) in the general part of the
+pipeline spec, the derived Resources are stored as proposal in
+`transition_model_review/transition_model_overrides.yml` beside the spec. The pipeline pauses when
+the proposal differs from the last reviewed one; the user corrects origins and destinations per
+Process in the "Process Models" tab of the decisions review. The next run applies the correction
+instead of the derived Resources. Without the key nothing changes.
+
+```mermaid
+flowchart LR
+    PE["Process Executions"] --> D["Process model update<br/>derive origins / destinations"]
+    D --> A[("transition_model_overrides.yml<br/>proposal")]
+    A --> C{"changed since<br/>last review?"}
+    C -- no --> K["keep reviewed models"]
+    C -- "yes, interactive" --> U["Decisions review<br/>user corrects"]
+    C -- "yes, auto" --> K
+    U --> O[("overrides")]
+    O --> D
+```
+
+### Resource model review
+
+The resource model review works the same way with `Resource Model Review: interactive` (or `auto`)
+and `resource_model_review/resource_model_overrides.yml`. A Resource Group lists Entity Types, so
+the proposal holds per Process its groups as resource types plus main resource types. In the
+"Process Models" tab of the decisions review the user corrects a group, adds or removes groups; a
+main resource type must belong to its group. A correction replaces all groups of its Process.
 
 ## Classification of Processes and Resources
 

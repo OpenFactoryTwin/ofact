@@ -5,16 +5,27 @@
 pause points (ADR 0041 subtype classification, ADR 0045 availability modes,
 ADR 0048 process time models).
 
-One modal, three tabs (user decision 2026-11-27):
+One modal, four tabs (user decisions 2026-11-27 and 2026-12-14):
 
 * "Classification" — the subtype proposals of the families Process and
   Resource (ADR 0041), own Approve button.
+* "Entities" — the recognized Resources, Parts (per entity type), Processes
+  and Orders of the State Model once it is created; read-only, no Approve
+  button (E-031 T-0332; tab name chosen by the user).
 * "Process Models" — section "Process Time Models": the proposed process time
   model per Process (model type, fitted parameters, evidence) from the
-  serialized artifact (ADR 0048), own Approve button.
+  serialized artifact (ADR 0048), own Approve button; section "Transition
+  Models": the proposed origins and destinations per Process, corrected by a
+  multi-select of the Resources (ADR 0058), own Approve button; section
+  "Resource Models": the Resource Groups per Process (Entity Types and main
+  resource Entity Types), groups editable, addable and removable (ADR 0058),
+  own Approve button. Both are shown only when the spec enables their review.
 * "Resource Models" — section "Resource Availability": proposed availability
   modes per resource plus the blocks Gantt, both fed only by the serialized
   artifact (ADR 0045), own Approve button.
+
+Every section is collapsed; only the section of the pending review opens.
+Explanations sit in info icons next to the section titles, not as text blocks.
 
 The approvals stay per review: the pipeline pauses at different points and the
 reviewed decisions apply at different steps, so each tab keeps its own
@@ -38,6 +49,7 @@ from ofact.env.data_integration.preprocessing.standardization.event_log_standard
 from ofact.env.data_integration.refinement_and_update.static_model_update.process_time_model import (
     ProcessTimeModelUpdate,
 )
+from ofact_ui.modules.shared.info_icon import info_icon
 from styles import COL_NODE, MODAL_BACKDROP
 from ..review_layout import MODAL_DIALOG_WIDE, STEP_BOX, table_style
 
@@ -75,6 +87,15 @@ _MODEL_TYPE_DROPDOWN = {
 _TAB_CLASSIFICATION = "classification"
 _TAB_PROCESS_MODELS = "process-models"
 _TAB_RESOURCE_MODELS = "resource-models"
+_TAB_DIGITAL_TWIN_OBJECTS = "digital-twin-objects"
+
+# group key -> section title of the Digital Twin Objects tab
+DIGITAL_TWIN_OBJECT_GROUPS: dict[str, str] = {
+    "resources": "Resources",
+    "parts": "Parts",
+    "processes": "Processes",
+    "orders": "Orders",
+}
 
 
 def _class_options(class_strings: list[str]) -> dict:
@@ -90,16 +111,71 @@ def _class_options(class_strings: list[str]) -> dict:
     }
 
 
-def _family_table(family: str) -> html.Div:
-    """One family section of the Classification tab: heading plus class table."""
-    title, class_strings = _FAMILIES[family]
-    return html.Div(
+# sections of the modal; each is collapsed until its review is the current one
+SECTION_KEYS = (
+    "process",
+    "resource",
+    *(f"entities-{group}" for group in DIGITAL_TWIN_OBJECT_GROUPS),
+    "ptm",
+    "tmr",
+    "rmr",
+    "avr",
+)
+
+_SECTION_INFOS = {
+    "process": "Click a class to correct the proposal. Only changed classes are "
+    "saved as corrections.",
+    "resource": "Click a class to correct the proposal. Only changed classes are "
+    "saved as corrections. Moving resources become active moving resources in "
+    "the model.",
+    "ptm": "Click a model type or a value to correct the proposal. Only changed "
+    "rows are saved as corrections.",
+    "tmr": "Select a row and correct its origins and destinations below. "
+    "Corrected cells are marked and saved as corrections.",
+    "rmr": "One row per resource group. Select a row to correct its resource "
+    "types and main resource types below, or add or remove a group. Corrected "
+    "processes are marked and saved as corrections.",
+    "avr": "Choose per resource how its working times are taken over. The chart "
+    "shows the observed working times.",
+}
+
+
+def _collapsible(key: str, title: str, children: list, title_id=None) -> html.Details:
+    """A section that stays collapsed until its review is the current one."""
+    heading = [html.Span(title, id=title_id or f"mg-adr-title-{key}")]
+    if key in _SECTION_INFOS:
+        heading.append(info_icon(f"mg-adr-info-{key}", _SECTION_INFOS[key]))
+    return html.Details(
+        id=f"mg-adr-sec-{key}",
+        open=False,
         style=STEP_BOX,
         children=[
-            html.Div(
-                title,
-                style={"fontWeight": "bold", "marginBottom": "6px"},
-            ),
+            html.Summary(heading, style={"fontWeight": "bold", "cursor": "pointer"}),
+            html.Div(children, style={"marginTop": "6px"}),
+        ],
+    )
+
+
+def _approve_row(*buttons) -> html.Div:
+    """The button row at the end of a section."""
+    return html.Div(
+        style={
+            "display": "flex",
+            "justifyContent": "flex-end",
+            "gap": "8px",
+            "marginTop": "12px",
+        },
+        children=list(buttons),
+    )
+
+
+def _family_table(family: str) -> html.Details:
+    """One family section of the Classification tab: class table."""
+    title, class_strings = _FAMILIES[family]
+    return _collapsible(
+        family,
+        title,
+        [
             dash_table.DataTable(
                 id=f"mg-str-tbl-{family}",
                 columns=[
@@ -133,49 +209,40 @@ def _family_table(family: str) -> html.Div:
     )
 
 
-def _mode_table() -> html.Div:
+def _mode_table() -> dash_table.DataTable:
     """The resource table of the Resource Availability section."""
-    return html.Div(
-        style=STEP_BOX,
-        children=[
-            html.Div(
-                "Resource Availability",
-                style={"fontWeight": "bold", "marginBottom": "6px"},
-            ),
-            dash_table.DataTable(
-                id="mg-avr-tbl-modes",
-                columns=[
-                    {"name": "Name", "id": "name", "editable": False},
-                    {"name": "Observed days", "id": "observed_days", "editable": False},
-                    {"name": "Proposal", "id": "proposal", "editable": False},
-                    {
-                        "name": "Mode",
-                        "id": "mode",
-                        "presentation": "dropdown",
-                        "editable": True,
-                    },
-                ],
-                page_size=8,
-                sort_action="native",
-                filter_action="none",
-                editable=True,
-                dropdown=_MODE_DROPDOWN,
-                style_table={"maxHeight": "240px", "overflowY": "auto"},
-                style_data_conditional=[
-                    {
-                        "if": {"column_id": "mode"},
-                        "backgroundColor": "#eef3fa",
-                        "cursor": "pointer",
-                    },
-                ],
-                **table_style(),
-            ),
+    return dash_table.DataTable(
+        id="mg-avr-tbl-modes",
+        columns=[
+            {"name": "Name", "id": "name", "editable": False},
+            {"name": "Observed days", "id": "observed_days", "editable": False},
+            {"name": "Proposal", "id": "proposal", "editable": False},
+            {
+                "name": "Mode",
+                "id": "mode",
+                "presentation": "dropdown",
+                "editable": True,
+            },
         ],
+        page_size=8,
+        sort_action="native",
+        filter_action="none",
+        editable=True,
+        dropdown=_MODE_DROPDOWN,
+        style_table={"maxHeight": "240px", "overflowY": "auto"},
+        style_data_conditional=[
+            {
+                "if": {"column_id": "mode"},
+                "backgroundColor": "#eef3fa",
+                "cursor": "pointer",
+            },
+        ],
+        **table_style(),
     )
 
 
 def _approve_button(button_id: str) -> dbc.Button:
-    """The tab-local Approve button of one review (approvals stay per review)."""
+    """The section-local Approve button of one review (approvals stay per review)."""
     return dbc.Button(
         [
             html.I(className="fas fa-circle-check me-2"),
@@ -188,156 +255,270 @@ def _approve_button(button_id: str) -> dbc.Button:
     )
 
 
+def _status_msg(msg_id: str) -> html.Div:
+    """The status line of one review; it stays visible while its section is collapsed."""
+    return html.Div(id=msg_id, className="mg-status-msg", style={"margin": "8px 0"})
+
+
 def _classification_tab() -> html.Div:
     """Classification tab: subtype proposals of the families Process and Resource."""
+    families = [_family_table("process"), _family_table("resource")]
     return html.Div(
         children=[
-            html.Div(
-                id="mg-str-msg",
-                className="mg-status-msg",
-                style={"marginBottom": "10px"},
-            ),
-            html.Div(
-                "Click a Class cell to open the dropdown and correct the "
-                "proposal; only cells that deviate from the proposal become "
-                "persisted overrides. NonStationaryResource' objects become "
-                "ActiveMovingResources in the StateModel (ADR 0040).",
-                style={"fontSize": "11px", "color": "#888", "marginBottom": "10px"},
-            ),
-            _family_table("process"),
-            _family_table("resource"),
-            html.Div(
-                style={
-                    "display": "flex",
-                    "justifyContent": "flex-end",
-                    "marginTop": "12px",
-                },
-                children=[_approve_button("mg-btn-approve-subtype-review")],
+            _status_msg("mg-str-msg"),
+            *families,
+            _approve_row(_approve_button("mg-btn-approve-subtype-review")),
+        ]
+    )
+
+
+def _model_table() -> dash_table.DataTable:
+    """The process table of the Process Time Models section."""
+    return dash_table.DataTable(
+        id="mg-ptm-tbl-models",
+        columns=[
+            {"name": "Name", "id": "name", "editable": False},
+            {"name": "Executions", "id": "executions", "editable": False},
+            {"name": "Mean [s]", "id": "mean", "editable": False},
+            {"name": "Std [s]", "id": "std", "editable": False},
+            {"name": "Proposal", "id": "proposal", "editable": False},
+            {
+                "name": "Model type",
+                "id": "model_type",
+                "presentation": "dropdown",
+                "editable": True,
+            },
+            {"name": "Value", "id": "value", "type": "numeric", "editable": True},
+            {"name": "Mue", "id": "mue", "type": "numeric", "editable": True},
+            {"name": "Sigma", "id": "sigma", "type": "numeric", "editable": True},
+        ],
+        page_size=8,
+        sort_action="native",
+        filter_action="none",
+        editable=True,
+        dropdown=_MODEL_TYPE_DROPDOWN,
+        style_table={"maxHeight": "240px", "overflowY": "auto"},
+        style_data_conditional=[
+            {
+                "if": {"column_id": ["model_type", "value", "mue", "sigma"]},
+                # make the editable cells discoverable: they look
+                # clickable and open the dropdown / editor on click
+                "backgroundColor": "#eef3fa",
+                "cursor": "pointer",
+            },
+        ],
+        **table_style(),
+    )
+
+
+def _process_time_model_section() -> html.Div:
+    """The Process Time Models section."""
+    return html.Div(
+        children=[
+            _status_msg("mg-ptm-msg"),
+            _collapsible(
+                "ptm",
+                "Process Time Models",
+                [
+                    _model_table(),
+                    _approve_row(_approve_button("mg-btn-approve-ptm-review")),
+                ],
             ),
         ]
     )
 
 
-def _model_table() -> html.Div:
-    """The process table of the Process Time Models section."""
+def _labelled_multi_select(label: str, dropdown_id: str) -> html.Div:
+    """A label above a multi-select dropdown of the editor row."""
     return html.Div(
-        style=STEP_BOX,
+        style={"flex": 1},
         children=[
-            html.Div(
-                "Process Time Models",
-                style={"fontWeight": "bold", "marginBottom": "6px"},
+            html.Label(label, style={"fontSize": "12px"}),
+            dcc.Dropdown(id=dropdown_id, multi=True),
+        ],
+    )
+
+
+def _transition_model_section() -> html.Div:
+    """The Transition Models section; hidden until the review is on."""
+    return html.Div(
+        id="mg-tmr-section",
+        style={"display": "none"},
+        children=[
+            _status_msg("mg-tmr-msg"),
+            _collapsible(
+                "tmr",
+                "Transition Models",
+                [
+                    dash_table.DataTable(
+                        id="mg-tmr-tbl",
+                        columns=[
+                            {"name": "Name", "id": "name"},
+                            {"name": "Proposed origins", "id": "proposed_origins"},
+                            {
+                                "name": "Proposed destinations",
+                                "id": "proposed_destinations",
+                            },
+                            {"name": "Origins", "id": "origins"},
+                            {"name": "Destinations", "id": "destinations"},
+                        ],
+                        page_size=8,
+                        sort_action="native",
+                        editable=False,
+                        style_table={"maxHeight": "240px", "overflowY": "auto"},
+                        style_data={"whiteSpace": "normal", "height": "auto"},
+                        **table_style(),
+                    ),
+                    html.Div(
+                        style={"display": "flex", "gap": "12px", "marginTop": "8px"},
+                        children=[
+                            _labelled_multi_select("Origins", "mg-tmr-dd-origins"),
+                            _labelled_multi_select(
+                                "Destinations", "mg-tmr-dd-destinations"
+                            ),
+                        ],
+                    ),
+                    _approve_row(_approve_button("mg-btn-approve-tmr-review")),
+                ],
             ),
-            dash_table.DataTable(
-                id="mg-ptm-tbl-models",
-                columns=[
-                    {"name": "Name", "id": "name", "editable": False},
-                    {
-                        "name": "Executions",
-                        "id": "executions",
-                        "editable": False,
-                    },
-                    {"name": "Mean [s]", "id": "mean", "editable": False},
-                    {"name": "Std [s]", "id": "std", "editable": False},
-                    {"name": "Proposal", "id": "proposal", "editable": False},
-                    {
-                        "name": "Model type",
-                        "id": "model_type",
-                        "presentation": "dropdown",
-                        "editable": True,
-                    },
-                    {
-                        "name": "Value",
-                        "id": "value",
-                        "type": "numeric",
-                        "editable": True,
-                    },
-                    {
-                        "name": "Mue",
-                        "id": "mue",
-                        "type": "numeric",
-                        "editable": True,
-                    },
-                    {
-                        "name": "Sigma",
-                        "id": "sigma",
-                        "type": "numeric",
-                        "editable": True,
-                    },
+        ],
+    )
+
+
+def _resource_model_section() -> html.Div:
+    """The Resource Models section; hidden until the review is on."""
+    return html.Div(
+        id="mg-rmr-section",
+        style={"display": "none"},
+        children=[
+            dcc.Store(id="mg-rmr-store-proposal"),
+            _status_msg("mg-rmr-msg"),
+            _collapsible(
+                "rmr",
+                "Resource Models",
+                [
+                    dash_table.DataTable(
+                        id="mg-rmr-tbl",
+                        columns=[
+                            {"name": "Process", "id": "process"},
+                            {"name": "Resource types", "id": "resources_text"},
+                            {"name": "Main resource types", "id": "main_text"},
+                        ],
+                        page_size=8,
+                        sort_action="native",
+                        editable=False,
+                        style_table={"maxHeight": "240px", "overflowY": "auto"},
+                        style_data={"whiteSpace": "normal", "height": "auto"},
+                        **table_style(),
+                    ),
+                    html.Div(
+                        style={"display": "flex", "gap": "12px", "marginTop": "8px"},
+                        children=[
+                            _labelled_multi_select(
+                                "Resource types", "mg-rmr-dd-resources"
+                            ),
+                            _labelled_multi_select(
+                                "Main resource types", "mg-rmr-dd-main"
+                            ),
+                        ],
+                    ),
+                    _approve_row(
+                        dbc.Button(
+                            "Add group",
+                            id="mg-rmr-btn-add",
+                            n_clicks=0,
+                            color="secondary",
+                            size="sm",
+                            outline=True,
+                        ),
+                        dbc.Button(
+                            "Remove group",
+                            id="mg-rmr-btn-remove",
+                            n_clicks=0,
+                            color="secondary",
+                            size="sm",
+                            outline=True,
+                        ),
+                        _approve_button("mg-btn-approve-rmr-review"),
+                    ),
                 ],
-                page_size=8,
-                sort_action="native",
-                filter_action="none",
-                editable=True,
-                dropdown=_MODEL_TYPE_DROPDOWN,
-                style_table={"maxHeight": "240px", "overflowY": "auto"},
-                style_data_conditional=[
-                    {
-                        "if": {"column_id": ["model_type", "value", "mue", "sigma"]},
-                        # make the editable cells discoverable: they look
-                        # clickable and open the dropdown / editor on click
-                        "backgroundColor": "#eef3fa",
-                        "cursor": "pointer",
-                    },
-                ],
-                **table_style(),
             ),
         ],
     )
 
 
 def _process_models_tab() -> html.Div:
-    """Process Models tab: the Process Time Models section (ADR 0048)."""
+    """Process Models tab: process time, transition and resource models."""
     return html.Div(
         children=[
-            html.Div(
-                id="mg-ptm-msg",
-                className="mg-status-msg",
-                style={"marginBottom": "10px"},
-            ),
-            _model_table(),
-            html.Div(
-                style={
-                    "display": "flex",
-                    "justifyContent": "flex-end",
-                    "marginTop": "12px",
-                },
-                children=[_approve_button("mg-btn-approve-ptm-review")],
-            ),
+            _process_time_model_section(),
+            _transition_model_section(),
+            _resource_model_section(),
         ]
     )
 
 
 def _resource_models_tab() -> html.Div:
-    """Resource Models tab: the Resource Availability section (ADR 0045)."""
+    """Resource Models tab: the Resource Availability section."""
     return html.Div(
         children=[
-            html.Div(
-                id="mg-avr-msg",
-                className="mg-status-msg",
-                style={"marginBottom": "10px"},
+            _status_msg("mg-avr-msg"),
+            _collapsible(
+                "avr",
+                "Resource Availability",
+                [
+                    _mode_table(),
+                    html.Div(
+                        "Availability blocks",
+                        style={
+                            "fontWeight": "bold",
+                            "marginTop": "12px",
+                            "marginBottom": "6px",
+                        },
+                    ),
+                    dcc.Graph(
+                        id="mg-avr-gantt",
+                        config={"displayModeBar": False},
+                        style={"height": "280px"},
+                    ),
+                    _approve_row(_approve_button("mg-btn-approve-availability-review")),
+                ],
             ),
-            _mode_table(),
-            html.Div(
-                "Availability blocks",
-                style={
-                    "fontWeight": "bold",
-                    "marginTop": "12px",
-                    "marginBottom": "6px",
-                },
+        ]
+    )
+
+
+def _digital_twin_object_table(group: str) -> html.Details:
+    """One group section of the Entities tab (columns set on fill)."""
+    return _collapsible(
+        f"entities-{group}",
+        DIGITAL_TWIN_OBJECT_GROUPS[group],
+        [
+            dash_table.DataTable(
+                id=f"mg-dto-tbl-{group}",
+                columns=[],
+                data=[],
+                page_size=8,
+                sort_action="native",
+                filter_action="native",
+                editable=False,
+                style_table={"maxHeight": "240px", "overflowY": "auto"},
+                **table_style(),
             ),
-            dcc.Graph(
-                id="mg-avr-gantt",
-                config={"displayModeBar": False},
-                style={"height": "280px"},
-            ),
-            html.Div(
-                style={
-                    "display": "flex",
-                    "justifyContent": "flex-end",
-                    "marginTop": "12px",
-                },
-                children=[_approve_button("mg-btn-approve-availability-review")],
-            ),
+        ],
+        title_id=f"mg-dto-head-{group}",
+    )
+
+
+def _digital_twin_objects_tab() -> html.Div:
+    """Entities tab: what the pipeline recognized (read-only)."""
+    return html.Div(
+        children=[
+            _status_msg("mg-dto-msg"),
+            *[
+                _digital_twin_object_table(group)
+                for group in DIGITAL_TWIN_OBJECT_GROUPS
+            ],
         ]
     )
 
@@ -373,6 +554,11 @@ def decisions_review_modal() -> list:
                                     label="Classification",
                                     tab_id=_TAB_CLASSIFICATION,
                                     children=_classification_tab(),
+                                ),
+                                dbc.Tab(
+                                    label="Entities",
+                                    tab_id=_TAB_DIGITAL_TWIN_OBJECTS,
+                                    children=_digital_twin_objects_tab(),
                                 ),
                                 dbc.Tab(
                                     label="Process Models",

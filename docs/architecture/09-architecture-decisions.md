@@ -63,6 +63,7 @@ MADR style and predates the new collection. It is kept for historical context.
 | [0051](adr/0051-event-release-trigger-default.md) | The OPA release trigger defaults to event mode | proposed | Task T-0277; `TriggerConfig.mode` default `"periodic"` → `"event"`; periodic with interval 1 woke the OPA every tick (t_shirt 24 Orders: 14.5 s → 3.2 s). |
 | [0052](adr/0052-scenario-slot-header.md) | One header per slot selects, opens, duplicates and deletes scenarios | accepted | Epic E-029; slot bar header with grouped dropdown (open columns, ● unsaved; saved scenarios / models), Duplicate, Delete; replaces the slot cards and the Creation card's Scenario row; unsaved guard on leaving a column. |
 | [0056](adr/0056-part-labels-stable-on-export.md) | Give equal parts one label again on the static export | accepted | Task T-0305; only the import suffix ` <identification>` is stripped, equal parts become one row with `amount`, equally named parts with other parameters get `_2`, `_3`; a second export equals the first. |
+| [0058](adr/0058-review-of-further-model-kinds.md) | Transition Models, Resource Models and Resource Failure Models enter the automatic decisions review | accepted | Epic E-031; one artifact and opt-in pause point per model kind (ADR 0045 / 0048 mechanics), overrides replace the proposal per `Process` / `Resource`, `Resource Group`s as Entity Type names, failure model review waits for a real derivation, Quality / Transformation Model out of scope. |
 
 Sources: `docs/architecture/adr/` directory, `AGENTS.md` Commands section.
 

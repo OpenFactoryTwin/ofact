@@ -131,6 +131,26 @@ def resources(state_model: Any) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def parts(state_model: Any) -> pd.DataFrame:
+    """The parts of the State Model, summarized per entity type.
+
+    Args:
+        state_model: The generated State Model.
+
+    Returns:
+        One row per entity type: entity type and number of parts, sorted by
+        entity type.
+    """
+    counts = Counter(_entity_type_name(part) for part in state_model.get_parts())
+    return pd.DataFrame(
+        [
+            {"entity type": type_name, "parts": count}
+            for type_name, count in sorted(counts.items())
+        ],
+        columns=["entity type", "parts"],
+    )
+
+
 def _time_model(process: Any) -> tuple[str, str]:
     """Kind and parameters of a process time model, e.g. ``("Normal", "mue=300")``."""
     try:

@@ -73,6 +73,8 @@ class StaticModelsUpdate:  # ToDo: renaming (sales model - how to name them)
         project_path: str,
         process_time_model_parameters: dict = None,
         process_time_model_review_path: Optional[Path] = None,
+        transition_model_review_path: Optional[Path] = None,
+        resource_model_review_path: Optional[Path] = None,
         availability_overrides_path: Optional[Path] = None,
         schedule_export_path: Optional[Path] = None,
     ):
@@ -104,9 +106,13 @@ class StaticModelsUpdate:  # ToDo: renaming (sales model - how to name them)
             **pt_kwargs
         )
 
-        self._transition_model_update = type(self).transition_model_update_class()
+        # review artifact beside the pipeline spec (ADR 0058)
+        self._transition_model_update = type(self).transition_model_update_class(
+            review_overrides_path=transition_model_review_path
+        )
         self._resource_model_update = type(self).resource_model_update_class(
-            state_model_object_handling
+            state_model_object_handling,
+            review_overrides_path=resource_model_review_path,
         )
         self._resource_availability_model_update = type(
             self

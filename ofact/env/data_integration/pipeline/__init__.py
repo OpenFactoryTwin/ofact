@@ -39,9 +39,17 @@ from ofact.env.data_integration.refinement_and_update.static_model_update.availa
 from ofact.env.data_integration.refinement_and_update.static_model_update.process_time_model_review import (
     default_process_time_model_overrides_path,
 )
+from ofact.env.data_integration.refinement_and_update.static_model_update.resource_model_review import (
+    default_resource_model_overrides_path,
+)
+from ofact.env.data_integration.refinement_and_update.static_model_update.transition_model_review import (
+    default_transition_model_overrides_path,
+)
 
 _AVAILABILITY_REVIEW_MODES = ("interactive", "auto")
 _PROCESS_TIME_MODEL_REVIEW_MODES = ("interactive", "auto")
+_TRANSITION_MODEL_REVIEW_MODES = ("interactive", "auto")
+_RESOURCE_MODEL_REVIEW_MODES = ("interactive", "auto")
 
 
 def _yaml_spec(spec_path: Path) -> dict:
@@ -93,6 +101,40 @@ def _process_time_model_review_mode(spec_path: Path) -> str | None:
     return value
 
 
+def _transition_model_review_mode(spec_path: Path) -> str | None:
+    """The 'Transition Model Review' key of the spec's general section (ADR 0058).
+
+    Same mechanics as 'Process Time Model Review': "interactive" pauses the
+    pipeline on a pending review, "auto" approves without pausing, a missing or
+    null key disables the step.
+    """
+    spec = _yaml_spec(spec_path)
+    value = (spec.get("general") or {}).get("Transition Model Review") or None
+    if value is not None and value not in _TRANSITION_MODEL_REVIEW_MODES:
+        raise ValueError(
+            f"Invalid 'Transition Model Review' value {value!r} in "
+            f"{spec_path}: expected "
+            f"{' or '.join(_TRANSITION_MODEL_REVIEW_MODES)} or null."
+        )
+    return value
+
+
+def _resource_model_review_mode(spec_path: Path) -> str | None:
+    """The 'Resource Model Review' key of the spec's general section (ADR 0058).
+
+    Same mechanics as 'Transition Model Review'.
+    """
+    spec = _yaml_spec(spec_path)
+    value = (spec.get("general") or {}).get("Resource Model Review") or None
+    if value is not None and value not in _RESOURCE_MODEL_REVIEW_MODES:
+        raise ValueError(
+            f"Invalid 'Resource Model Review' value {value!r} in "
+            f"{spec_path}: expected "
+            f"{' or '.join(_RESOURCE_MODEL_REVIEW_MODES)} or null."
+        )
+    return value
+
+
 def create_pipeline_run(
     data_source_entry_mapper_path: Path,
     project_path: Path,
@@ -138,6 +180,18 @@ def create_pipeline_run(
             data_source_entry_mapper_path
         ),
         process_time_model_review_mode=_process_time_model_review_mode(
+            data_source_entry_mapper_path
+        ),
+        transition_model_review_path=default_transition_model_overrides_path(
+            data_source_entry_mapper_path
+        ),
+        transition_model_review_mode=_transition_model_review_mode(
+            data_source_entry_mapper_path
+        ),
+        resource_model_review_path=default_resource_model_overrides_path(
+            data_source_entry_mapper_path
+        ),
+        resource_model_review_mode=_resource_model_review_mode(
             data_source_entry_mapper_path
         ),
     )

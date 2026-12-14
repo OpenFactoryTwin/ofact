@@ -71,6 +71,8 @@ _ALL_STEPS_ORDERED = [
     "ProcessModelUpdate",
     "AvailabilityReview",
     "ProcessTimeModelReview",
+    "TransitionModelReview",
+    "ResourceModelReview",
     "ControlModelCreation",
     "ValidationAndVerification",
 ]
