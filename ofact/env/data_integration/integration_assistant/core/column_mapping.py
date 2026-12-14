@@ -78,6 +78,19 @@ def _extract(path: Path, skiprows: Optional[int]):
     return adapter.extract(str(path))
 
 
+def _class_beside(class_name: Optional[str], attribute: Optional[str]) -> Optional[str]:
+    """The class of a row beside its attribute; empty if it only repeats the owner.
+
+    An attribute names the object it belongs to (ADR 0060), and the reference
+    identification links the row to it: ``EXECUTION_START_TIME`` needs no
+    ``PROCESS_EXECUTION`` class. A different class stays, e.g. the Resource
+    class of a ``DESTINATION`` column names the referenced object.
+    """
+    if class_name and class_name in _OWNER_CLASSES.get(attribute, frozenset()):
+        return None
+    return class_name
+
+
 def _to_suggestion(
     proposal, source: str, known: Iterable[str], origin: str
 ) -> MappingSuggestion:
@@ -90,12 +103,15 @@ def _to_suggestion(
         if col.external_column in known_set:
             skipped.append(col.external_column)
             continue
+        attribute = _name(col.state_model_attribute, _ATTR_NAMES)
         rows.append(
             {
                 "source": source,
                 "external": col.external_column,
-                "class": _name(col.state_model_class, _CLASS_NAMES),
-                "attribute": _name(col.state_model_attribute, _ATTR_NAMES),
+                "class": _class_beside(
+                    _name(col.state_model_class, _CLASS_NAMES), attribute
+                ),
+                "attribute": attribute,
                 "handling": _name(col.handling, _HANDLING_NAMES),
                 "MG": "True",
                 "DI": "True",
