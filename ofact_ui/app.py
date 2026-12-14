@@ -63,7 +63,7 @@ import index  # noqa: E402
 # (single point of truth), the icons live there natively.
 ensure_favicon(assets_dir=SERVED_ASSETS)
 
-app.title = "OFacT — Operator View"
+app.title = "Open Factory Twin"
 app.config["meta_tags"] = [
     {"name": "viewport", "content": "width=device-width, initial-scale=1"}
 ]
