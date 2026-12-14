@@ -5,7 +5,8 @@
 
 It pins the class / attribute the rule-based mapping proposes per column for
 the integration assistant fixtures and the t_shirt "initial" executions, so a
-change of the pattern selection shows exactly which columns it moves.
+change of the pattern selection shows exactly which columns it moves. The
+most specific keyword match wins over a higher pattern confidence.
 
 Usage example:
     pytest -q ofact/env/data_integration/tests/test_deterministic_column_proposals.py
@@ -29,6 +30,7 @@ _T_SHIRT_INITIAL = (
 _EXECUTION = "ProcessExecution'"
 _RESOURCE = "StationaryResource'"
 _PROCESS = "ValueAddedProcess'"
+_TYPE = "EntityType'"
 
 _EXPECTED = {
     "event_log": {
@@ -41,16 +43,16 @@ _EXPECTED = {
     },
     "bom": {
         "Material No.": ("Part'", None),
-        "Material Group": ("Part'", None),
+        "Material Group": ("PartType'", None),
         "Quantity": ("Part'", None),
     },
     "layout": {
         "Machine": (_RESOURCE, None),
-        "Machine Type": (_RESOURCE, None),
+        "Machine Type": (_TYPE, None),
         "Workstation": (_RESOURCE, None),
     },
     "t_shirt_initial": {
-        "Process Execution ID": (_PROCESS, None),
+        "Process Execution ID": (_EXECUTION, None),
         "Operation": (_PROCESS, None),
         "Start Time": (_EXECUTION, "executed_start_time"),
         "End Time": (_EXECUTION, "executed_end_time"),
@@ -58,12 +60,12 @@ _EXPECTED = {
         "Feature": ("Feature'", None),
         "Main Resource": (_RESOURCE, None),
         "Origin Resource": (_RESOURCE, None),
-        "Destination Resource": (_RESOURCE, None),
+        "Destination Resource": (_RESOURCE, "destination"),
         "Resulting Quality": (_EXECUTION, "resulting_quality"),
         "Machine A": (_RESOURCE, None),
         "Machine B": (_RESOURCE, None),
-        "Resource Type 0": (_RESOURCE, None),
-        "Resource Type 1": (_RESOURCE, None),
+        "Resource Type 0": (_TYPE, None),
+        "Resource Type 1": (_TYPE, None),
         "Part 0": ("Part'", None),
     },
 }
@@ -84,3 +86,11 @@ def test_deterministic_proposal_per_column(name):
         c.external_column: (c.state_model_class, c.state_model_attribute)
         for c in proposal.column_proposals
     } == _EXPECTED[name]
+
+
+def test_the_longest_matching_keyword_wins_over_a_higher_confidence():
+    pattern, _ = DeterministicMappingHandler()._best_pattern_for_column(
+        "Process Execution ID", None
+    )
+
+    assert pattern.state_model_class == _EXECUTION

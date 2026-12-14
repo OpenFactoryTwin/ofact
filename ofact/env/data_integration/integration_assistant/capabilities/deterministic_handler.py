@@ -891,6 +891,11 @@ class DeterministicMappingHandler:
         """
         Return (best_pattern, adjusted_confidence) for *column* or None.
 
+        The most specific match wins: the pattern whose longest matching
+        keyword is longest (e.g. "process execution" beats "process id" for
+        "Process Execution ID"). The confidence decides only between equally
+        long keywords.
+
         Patterns that belong to the detected source type receive a +10 %
         confidence boost (capped at 1.0).
 
@@ -899,9 +904,11 @@ class DeterministicMappingHandler:
         """
         best_pattern: Optional[ColumnPattern] = None
         best_confidence: float = 0.0
+        best_length: int = 0
 
         for pattern in self._patterns:
-            if not self._column_matches_pattern(column, pattern):
+            length = self._matched_keyword_length(column, pattern)
+            if not length:
                 continue
 
             conf = pattern.confidence
@@ -911,7 +918,8 @@ class DeterministicMappingHandler:
             ):
                 conf = min(conf * 1.10, 1.0)
 
-            if conf > best_confidence:
+            if (length, conf) > (best_length, best_confidence):
+                best_length = length
                 best_confidence = conf
                 best_pattern = pattern
 
@@ -919,3 +927,17 @@ class DeterministicMappingHandler:
             return None
 
         return best_pattern, best_confidence
+
+    def _matched_keyword_length(self, column: str, pattern: ColumnPattern) -> int:
+        """
+        Length of the longest keyword of *pattern* that matches *column*.
+
+        Uses the matching rules of ``_column_matches_pattern``; 0 means no match.
+        """
+        normalized_col = self._normalize(column)
+        longest = 0
+        for keyword in pattern.keywords:
+            kw = self._normalize(keyword)
+            if all(word in normalized_col for word in kw.split()):
+                longest = max(longest, len(kw))
+        return longest
