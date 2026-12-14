@@ -15,6 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Standardize the event log in the OFacT standard, to enable the use of standard algorithms and processing steps.
 """
+# This file was developed with AI assistance.
 
 import numpy as np
 import pandas as pd
@@ -23,6 +24,35 @@ from ofact.env.data_integration.preprocessing.data_entry_mapping import DataEntr
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
     EventLogStandardAttributes,
 )
+
+
+def spec_columns_missing_in_source(
+    data_entry_mappers: list[DataEntryMapping], source_columns
+) -> tuple[list[str], list[str]]:
+    """Columns of the pipeline spec that the source data do not contain (ADR 0059).
+
+    Args:
+        data_entry_mappers: The column mappers of one source.
+        source_columns: The columns of the source data.
+
+    Returns:
+        The mapped column names missing in the source (only those without a
+        static value) and the source columns no mapper uses, both sorted.
+    """
+    source_columns = [str(column) for column in source_columns]
+    external_names = set()
+    missing = set()
+    for mapper in data_entry_mappers:
+        name = mapper.get_extern_name()
+        if not isinstance(name, str) or not name:
+            continue
+        external_names.add(name)
+        value = mapper.get_value()
+        has_static_value = value is not None and value == value  # NaN != NaN
+        if name not in source_columns and not has_static_value:
+            missing.add(name)
+    unmapped = [column for column in source_columns if column not in external_names]
+    return sorted(missing), sorted(unmapped)
 
 
 def _merge_columns(event_log, intern_name_mapper: dict):

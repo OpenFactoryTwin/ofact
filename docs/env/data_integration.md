@@ -102,6 +102,27 @@ the proposal holds per Process its groups as resource types plus main resource t
 "Process Models" tab of the decisions review the user corrects a group, adds or removes groups; a
 main resource type must belong to its group. A correction replaces all groups of its Process.
 
+### When data and spec do not fit
+
+Event data and pipeline spec drift apart, e.g. when a column of the source is renamed. The pipeline
+then names the cause instead of failing deep inside the State Model:
+
+```mermaid
+flowchart LR
+    S["Source data"] --> ST{"Standardization:<br/>mapped columns<br/>in the source?"}
+    ST -- "all there" --> OK["continue"]
+    ST -- "missing, no static value" --> W["Warning in the step message:<br/>missing and unmapped columns"]
+    W --> OC{"Objects collection:<br/>Process found?"}
+    OK --> OC
+    OC -- yes --> PE["Process Execution"]
+    OC -- "no (Model Generation)" --> E["Error: which Process Execution,<br/>which source, what to check<br/>+ the missing columns"]
+```
+
+A missing column is only a warning, since a spec may map columns that a data variant does not have.
+The pipeline stops where it cannot continue — a Process Execution without its Process — with a
+message that names the Process Execution, the source and the columns the spec misses. Each further
+case found in practice adds such a check.
+
 ## Classification of Processes and Resources
 
 The event data rarely say what kind of Process or Resource a value is. For columns marked with

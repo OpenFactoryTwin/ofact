@@ -34,6 +34,7 @@ import pandas as pd
 from ofact.env.data_integration.cache import ObjectCacheAutoModelling
 from ofact.env.data_integration.generation_and_integration.helper import get_attr_value
 from ofact.env.data_integration.config import PipelineType
+from ofact.env.data_integration.errors import PipelineDataError
 from ofact.env.data_integration.interim import InterimResultWriter, InterimStage
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
     EventLogStandardAttributes,
@@ -1123,6 +1124,17 @@ class ObjectLevelPhase:
             if self.pipeline_type == PipelineType.DATA_INTEGRATION:
                 print(f"Warning: Process Name '{process_name}' not in the model")
                 return
+            # a ProcessExecution needs its Process (ADR 0059)
+            raise PipelineDataError(
+                what=(
+                    f"Process Execution {execution_id} has no Process"
+                    if process_name is None
+                    else f"Process '{process_name}' of Process Execution "
+                    f"{execution_id} was not created"
+                ),
+                where=f"source '{self.ctx.source_name}'",
+                fix="check the column mapped to the process names in the pipeline spec",
+            )
 
         mapped_main_resource = (
             self._get_origin_destination_resource(

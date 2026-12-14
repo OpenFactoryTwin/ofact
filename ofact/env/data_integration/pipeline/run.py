@@ -51,6 +51,10 @@ from ofact.env.data_integration.refinement_and_update.static_model_update.proces
     load_process_time_model_overrides,
     save_review_state as save_process_time_model_review_state,
 )
+from ofact.env.data_integration.errors import PipelineDataError
+from ofact.env.data_integration.preprocessing.standardization.standardization import (
+    spec_columns_missing_in_source,
+)
 from ofact.env.data_integration.refinement_and_update.static_model_update.resource_model import (
     entity_types_by_name,
 )
@@ -172,6 +176,9 @@ class PipelineRun:
         self.resource_model_review_path = resource_model_review_path
         self.resource_model_review_mode = resource_model_review_mode
         self._resource_model_reviewed_proposal = None
+
+        # mapped spec columns missing in the source data, per source (ADR 0059)
+        self._missing_spec_columns: dict[str, tuple[list, list]] = {}
 
         self.interim_writer = InterimResultWriter(interim_results)
         preprocessing_module = pipeline_modules.get_preprocessing_module()
@@ -329,7 +336,13 @@ class PipelineRun:
         try:
             self._apply_store_flag(store_interim_results)
             self._standardized_event_logs = {}
+            self._missing_spec_columns = {}
             for source, df in self._raw_preprocessed_event_logs.items():
+                missing, unmapped = spec_columns_missing_in_source(
+                    source.data_entry_mapper, df.columns
+                )
+                if missing:
+                    self._missing_spec_columns[source.source_name] = (missing, unmapped)
                 # SourceDataProcessing writes the STANDARDIZATION stage itself
                 # (incl. static_refinements meta, required for resume).
                 self._standardized_event_logs[source] = (
@@ -337,9 +350,9 @@ class PipelineRun:
                 )
             self._status[step] = StepStatus.DONE
             self._invalidate_downstream(step)
-            return self._result(
-                step, f"Standardized {len(self._standardized_event_logs)} source(s)."
-            )
+            msg = f"Standardized {len(self._standardized_event_logs)} source(s)."
+            hint = self._missing_spec_columns_hint()
+            return self._result(step, f"{msg} ⚠️ {hint}" if hint else msg)
         except Exception as exc:
             return self._handle_exc(step, exc)
 
@@ -1508,7 +1521,28 @@ class PipelineRun:
     def _prereq_error(self, step: str, requires: str) -> dict:
         return self._fail(step, f"Cannot run '{step}': run '{requires}' first.")
 
+    def _missing_spec_columns_hint(self) -> str:
+        """One line on mapped spec columns missing in the sources (ADR 0059)."""
+        parts = []
+        for source_name, (missing, unmapped) in self._missing_spec_columns.items():
+            part = f"'{source_name}' lacks {', '.join(missing)}"
+            if unmapped:
+                part += f" (not mapped: {', '.join(unmapped)})"
+            parts.append(part)
+        if not parts:
+            return ""
+        return (
+            "Columns of the pipeline spec missing in the source data: "
+            + "; ".join(parts)
+            + "."
+        )
+
     def _handle_exc(self, step: str, exc: Exception) -> dict:
+        if isinstance(exc, PipelineDataError):
+            # readable cause first, the traceback stays behind it (ADR 0059)
+            hint = self._missing_spec_columns_hint()
+            first_line = f"{exc} {hint}" if hint else str(exc)
+            return self._fail(step, f"{first_line}\n{traceback.format_exc()}")
         return self._fail(
             step, f"{type(exc).__name__}: {exc}\n{traceback.format_exc()}"
         )

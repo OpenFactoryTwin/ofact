@@ -30,6 +30,10 @@ services around it. Three subpackages, plus top-level helpers:
   `twin/state_model/`. State model = structure; agent control = behaviour.
 - `twin/change_handler/` tracks changes on the state model; it does not decide.
 - Vocabulary: use only terms from `docs/architecture/12-glossary.md`. No synonyms.
+- Pipeline errors caused by event data or the pipeline spec (ADR 0059): every such bug
+  fix adds a check where the error arises that raises
+  `env/data_integration/errors.py::PipelineDataError` (what / where / what to do), plus
+  a test on that message. Never let such a case end in an error from the domain core.
 - Documentation duty (follow-up tasks): every behaviour or structure change in `ofact/`
   updates the matching component doc under `docs/twin|env|planning_services/` — with a
   mermaid diagram of the concept (high level: input → middle → output, plus what happens
