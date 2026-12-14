@@ -284,6 +284,8 @@ class SubtypeClassification:
             return process_class_by_name
 
         for mapper in self._subtype_mappers:
+            if mapper.state_model_class in _RESOURCE_CLASSES:
+                continue  # resources are classified by classify_resource_subtypes
             strategy = self._strategies.get(mapper.state_model_class)
             if strategy is None:
                 logger.warning(

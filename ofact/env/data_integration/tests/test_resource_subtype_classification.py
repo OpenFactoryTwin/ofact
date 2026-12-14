@@ -178,6 +178,25 @@ def test_process_only_flags_do_not_trigger_resource_classification():
     )
 
 
+def test_resource_flags_do_not_enter_the_process_classification():
+    process_mapper = DataEntryMapping(
+        external_name="external column 8",
+        identification=8,
+        state_model_class=C.PROCESS.string,
+        state_model_attribute=A.PROCESS.string,
+    )
+    mappers = [
+        _mapper(1, C.STATIONARY_RESOURCE.string),
+        _mapper(2, C.STATIONARY_RESOURCE.string),
+        process_mapper,
+    ]
+    log = _event_log(
+        MOVER_STATION_EVENTS,
+        {process_mapper.get_new_column_name(): ["transport"] * 5},
+    )
+    assert SubtypeClassification(mappers).classify_process_subtypes(log) == {}
+
+
 def test_identical_durations_keep_the_default():
     classification = _classification()
     events = [
