@@ -12,8 +12,10 @@ Usage example:
     pytest -q ofact/twin/state_model/test/test_model.py
 """
 
+from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from ofact.twin.repository_services.persistence import (
@@ -22,6 +24,7 @@ from ofact.twin.repository_services.persistence import (
 )
 from ofact.twin.state_model.basic_elements import DigitalTwinObject
 from ofact.twin.state_model.entities import Part
+from ofact.twin.state_model.model import process_execution_data_type
 
 _T_SHIRT_XLSX = (
     Path(__file__).resolve().parents[4]
@@ -219,3 +222,48 @@ def test_a_duplicate_has_the_same_identifications_but_own_objects(state_model):
         for original in state_model.get_all_resources()
         for copied in duplicate.get_all_resources()
     )
+
+
+def test_consideration_period_ignores_missing_end_times(state_model, monkeypatch):
+    process_executions = np.array(
+        [
+            (
+                np.datetime64("2026-12-07T07:00"),
+                np.datetime64("2026-12-07T08:00"),
+                None,
+                None,
+            ),
+            (np.datetime64("2026-12-07T09:00"), np.datetime64("NaT"), None, None),
+        ],
+        dtype=process_execution_data_type,
+    )
+    monkeypatch.setattr(state_model, "process_executions", process_executions)
+
+    assert state_model.get_consideration_period() == (
+        datetime(2026, 12, 7, 7, 0),
+        datetime(2026, 12, 7, 8, 0),
+    )
+
+
+def test_capacity_utilization_ignores_a_missing_last_end_time(
+    state_model, monkeypatch
+):
+    process_executions = np.array(
+        [
+            (
+                np.datetime64("2026-12-07T07:00"),
+                np.datetime64("2026-12-07T08:00"),
+                None,
+                None,
+            ),
+            (np.datetime64("2026-12-07T09:00"), np.datetime64("NaT"), None, None),
+        ],
+        dtype=process_execution_data_type,
+    )
+    monkeypatch.setattr(state_model, "process_executions", process_executions)
+    names = [resource.name for resource in state_model.get_all_resources()]
+
+    utilization = state_model.get_resource_capacity_utilization_dict(names)
+
+    assert utilization
+    assert not any(np.isnan(value) for value in utilization.values())

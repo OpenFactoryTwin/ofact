@@ -881,16 +881,25 @@ class StateModel:
             process_controller.update_initial()
 
     def get_consideration_period(self) -> tuple[datetime, datetime]:
-        """Return the consideration period of the ..."""
-        if self.process_executions.size == 0:
-            return datetime.now(), datetime.now()
-        first_execution_np = self.process_executions[
-            "Executed Start Time"
-        ].min()  # ToDo: datetime?
-        last_execution_np = self.process_executions["Executed End Time"].max()
+        """Return the consideration period of the ProcessExecutions.
 
-        first_execution = convert_to_datetime(first_execution_np)
-        last_execution = convert_to_datetime(last_execution_np)
+        Missing times (NaT, e.g. a ProcessExecution without end time) are
+        ignored; without any end time the latest start time ends the period.
+
+        Returns:
+            The earliest start time and the latest end time.
+        """
+        start_times = self.process_executions["Executed Start Time"]
+        end_times = self.process_executions["Executed End Time"]
+        start_times = start_times[~np.isnat(start_times)]
+        end_times = end_times[~np.isnat(end_times)]
+        if start_times.size == 0:
+            return datetime.now(), datetime.now()
+        if end_times.size == 0:
+            end_times = start_times
+
+        first_execution = convert_to_datetime(start_times.min())
+        last_execution = convert_to_datetime(end_times.max())
 
         return first_execution, last_execution
 
@@ -2855,7 +2864,12 @@ class StateModel:
             return []
 
         start_time = self.process_executions[0]["Executed Start Time"]
-        end_time = self.process_executions[-1]["Executed End Time"]
+        # a ProcessExecution without end time (NaT) would make every value NaN
+        end_times = self.process_executions["Executed End Time"]
+        end_times = end_times[~np.isnat(end_times)]
+        if end_times.size == 0:
+            return [0.0] * len(relevant_resources)
+        end_time = end_times[-1]
 
         utilization_lst = [
             round(float(resource.get_utilization(start_time, end_time)), 2) * 100
