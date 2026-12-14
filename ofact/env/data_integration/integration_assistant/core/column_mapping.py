@@ -172,7 +172,7 @@ _RESOURCE_CLASSES = frozenset(
 )
 # classes that can name the main object of a source, most specific first
 _ANCHOR_TIERS: tuple[frozenset[str], ...] = (
-    frozenset({EventLogStandardClasses.EXECUTION.name}),
+    frozenset({EventLogStandardClasses.PROCESS_EXECUTION.name}),
     frozenset({EventLogStandardClasses.ORDER.name}),
     _RESOURCE_CLASSES,
     frozenset({EventLogStandardClasses.PART.name}),
@@ -180,7 +180,7 @@ _ANCHOR_TIERS: tuple[frozenset[str], ...] = (
 # attribute name -> classes of the object it describes (ADR 0060)
 _OWNER_CLASSES: dict[str, frozenset[str]] = {
     **{
-        m.name: frozenset({EventLogStandardClasses.EXECUTION.name})
+        m.name: frozenset({EventLogStandardClasses.PROCESS_EXECUTION.name})
         for m in EventLogProcessExecutionAttributes
     },
     **{

@@ -36,7 +36,7 @@ columns:
   MG: true
   DI: true
   identification: 1
-  class: EXECUTION
+  class: PROCESS_EXECUTION
   reference identification: null
   attribute: .nan
   value: null
@@ -261,7 +261,7 @@ columns:
   MG: true
   DI: true
   identification: 10
-  class: EXECUTION
+  class: PROCESS_EXECUTION
   reference identification: '1'
   attribute: RESULTING_QUALITY
   value: null

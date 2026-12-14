@@ -116,7 +116,7 @@ def _check_start_or_end_event(df):
     """Heuristic: each execution id appears ~twice (a start AND an end row),
     so unique ids ≈ half of all rows (within a 10% tolerance)."""
     execution_column_name = _get_column_name(
-        df.columns, EventLogStandardClasses.EXECUTION.string
+        df.columns, EventLogStandardClasses.PROCESS_EXECUTION.string
     )
     if execution_column_name is None:
         raise Exception("Execution ID should be specified")
@@ -139,7 +139,7 @@ def _check_start_and_end_event(df):
     """Heuristic: each execution id appears ~once (row is start of one and end
     of another execution), so unique ids ≈ all rows (within a 10% tolerance)."""
     execution_column_name = _get_column_name(
-        df.columns, EventLogStandardClasses.EXECUTION.string
+        df.columns, EventLogStandardClasses.PROCESS_EXECUTION.string
     )
 
     execution_id_s = df[execution_column_name].dropna()
@@ -308,7 +308,7 @@ class TablePreparation:
 
         # --- execution columns + every column describing the leading (PLAN) execution ---
         ctx._execution_id_columns = _get_column_names(
-            columns, EventLogStandardClasses.EXECUTION.string
+            columns, EventLogStandardClasses.PROCESS_EXECUTION.string
         )
         ctx._col_execution_id = self._resolve_leading_execution_id_column(
             ctx._execution_id_columns

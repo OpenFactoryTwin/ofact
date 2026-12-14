@@ -67,6 +67,8 @@ deduplicate_on_right_key : bool   default False
     False → keep all matches (row count may grow).
 """
 
+# This file was developed with AI assistance.
+
 from __future__ import annotations
 
 import logging
@@ -88,7 +90,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # ── EXECUTION-class marker ────────────────────────────────────────────────────
-_EXECUTION_CLASS: str = EventLogStandardClasses.EXECUTION.string  # "ProcessExecution'"
+_EXECUTION_CLASS: str = (
+    EventLogStandardClasses.PROCESS_EXECUTION.string
+)  # "ProcessExecution'"
 
 
 def _is_execution_mapping(mapping: DataEntryMapping) -> bool:

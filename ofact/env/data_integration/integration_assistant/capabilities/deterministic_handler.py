@@ -231,7 +231,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
                 "instance id",
             }
         ),
-        state_model_class=EventLogStandardClasses.EXECUTION.string,
+        state_model_class=EventLogStandardClasses.PROCESS_EXECUTION.string,
         state_model_attribute=None,
         handling=None,
         confidence=0.75,
@@ -257,7 +257,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
                 "gestartet",
             }
         ),
-        state_model_class=EventLogStandardClasses.EXECUTION.string,
+        state_model_class=EventLogStandardClasses.PROCESS_EXECUTION.string,
         state_model_attribute=EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string,
         handling=None,
         confidence=0.90,
@@ -284,7 +284,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
                 "abgeschlossen",
             }
         ),
-        state_model_class=EventLogStandardClasses.EXECUTION.string,
+        state_model_class=EventLogStandardClasses.PROCESS_EXECUTION.string,
         state_model_attribute=EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string,
         handling=None,
         confidence=0.90,
@@ -304,7 +304,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
                 "ereigniszeit",
             }
         ),
-        state_model_class=EventLogStandardClasses.EXECUTION.string,
+        state_model_class=EventLogStandardClasses.PROCESS_EXECUTION.string,
         state_model_attribute=EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string,
         handling=None,
         confidence=0.72,
@@ -513,7 +513,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
                 "gut schlecht",
             }
         ),
-        state_model_class=EventLogStandardClasses.EXECUTION.string,
+        state_model_class=EventLogStandardClasses.PROCESS_EXECUTION.string,
         state_model_attribute=EventLogProcessExecutionAttributes.RESULTING_QUALITY.string,
         handling=None,
         confidence=0.65,
@@ -738,7 +738,9 @@ class DeterministicMappingHandler:
         has_res_type = EventLogStandardClasses.RESOURCE_TYPE.string in matched_classes
         has_order = EventLogStandardClasses.ORDER.string in matched_classes
         has_process = EventLogStandardClasses.PROCESS.string in matched_classes
-        has_execution = EventLogStandardClasses.EXECUTION.string in matched_classes
+        has_execution = (
+            EventLogStandardClasses.PROCESS_EXECUTION.string in matched_classes
+        )
 
         scores: dict[SourceTypeHint, float] = {
             h: 0.0 for h in SourceTypeHint if h != SourceTypeHint.UNKNOWN

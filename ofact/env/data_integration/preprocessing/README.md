@@ -184,7 +184,7 @@ Member .string Description
 ORDER    "Order'"    Order identifier
 CUSTOMER    "Customer'"    Customer identifier
 FEATURE    "Feature'"    Feature identifier
-EXECUTION    "ProcessExecution'"    Execution event
+PROCESS_EXECUTION    "ProcessExecution'"    Process execution event
 PROCESS    "Process'"    Process (may be derived via CLASSIFY_SUBTYPE)
 VALUE_ADDED_PROCESS    "ValueAddedProcess'"    Value-adding process (subtype of Process)
 STATIONARY_RESOURCE    "StationaryResource'"    Fixed resource — machine, workstation

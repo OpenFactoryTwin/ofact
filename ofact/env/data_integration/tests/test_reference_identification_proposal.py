@@ -75,7 +75,7 @@ def _row(ident, cls=None, attribute=None, external=None, reference=None):
 
 def test_a_reference_set_by_the_user_is_kept():
     rows = [
-        _row(1, "EXECUTION"),
+        _row(1, "PROCESS_EXECUTION"),
         _row(2, attribute="EXECUTION_START_TIME", reference=7),
     ]
 
@@ -84,8 +84,8 @@ def test_a_reference_set_by_the_user_is_kept():
 
 def test_two_main_object_columns_give_no_proposal():
     rows = [
-        _row(1, "EXECUTION"),
-        _row(2, "EXECUTION"),
+        _row(1, "PROCESS_EXECUTION"),
+        _row(2, "PROCESS_EXECUTION"),
         _row(3, attribute="EXECUTION_START_TIME"),
     ]
 
@@ -94,7 +94,7 @@ def test_two_main_object_columns_give_no_proposal():
 
 def test_an_attribute_of_another_object_references_that_object():
     rows = [
-        _row(1, "EXECUTION"),
+        _row(1, "PROCESS_EXECUTION"),
         _row(2, "ORDER"),
         _row(3, attribute="ORDER_DATE"),
     ]
@@ -104,7 +104,7 @@ def test_an_attribute_of_another_object_references_that_object():
 
 def test_a_type_column_follows_the_resource_with_the_same_empty_cells():
     rows = [
-        _row(1, "EXECUTION", external="id"),
+        _row(1, "PROCESS_EXECUTION", external="id"),
         _row(2, "STATIONARY_RESOURCE", external="machine a"),
         _row(3, "STATIONARY_RESOURCE", external="machine b"),
         _row(4, "RESOURCE_TYPE", "ENTITY_TYPE", external="type b"),
@@ -119,7 +119,7 @@ def test_a_type_column_follows_the_resource_with_the_same_empty_cells():
 
 def test_a_type_column_without_source_rows_gets_no_proposal():
     rows = [
-        _row(1, "EXECUTION"),
+        _row(1, "PROCESS_EXECUTION"),
         _row(2, "STATIONARY_RESOURCE"),
         _row(3, "STATIONARY_RESOURCE"),
         _row(4, "RESOURCE_TYPE", "ENTITY_TYPE"),
@@ -131,7 +131,7 @@ def test_a_type_column_without_source_rows_gets_no_proposal():
 def test_execution_attributes_without_an_execution_column_give_no_anchor():
     rows = [
         _row(1, "ORDER"),
-        _row(2, "EXECUTION", "EXECUTION_START_TIME"),
+        _row(2, "PROCESS_EXECUTION", "EXECUTION_START_TIME"),
         _row(3, "STATIONARY_RESOURCE"),
     ]
 

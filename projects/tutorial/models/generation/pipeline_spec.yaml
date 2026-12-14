@@ -46,7 +46,7 @@ columns:
   MG: true
   DI: true
   identification: 11
-  class: EXECUTION
+  class: PROCESS_EXECUTION
   reference identification: .nan
   attribute: .nan
   value: null

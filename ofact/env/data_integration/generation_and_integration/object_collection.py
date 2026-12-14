@@ -778,7 +778,7 @@ class ObjectLevelPhase:
             process_column_names = [
                 c
                 for c in ctx._process_columns_all
-                if EventLogStandardClasses.EXECUTION.string not in c
+                if EventLogStandardClasses.PROCESS_EXECUTION.string not in c
             ]
             if len(process_column_names) > 1:
                 raise Exception("More than one process column found")
@@ -865,7 +865,7 @@ class ObjectLevelPhase:
             process_column_names = [
                 c
                 for c in ctx._process_columns_all
-                if EventLogStandardClasses.EXECUTION.string not in c
+                if EventLogStandardClasses.PROCESS_EXECUTION.string not in c
             ]
             if len(process_column_names) > 1:
                 raise Exception("More than one process column found")
@@ -951,7 +951,7 @@ class ObjectLevelPhase:
         process_columns = [
             c
             for c in ctx._process_columns_all
-            if EventLogStandardClasses.EXECUTION.string not in c
+            if EventLogStandardClasses.PROCESS_EXECUTION.string not in c
         ]
         process_id_column_names = (
             self._columns_referencing(process_columns, identification)
@@ -1353,7 +1353,10 @@ class ObjectLevelPhase:
         """Process name from the first non-execution process column that carries a value; default fallback otherwise."""
         process_name = "Standard" + self.ctx.source_name
         for process_id_column_name in context.process_id_column_names:
-            if EventLogStandardClasses.EXECUTION.string in process_id_column_name:
+            if (
+                EventLogStandardClasses.PROCESS_EXECUTION.string
+                in process_id_column_name
+            ):
                 continue
             if process_id_column_name in last_event_row:
                 value = last_event_row[process_id_column_name]

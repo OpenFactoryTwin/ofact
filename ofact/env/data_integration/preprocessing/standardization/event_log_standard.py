@@ -79,7 +79,10 @@ class EventLogStandardClasses(EventLogStandard):
     CUSTOMER = ("Customer'", "Unique identifier for an customer.")
     FEATURE = ("Feature'", "Unique identifier for a feature.")
 
-    EXECUTION = ("ProcessExecution'", "Unique identifier for an execution event.")
+    PROCESS_EXECUTION = (
+        "ProcessExecution'",
+        "Unique identifier for an execution event.",
+    )
     PROCESS = (
         "Process'",
         "Unique identifier for a process"

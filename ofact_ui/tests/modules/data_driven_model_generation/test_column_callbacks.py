@@ -1107,7 +1107,7 @@ def _col_row(ident, cls=None, attribute=None, reference=None, source="executions
 
 
 def test_proposed_rows_reference_a_main_object_mapped_by_the_user():
-    anchor = _col_row(11, "EXECUTION")
+    anchor = _col_row(11, "PROCESS_EXECUTION")
     start = _col_row(12, attribute="EXECUTION_START_TIME")
     rows = [anchor, start]
 
@@ -1120,7 +1120,7 @@ def test_proposed_rows_reference_a_main_object_mapped_by_the_user():
 def test_rows_of_the_user_keep_their_empty_reference():
     own = _col_row(12, attribute="EXECUTION_END_TIME")
     start = _col_row(13, attribute="EXECUTION_START_TIME")
-    rows = [_col_row(11, "EXECUTION"), own, start]
+    rows = [_col_row(11, "PROCESS_EXECUTION"), own, start]
 
     column_callbacks.with_proposed_references(rows, "executions", [start], [])
 
