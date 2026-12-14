@@ -206,6 +206,14 @@ _OWNER_CLASSES: dict[str, frozenset[str]] = {
     **{m.name: _RESOURCE_CLASSES for m in EventLogResourceAttributes},
 }
 _ENTITY_ATTRIBUTES = frozenset(m.name for m in EventLogEntityAttributes)
+# type classes describe another object of the row, like an entity attribute
+_TYPE_CLASSES = frozenset(
+    {
+        EventLogStandardClasses.ENTITY_TYPE.name,
+        EventLogStandardClasses.RESOURCE_TYPE.name,
+        EventLogStandardClasses.PART_TYPE.name,
+    }
+)
 
 
 def _records(path: Path, skiprows: Optional[int]) -> list[dict]:
@@ -311,8 +319,9 @@ def propose_reference_identifications(
     The anchor (the single column naming the source's main object, e.g. the
     ProcessExecution) references nothing; object columns and attributes of the
     anchor reference the anchor; an attribute of another object references
-    that object's column; an entity attribute (e.g. a type column) references
-    the object column with the same empty cells in the source rows. Rows that
+    that object's column; an entity attribute or a type column (with or
+    without attribute) references the object column with the same empty
+    cells in the source rows. Rows that
     already hold a reference, and every unclear case, get no proposal.
 
     Args:
@@ -337,7 +346,7 @@ def propose_reference_identifications(
         ):
             continue
         attribute = row.get("attribute") if _cell_set(row.get("attribute")) else None
-        if attribute in _ENTITY_ATTRIBUTES:
+        if attribute in _ENTITY_ATTRIBUTES or row.get("class") in _TYPE_CLASSES:
             target = _described_row(row, rows, records)
         elif (
             attribute in _OWNER_CLASSES

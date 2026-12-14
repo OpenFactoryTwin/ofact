@@ -136,3 +136,18 @@ def test_execution_attributes_without_an_execution_column_give_no_anchor():
     ]
 
     assert propose_reference_identifications(rows) == {}
+
+
+def test_a_type_column_without_attribute_follows_its_resource():
+    rows = [
+        _row(1, "PROCESS_EXECUTION", external="id"),
+        _row(2, "STATIONARY_RESOURCE", external="machine a"),
+        _row(3, "STATIONARY_RESOURCE", external="machine b"),
+        _row(4, "RESOURCE_TYPE", external="type b"),
+    ]
+    records = [
+        {"id": "1", "machine a": "m1", "machine b": "", "type b": ""},
+        {"id": "2", "machine a": "m1", "machine b": "m2", "type b": "t2"},
+    ]
+
+    assert propose_reference_identifications(rows, records)[4] == 3
