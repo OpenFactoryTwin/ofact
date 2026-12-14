@@ -283,13 +283,25 @@ def with_handling(row: dict, tokens: list) -> dict:
     }
 
 
+def interactive_subtype_token() -> dict:
+    """The CLASSIFY_SUBTYPE token the UI writes: with the interactive review.
+
+    A subtype classification set in the UI pauses the pipeline for the
+    subtype review by default (user, 2026-12-08; ADR 0041 parameter).
+
+    Returns:
+        ``{"CLASSIFY_SUBTYPE": {"interactive": True}}``
+    """
+    return {EventLogSpecialHandling.CLASSIFY_SUBTYPE.string: {"interactive": True}}
+
+
 def with_resource_classification(rows: list[dict] | None) -> list[dict] | None:
     """Rows mapped to the generic RESOURCE get the subtype classification.
 
     The generic Resource never enters the State Model; its resources are
     always classified into Stationary / NonStationaryResource, so the row
     shows the CLASSIFY_SUBTYPE token (user, 2026-12-02; the data integration
-    adds it in any case).
+    adds it in any case), written with the interactive review.
 
     Args:
         rows: Column-table records.
@@ -304,7 +316,7 @@ def with_resource_classification(rows: list[dict] | None) -> list[dict] | None:
         if (row or {}).get("class") == EventLogStandardClasses.RESOURCE.name:
             tokens = handling_tokens(row)
             if not any(split_special_handling_entry(t)[0] == token for t in tokens):
-                row = with_handling(row, tokens + [token])
+                row = with_handling(row, tokens + [interactive_subtype_token()])
                 changed = True
         result.append(row)
     return result if changed else None

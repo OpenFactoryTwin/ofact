@@ -94,6 +94,7 @@ from ..utils.dataframe_utils import (
     from_records,
     handling_records_for_save,
     handling_tokens,
+    interactive_subtype_token,
     next_identification,
     note_styles,
     parse_handling,
@@ -423,7 +424,9 @@ def merge_handling_tokens(old: list, selected: list[str]) -> list:
 
     Parameterized tokens (dicts) survive as long as their name stays
     selected; a bare EXTRACT_VALUE is never written (it needs a pattern,
-    ADR 0014) — selecting it only opens the extraction dialog.
+    ADR 0014) — selecting it only opens the extraction dialog. A newly
+    selected CLASSIFY_SUBTYPE is written with the interactive review; one
+    already in the cell keeps its form.
 
     Args:
         old: Tokens currently in the cell (``parse_handling`` result).
@@ -436,6 +439,14 @@ def merge_handling_tokens(old: list, selected: list[str]) -> list:
     kept = [t for t in old if isinstance(t, dict) and next(iter(t)) in keys]
     kept_keys = {next(iter(t)) for t in kept}
     plain = [s for s in selected if s and s != "EXTRACT_VALUE" and s not in kept_keys]
+    bare_before = {t for t in old if isinstance(t, str)}
+    subtype_token = interactive_subtype_token()
+    plain = [
+        subtype_token
+        if name in subtype_token and name not in bare_before
+        else name
+        for name in plain
+    ]
     return plain + kept
 
 

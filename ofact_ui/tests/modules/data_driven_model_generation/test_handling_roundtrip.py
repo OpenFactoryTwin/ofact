@@ -68,7 +68,10 @@ def test_a_row_set_to_the_generic_resource_shows_the_subtype_classification():
         ]
     )
 
-    assert handling_tokens(rows[0]) == ["ffill", "CLASSIFY_SUBTYPE"]
+    assert handling_tokens(rows[0]) == [
+        "ffill",
+        {"CLASSIFY_SUBTYPE": {"interactive": True}},
+    ]
     assert rows[0]["special_handling"] == "ffill, CLASSIFY_SUBTYPE"
     assert handling_tokens(rows[1]) == []
 
@@ -81,3 +84,26 @@ def test_a_generic_resource_with_its_classification_changes_nothing():
     rows = [{"class": "RESOURCE", "special_handling": "CLASSIFY_SUBTYPE"}]
 
     assert with_resource_classification(rows) is None
+
+
+def test_a_newly_selected_subtype_classification_is_interactive():
+    from ofact_ui.modules.data_driven_model_generation.callbacks.column_callbacks import (
+        merge_handling_tokens,
+    )
+
+    tokens = merge_handling_tokens(["ffill"], ["ffill", "CLASSIFY_SUBTYPE"])
+
+    assert tokens == ["ffill", {"CLASSIFY_SUBTYPE": {"interactive": True}}]
+
+
+def test_an_existing_subtype_classification_keeps_its_form():
+    from ofact_ui.modules.data_driven_model_generation.callbacks.column_callbacks import (
+        merge_handling_tokens,
+    )
+
+    bare = merge_handling_tokens(["CLASSIFY_SUBTYPE"], ["CLASSIFY_SUBTYPE"])
+    off = {"CLASSIFY_SUBTYPE": {"interactive": False}}
+    kept = merge_handling_tokens([off], ["CLASSIFY_SUBTYPE"])
+
+    assert bare == ["CLASSIFY_SUBTYPE"]
+    assert kept == [off]
