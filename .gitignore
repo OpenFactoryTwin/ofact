@@ -14,3 +14,6 @@ docs/source/build/
 # factory_visualization React bundle & npm (FV build tooling only)
 ofact_ui/modules/factory_visualization/react/dist/
 ofact_ui/modules/factory_visualization/react/node_modules/
+
+# Local backups and snapshots
+.local/
