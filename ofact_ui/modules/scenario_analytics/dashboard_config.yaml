@@ -27,9 +27,9 @@ project:
 project_structure:
   # v1 main.py is no longer run from Scenario Analytics (E-022 T-0186)
   required_files: []
+  # models/state/resource is optional: it only holds Availability Plan files
   required_folders:
     - "models/state"
-    - "models/state/resource"
 
 
 # ── Workspace navigation ──────────────────────────────────────────────────────

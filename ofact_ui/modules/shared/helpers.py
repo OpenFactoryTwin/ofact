@@ -85,9 +85,7 @@ def get_scenario_path(projects_base: Path, settings_state: dict):
 def validate_project_structure(scenario_path: Path, config: dict) -> tuple:
     required = config.get("project_structure", {})
     req_files = required.get("required_files", [])
-    req_folders = required.get(
-        "required_folders", ["models/state", "models/state/resource"]
-    )
+    req_folders = required.get("required_folders", ["models/state"])
 
     missing = []
     for f in req_files:

@@ -144,6 +144,14 @@ class Schedule:
                     resources = self._state_model.get_passive_moving_resources()
                 case "WorkStation":
                     resources = self._state_model.get_work_stations()
+                case "Storage":
+                    resources = self._state_model.get_storages()
+                case "Warehouse":
+                    resources = self._state_model.get_warehouses()
+                case "ConveyorBelt":
+                    resources = self._state_model.get_conveyor_belts()
+                case "NonStationaryResource":
+                    resources = self._state_model.get_non_stationary_resources()
                 case _:
                     raise NotImplementedError(
                         f"Resource type {reference_resource_type} is not implemented."

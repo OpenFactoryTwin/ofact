@@ -248,6 +248,23 @@ def test_reference_types_absent_in_the_model_take_the_default(plan_only_model):
     assert len(scenario_kpis.get_schedule_dataframe(schedule, "PLAN")) == 120
 
 
+def test_every_offered_reference_type_builds_a_schedule(plan_only_model):
+    every_type = [
+        "WorkStation",
+        "StationaryResource",
+        "Storage",
+        "Warehouse",
+        "ConveyorBelt",
+        "NonStationaryResource",
+        "ActiveMovingResource",
+        "PassiveMovingResource",
+    ]
+    schedule = scenario_kpis.get_schedule(
+        plan_only_model, reference_resource_types=every_type, event_type="PLAN"
+    )
+    assert len(scenario_kpis.get_schedule_dataframe(schedule, "PLAN")) > 0
+
+
 def test_shown_resources_absent_in_the_model_show_all(plan_only_model):
     utilization = scenario_kpis.create_utilization_chart(
         plan_only_model, shown_resources=["Screen Printer"]
