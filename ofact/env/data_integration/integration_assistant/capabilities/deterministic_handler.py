@@ -40,6 +40,8 @@ Extensibility:
     to override or extend DEFAULT_PATTERNS for project-specific column naming.
 """
 
+# This file was developed with AI assistance.
+
 from __future__ import annotations
 
 import logging
@@ -57,7 +59,7 @@ from ofact.env.data_integration.integration_assistant.sources.knowledge_source_a
     SourceSummary,
 )
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogStandardAttributes,
+    EventLogProcessExecutionAttributes,
     EventLogStandardClasses,
     EventLogStandardHandling,
 )
@@ -111,7 +113,7 @@ class ColumnPattern:
         state_model_class:     DataEntryMapping.state_model_class value.
                                Must be one of EventLogStandardClasses.*.string.
         state_model_attribute: DataEntryMapping.state_model_attribute value.
-                               Must be one of EventLogStandardAttributes.*.string.
+                               Must be one of the attribute strings (EVENT_LOG_ATTRIBUTE_CLASSES).
         handling:              DataEntryMapping.handling value.
                                Must be one of EventLogStandardHandling.*.string.
         confidence:            Base confidence (0.0 – 1.0) on a keyword match.
@@ -256,7 +258,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
             }
         ),
         state_model_class=EventLogStandardClasses.EXECUTION.string,
-        state_model_attribute=EventLogStandardAttributes.EXECUTION_START_TIME.string,
+        state_model_attribute=EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string,
         handling=None,
         confidence=0.90,
         mandatory=True,
@@ -283,7 +285,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
             }
         ),
         state_model_class=EventLogStandardClasses.EXECUTION.string,
-        state_model_attribute=EventLogStandardAttributes.EXECUTION_END_TIME.string,
+        state_model_attribute=EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string,
         handling=None,
         confidence=0.90,
         mandatory=True,
@@ -303,7 +305,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
             }
         ),
         state_model_class=EventLogStandardClasses.EXECUTION.string,
-        state_model_attribute=EventLogStandardAttributes.EVENT_TIME_SINGLE.string,
+        state_model_attribute=EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string,
         handling=None,
         confidence=0.72,
         mandatory=True,
@@ -441,7 +443,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
             }
         ),
         state_model_class=EventLogStandardClasses.STATIONARY_RESOURCE.string,
-        state_model_attribute=EventLogStandardAttributes.ORIGIN.string,
+        state_model_attribute=EventLogProcessExecutionAttributes.ORIGIN.string,
         handling=None,
         confidence=0.75,
         mandatory=False,
@@ -463,7 +465,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
             }
         ),
         state_model_class=EventLogStandardClasses.STATIONARY_RESOURCE.string,
-        state_model_attribute=EventLogStandardAttributes.DESTINATION.string,
+        state_model_attribute=EventLogProcessExecutionAttributes.DESTINATION.string,
         handling=None,
         confidence=0.75,
         mandatory=False,
@@ -512,7 +514,7 @@ DEFAULT_PATTERNS: list[ColumnPattern] = [
             }
         ),
         state_model_class=EventLogStandardClasses.EXECUTION.string,
-        state_model_attribute=EventLogStandardAttributes.RESULTING_QUALITY.string,
+        state_model_attribute=EventLogProcessExecutionAttributes.RESULTING_QUALITY.string,
         handling=None,
         confidence=0.65,
         mandatory=False,
@@ -715,13 +717,16 @@ class DeterministicMappingHandler:
 
         # ── Shorthand signals ─────────────────────────────────────────────────
         has_start = (
-            EventLogStandardAttributes.EXECUTION_START_TIME.string in matched_attributes
+            EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string
+            in matched_attributes
         )
         has_end = (
-            EventLogStandardAttributes.EXECUTION_END_TIME.string in matched_attributes
+            EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string
+            in matched_attributes
         )
         has_ts = (
-            EventLogStandardAttributes.EVENT_TIME_SINGLE.string in matched_attributes
+            EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string
+            in matched_attributes
         )
         has_time = has_start or has_end or has_ts
 

@@ -256,21 +256,38 @@ All enums inherit `EventLogStandard` and expose two extra attributes:
 | `ENTITY_TYPE`             | `"EntityType'"`            | Generic entity type                             |
 | `EVENT_TYPE`              | `"EventType'"`             | Event type (TODO: should be an attribute)       |
 
-### `EventLogStandardAttributes`
+Attributes are grouped by domain object (ADR 0060); `EVENT_LOG_ATTRIBUTE_CLASSES`
+lists every attribute class and `attribute_from_string` resolves a member name across
+them.
+
+### `EventLogProcessExecutionAttributes`
 
 | Member                 | `.string`                | Description                                      |
 |------------------------|--------------------------|--------------------------------------------------|
 | `PROCESS`              | `"process"`              | Process of an execution                          |
-| `ENTITY_TYPE`          | `"entity_type"`          | Entity type                                      |
-| `SITUATED_IN`          | `"situated_in"`          | Reference / parent resource                      |
 | `EVENT_TIME_SINGLE`    | `"event_time_single"`    | Single event timestamp (used XOR with start/end) |
 | `EVENT_TIME_TRACE`     | `"event_time_trace"`     | Trace timestamp (used OR with start/end)         |
 | `EXECUTION_START_TIME` | `"executed_start_time"`  | Execution start (used XOR with single time)      |
 | `EXECUTION_END_TIME`   | `"executed_end_time"`    | Execution end (used XOR with single time)        |
+| `EVENT_TYPE`           | `"event_type"`           | Type of the process execution event              |
+| `CONNECTED_PROCESS_EXECUTION` | `"connected_process_execution"` | Counterpart execution (ACTUAL -> PLAN) |
 | `ORIGIN`               | `"origin"`               | Origin resource identifier                       |
 | `DESTINATION`          | `"destination"`          | Destination resource identifier                  |
+| `MAIN_RESOURCE`        | `"main_resource"`        | Main resource of the execution                   |
 | `RESULTING_QUALITY`    | `"resulting_quality"`    | Quality of the execution result                  |
-| `INDIVIDUAL_ATTRIBUTE` | `"Individual Attribute"` | Any individual object attribute                  |
+
+### `EventLogEntityAttributes`
+
+| Member        | `.string`       | Description                 |
+|---------------|-----------------|-----------------------------|
+| `ENTITY_TYPE` | `"entity_type"` | Entity type                 |
+| `SITUATED_IN` | `"situated_in"` | Reference / parent resource |
+
+### `EventLogGeneralAttributes`
+
+| Member                 | `.string`                | Description                                     |
+|------------------------|--------------------------|-------------------------------------------------|
+| `INDIVIDUAL_ATTRIBUTE` | `"Individual Attribute"` | Individual attribute, usable for every object   |
 
 ### `EventLogOrderAttributes`
 
@@ -802,7 +819,8 @@ CNC_02,Area_B
 from ofact.env.data_integration.preprocessing.data_entry_mapping import DataEntryMapping
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
     EventLogStandardClasses as C,
-    EventLogStandardAttributes as A,
+    EventLogProcessExecutionAttributes as A,
+    EventLogEntityAttributes as E,
 )
 
 NO_REPLACE = (None, None)  # always required; (None, None) = no-op
@@ -863,7 +881,7 @@ master_mappers = [
     DataEntryMapping(
         external_name="Workshop",
         state_model_class=C.STATIONARY_RESOURCE.string,
-        state_model_attribute=A.SITUATED_IN.string,  # "situated_in"
+        state_model_attribute=E.SITUATED_IN.string,  # "situated_in"
         replacing=NO_REPLACE,
     ),
 ]

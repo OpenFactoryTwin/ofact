@@ -1,4 +1,5 @@
 ### SPDX-License-Identifier: Apache-2.0
+# This file was developed with AI assistance.
 
 """
 ### IntegrationSession — Multi-Step Workflow and Pipeline Export
@@ -44,8 +45,9 @@ from ofact.env.data_integration.integration_assistant.sources.knowledge_source_a
 from ofact.env.data_integration.helper import load_blocks_defaults
 from ofact.env.data_integration.preprocessing.data_entry_mapping import DataEntryMapping
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogOrderAttributes,
-    EventLogStandardAttributes,
+    EVENT_LOG_ATTRIBUTE_CLASSES,
+    attribute_from_string,
+    EventLogResourceAttributes,
     EventLogStandardClasses,
     EventLogStandardHandling,
 )
@@ -56,8 +58,12 @@ logger = logging.getLogger(__name__)
 ### ── Vocabulary reverse maps ────────────────────────────────────────────────────
 
 _CLASS_STR_TO_NAME: dict[str, str] = {m.string: m.name for m in EventLogStandardClasses}
+# Resource attributes are not offered to the agent
+_AGENT_ATTRIBUTE_CLASSES = tuple(
+    c for c in EVENT_LOG_ATTRIBUTE_CLASSES if c is not EventLogResourceAttributes
+)
 _ATTR_STR_TO_NAME: dict[str, str] = {
-    m.string: m.name for m in (*EventLogStandardAttributes, *EventLogOrderAttributes)
+    m.string: m.name for c in _AGENT_ATTRIBUTE_CLASSES for m in c
 }
 _HANDLING_STR_TO_NAME: dict[str, str] = {
     m.string: m.name for m in EventLogStandardHandling
@@ -81,13 +87,11 @@ def _to_excel_attr(value: Optional[str]) -> Optional[str]:
         return None
     if value in _ATTR_STR_TO_NAME:
         return _ATTR_STR_TO_NAME[value]
-    for enum_cls in (EventLogStandardAttributes, EventLogOrderAttributes):
-        try:
-            enum_cls[value]
-            return value
-        except KeyError:
-            continue
-    return None
+    try:
+        attribute_from_string(value, _AGENT_ATTRIBUTE_CLASSES)
+        return value
+    except KeyError:
+        return None
 
 
 def _to_excel_handling(value: Optional[str]) -> Optional[str]:
@@ -317,7 +321,8 @@ class IntegrationSession:
         proposal = self._pending.get(source_name)
         if proposal is None:
             logger.warning(
-                "IntegrationSession.refine_column: '%s' not in pending queue.", source_name
+                "IntegrationSession.refine_column: '%s' not in pending queue.",
+                source_name,
             )
             return None
 
@@ -366,7 +371,8 @@ class IntegrationSession:
         proposal = self._pending.get(source_name)
         if proposal is None:
             logger.warning(
-                "IntegrationSession.set_column_proposals: '%s' not in pending.", source_name
+                "IntegrationSession.set_column_proposals: '%s' not in pending.",
+                source_name,
             )
             return False
         if not isinstance(proposal, MappingProposal):
@@ -397,7 +403,9 @@ class IntegrationSession:
         names = list(self._pending.keys())
         for name in names:
             self.confirm_proposal(name)
-        logger.info("IntegrationSession.confirm_all: %d proposal(s) confirmed.", len(names))
+        logger.info(
+            "IntegrationSession.confirm_all: %d proposal(s) confirmed.", len(names)
+        )
         return len(names)
 
     def unconfirm_proposal(self, source_name: str) -> bool:

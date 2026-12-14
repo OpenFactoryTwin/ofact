@@ -33,7 +33,9 @@ from typing import Optional
 import pandas as pd
 
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogStandardAttributes,
+    EventLogEntityAttributes,
+    EventLogGeneralAttributes,
+    EventLogProcessExecutionAttributes,
     EventLogOrderAttributes,
     EventLogStandardClasses,
     EventLogStandardHandling,
@@ -99,13 +101,14 @@ def _nan_to_none(attribute_values):
 def _check_event_single(columns):
     return _check_in_columns(
         columns,
-        possible_column_name=EventLogStandardAttributes.EVENT_TIME_SINGLE.string,
+        possible_column_name=EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string,
     )
 
 
 def _check_event_trace(columns):
     return _check_in_columns(
-        columns, possible_column_name=EventLogStandardAttributes.EVENT_TIME_TRACE.string
+        columns,
+        possible_column_name=EventLogProcessExecutionAttributes.EVENT_TIME_TRACE.string,
     )
 
 
@@ -162,10 +165,10 @@ def _first_with_marker(columns, marker) -> Optional[str]:
 def _check_execution(columns):
     """Executed start AND end time present - layout B carries one such pair per execution column."""
     start_columns = _get_column_names(
-        columns, EventLogStandardAttributes.EXECUTION_START_TIME.string
+        columns, EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string
     )
     end_columns = _get_column_names(
-        columns, EventLogStandardAttributes.EXECUTION_END_TIME.string
+        columns, EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string
     )
     return bool(start_columns) and len(start_columns) == len(end_columns)
 
@@ -286,9 +289,9 @@ class TablePreparation:
         located = [
             f"_{attribute.string}_"
             for attribute in (
-                EventLogStandardAttributes.ORIGIN,
-                EventLogStandardAttributes.DESTINATION,
-                EventLogStandardAttributes.MAIN_RESOURCE,
+                EventLogProcessExecutionAttributes.ORIGIN,
+                EventLogProcessExecutionAttributes.DESTINATION,
+                EventLogProcessExecutionAttributes.MAIN_RESOURCE,
             )
         ]
         ctx.resource_id_columns = [
@@ -348,7 +351,7 @@ class TablePreparation:
                 ctx._col_order_numbers_of_product_classes = possible_relations[0]
 
         ctx._individual_attribute_columns = _get_column_names(
-            columns, EventLogStandardAttributes.INDIVIDUAL_ATTRIBUTE.string
+            columns, EventLogGeneralAttributes.INDIVIDUAL_ATTRIBUTE.string
         )
 
         def _first(names):
@@ -449,24 +452,30 @@ class TablePreparation:
                 else _get_column_name(columns, marker)
             )
 
-        ctx._col_event_type = scoped(EventLogStandardAttributes.EVENT_TYPE.string)
+        ctx._col_event_type = scoped(
+            EventLogProcessExecutionAttributes.EVENT_TYPE.string
+        )
         ctx._col_event_time_single = scoped(
-            EventLogStandardAttributes.EVENT_TIME_SINGLE.string
+            EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string
         )
         ctx._col_event_time_trace = scoped(
-            EventLogStandardAttributes.EVENT_TIME_TRACE.string
+            EventLogProcessExecutionAttributes.EVENT_TIME_TRACE.string
         )
         ctx._col_execution_start_time = scoped(
-            EventLogStandardAttributes.EXECUTION_START_TIME.string
+            EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string
         )
         ctx._col_execution_end_time = scoped(
-            EventLogStandardAttributes.EXECUTION_END_TIME.string
+            EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string
         )
-        ctx._col_origin = scoped(EventLogStandardAttributes.ORIGIN.string)
-        ctx._col_destination = scoped(EventLogStandardAttributes.DESTINATION.string)
-        ctx._col_main_resource = scoped(EventLogStandardAttributes.MAIN_RESOURCE.string)
+        ctx._col_origin = scoped(EventLogProcessExecutionAttributes.ORIGIN.string)
+        ctx._col_destination = scoped(
+            EventLogProcessExecutionAttributes.DESTINATION.string
+        )
+        ctx._col_main_resource = scoped(
+            EventLogProcessExecutionAttributes.MAIN_RESOURCE.string
+        )
         ctx._col_resulting_quality = scoped(
-            EventLogStandardAttributes.RESULTING_QUALITY.string
+            EventLogProcessExecutionAttributes.RESULTING_QUALITY.string
         )
 
     def _identification_of(self, column: str) -> Optional[int]:
@@ -499,7 +508,7 @@ class TablePreparation:
         """
         identification = self._identification_of(execution_id_column)
         for column_name in self._get_reference_column_name(identification):
-            if EventLogStandardAttributes.EVENT_TYPE.string in column_name:
+            if EventLogProcessExecutionAttributes.EVENT_TYPE.string in column_name:
                 return resolve_event_type(
                     self.ctx.entry_mapper_dict[column_name].get_value()
                 )
@@ -526,10 +535,10 @@ class TablePreparation:
         ctx = self.ctx
         candidates = []
         for marker in (
-            EventLogStandardAttributes.EVENT_TIME_SINGLE.string,
-            EventLogStandardAttributes.EVENT_TIME_TRACE.string,
-            EventLogStandardAttributes.EXECUTION_START_TIME.string,
-            EventLogStandardAttributes.EXECUTION_END_TIME.string,
+            EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string,
+            EventLogProcessExecutionAttributes.EVENT_TIME_TRACE.string,
+            EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string,
+            EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string,
         ):
             candidates += _get_column_names(ctx.df.columns, marker)
         candidates += [
@@ -624,9 +633,7 @@ class TablePreparation:
             )
         if ctx._individual_attribute_columns:
             ctx._order_individual_attributes = _nan_to_none(
-                first_rows[ctx._individual_attribute_columns].to_dict(
-                    orient="index"
-                )
+                first_rows[ctx._individual_attribute_columns].to_dict(orient="index")
             )
 
     def _aggregate_orders(self, grouped, first_rows) -> pd.DataFrame:
@@ -837,7 +844,7 @@ class TablePreparation:
                 ),
                 "situated_in": self._referenced_column_values(
                     id_column,
-                    EventLogStandardAttributes.SITUATED_IN.string,
+                    EventLogEntityAttributes.SITUATED_IN.string,
                     base,
                     default=None,
                     fill_na=True,
@@ -984,24 +991,24 @@ class TablePreparation:
                 execution_id_column
             )
             event_type_column = _first_with_marker(
-                describing_columns, EventLogStandardAttributes.EVENT_TYPE.string
+                describing_columns, EventLogProcessExecutionAttributes.EVENT_TYPE.string
             )
             time_columns = {
                 "event_time_single_column": _first_with_marker(
                     describing_columns,
-                    EventLogStandardAttributes.EVENT_TIME_SINGLE.string,
+                    EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string,
                 ),
                 "event_time_trace_column": _first_with_marker(
                     describing_columns,
-                    EventLogStandardAttributes.EVENT_TIME_TRACE.string,
+                    EventLogProcessExecutionAttributes.EVENT_TIME_TRACE.string,
                 ),
                 "execution_start_time_column": _first_with_marker(
                     describing_columns,
-                    EventLogStandardAttributes.EXECUTION_START_TIME.string,
+                    EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string,
                 ),
                 "execution_end_time_column": _first_with_marker(
                     describing_columns,
-                    EventLogStandardAttributes.EXECUTION_END_TIME.string,
+                    EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string,
                 ),
             }
 

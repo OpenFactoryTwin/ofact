@@ -17,6 +17,8 @@ classes:
     DataProcessing
 """
 
+# This file was developed with AI assistance.
+
 # Imports Part 1: Standard Imports
 from __future__ import annotations
 
@@ -29,7 +31,7 @@ import pandas as pd
 
 from ofact.env.model_administration import abbreviations
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogStandardAttributes,
+    EventLogProcessExecutionAttributes,
 )
 
 try:
@@ -206,8 +208,10 @@ class StateModelObjectCreation:
             column_name
             for column_name in column_names_sorted
             if (
-                EventLogStandardAttributes.EVENT_TIME_TRACE.string in column_name
-                or EventLogStandardAttributes.EVENT_TIME_SINGLE.string in column_name
+                EventLogProcessExecutionAttributes.EVENT_TIME_TRACE.string
+                in column_name
+                or EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string
+                in column_name
             )
         ]
 
@@ -238,8 +242,10 @@ class StateModelObjectCreation:
             )
 
             if (
-                EventLogStandardAttributes.EVENT_TIME_TRACE.string in column_name
-                or EventLogStandardAttributes.EVENT_TIME_SINGLE.string in column_name
+                EventLogProcessExecutionAttributes.EVENT_TIME_TRACE.string
+                in column_name
+                or EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string
+                in column_name
             ):
                 continue
             # not completed process_executions are not considered ...

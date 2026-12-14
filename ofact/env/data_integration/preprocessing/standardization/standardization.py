@@ -22,7 +22,7 @@ import pandas as pd
 
 from ofact.env.data_integration.preprocessing.data_entry_mapping import DataEntryMapping
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogStandardAttributes,
+    EventLogProcessExecutionAttributes,
 )
 
 
@@ -154,10 +154,10 @@ def _handle_times(event_log):
     2. Handle the time entries to get an uniform datetime output
     """
     time_columns = [
-        EventLogStandardAttributes.EVENT_TIME_SINGLE.string,
-        EventLogStandardAttributes.EVENT_TIME_TRACE.string,
-        EventLogStandardAttributes.EXECUTION_START_TIME.string,
-        EventLogStandardAttributes.EXECUTION_END_TIME.string,
+        EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string,
+        EventLogProcessExecutionAttributes.EVENT_TIME_TRACE.string,
+        EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string,
+        EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string,
     ]
     for time_column in time_columns:
         if time_column not in event_log.columns:
@@ -196,12 +196,14 @@ def _check_event_time_available(event_log_columns):
     ]
 
     if (
-        EventLogStandardAttributes.EVENT_TIME_SINGLE.string not in columns_available
-        and EventLogStandardAttributes.EVENT_TIME_TRACE.string not in columns_available
+        EventLogProcessExecutionAttributes.EVENT_TIME_SINGLE.string
+        not in columns_available
+        and EventLogProcessExecutionAttributes.EVENT_TIME_TRACE.string
+        not in columns_available
         and (
             (
-                EventLogStandardAttributes.EXECUTION_START_TIME.string
-                and EventLogStandardAttributes.EXECUTION_END_TIME.string
+                EventLogProcessExecutionAttributes.EXECUTION_START_TIME.string
+                and EventLogProcessExecutionAttributes.EXECUTION_END_TIME.string
             )
             not in columns_available
         )

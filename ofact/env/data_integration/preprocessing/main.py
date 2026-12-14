@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 from __future__ import annotations
 
 from abc import ABCMeta
@@ -10,9 +11,6 @@ import pandas as pd
 from ofact.env.data_integration.pipeline_module import PipelineModule
 from ofact.env.data_integration.preprocessing.preprocessing.raw_preprocessing import (
     AdapterToRawPreprocessorMapper,
-)
-from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogStandardAttributes,
 )
 from ofact.env.data_integration.preprocessing.aggregation.aggregantion import Aggregator
 from ofact.env.data_integration.interim_results import (

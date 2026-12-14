@@ -35,7 +35,7 @@ from ofact.env.data_integration.preprocessing.data_entry_mapping import (
 )
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
     EventLogStandardClasses as C,
-    EventLogStandardAttributes as A,
+    EventLogProcessExecutionAttributes as A,
 )
 from ofact.env.data_integration.preprocessing.main import SourceDataProcessing
 

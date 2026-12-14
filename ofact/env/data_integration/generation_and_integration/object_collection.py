@@ -37,7 +37,7 @@ from ofact.env.data_integration.config import PipelineType
 from ofact.env.data_integration.errors import PipelineDataError
 from ofact.env.data_integration.interim import InterimResultWriter, InterimStage
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogStandardAttributes,
+    EventLogProcessExecutionAttributes,
     EventLogStandardClasses,
     EventLogResourceAttributes,
 )
@@ -1007,16 +1007,17 @@ class ObjectLevelPhase:
             ),
             process_id_column_names=process_id_column_names,
             resulting_quality_column_name=_first_with_marker(
-                scoped_columns, EventLogStandardAttributes.RESULTING_QUALITY.string
+                scoped_columns,
+                EventLogProcessExecutionAttributes.RESULTING_QUALITY.string,
             ),
             origin_column_name=_first_with_marker(
-                scoped_columns, EventLogStandardAttributes.ORIGIN.string
+                scoped_columns, EventLogProcessExecutionAttributes.ORIGIN.string
             ),
             destination_column_name=_first_with_marker(
-                scoped_columns, EventLogStandardAttributes.DESTINATION.string
+                scoped_columns, EventLogProcessExecutionAttributes.DESTINATION.string
             ),
             main_resource_column_name=_first_with_marker(
-                scoped_columns, EventLogStandardAttributes.MAIN_RESOURCE.string
+                scoped_columns, EventLogProcessExecutionAttributes.MAIN_RESOURCE.string
             ),
             order_id_column_name=order_id_column_names[0],
             number_of_process_executions_name=number_columns[0]

@@ -18,9 +18,9 @@ from typing import Optional
 from ofact.env.data_integration.integration_assistant.core.proposal_base import Proposal
 from ofact.env.data_integration.preprocessing.data_entry_mapping import DataEntryMapping
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogOrderAttributes,
+    EVENT_LOG_ATTRIBUTE_CLASSES,
+    EventLogResourceAttributes,
     EventLogSpecialHandling,
-    EventLogStandardAttributes,
     EventLogStandardClasses,
     EventLogStandardHandling,
 )
@@ -31,7 +31,10 @@ logger = logging.getLogger(__name__)
 
 _VALID_CLASSES: frozenset[str] = frozenset(m.string for m in EventLogStandardClasses)
 _VALID_ATTRIBUTES: frozenset[str] = frozenset(
-    m.string for m in (*EventLogStandardAttributes, *EventLogOrderAttributes)
+    m.string
+    for attribute_class in EVENT_LOG_ATTRIBUTE_CLASSES
+    if attribute_class is not EventLogResourceAttributes
+    for m in attribute_class
 )
 _VALID_HANDLING: frozenset[str] = frozenset(m.string for m in EventLogStandardHandling)
 _VALID_SPECIAL_HANDLING: frozenset[str] = frozenset(

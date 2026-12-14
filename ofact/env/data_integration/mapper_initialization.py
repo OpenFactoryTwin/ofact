@@ -53,10 +53,8 @@ from ofact.env.data_integration.preprocessing.data_entry_mapping import (
 )
 from ofact.env.data_integration.preprocessing.filter import Filter, FilterOptions
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogOrderAttributes,
-    EventLogResourceAttributes,
+    attribute_from_string,
     EventLogSpecialHandling,
-    EventLogStandardAttributes,
     EventLogStandardClasses,
     EventLogStandardHandling,
 )
@@ -192,13 +190,7 @@ def _parse_state_model_class(column: pd.Series) -> str | None:
 def _parse_state_model_attribute(column: pd.Series) -> str | None:
     if not _is_set(column["attribute"]):
         return None
-    attribute_string = column["attribute"]
-    for attribute_enum_class in (EventLogStandardAttributes, EventLogOrderAttributes):
-        try:
-            return attribute_enum_class.from_string(attribute_string).string
-        except KeyError:
-            continue
-    return EventLogResourceAttributes.from_string(attribute_string).string
+    return attribute_from_string(column["attribute"]).string
 
 
 def _parse_handling(column: pd.Series) -> str | None:

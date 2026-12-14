@@ -20,9 +20,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 from ofact.cross_cutting.llm.client import get_llm_client  # noqa: E402
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogOrderAttributes,
-    EventLogResourceAttributes,
-    EventLogStandardAttributes,
+    EVENT_LOG_ATTRIBUTE_CLASSES,
     EventLogStandardClasses,
     EventLogStandardHandling,
 )
@@ -34,14 +32,7 @@ SUPPORTED_CLASSIFICATIONS = frozenset({"OCEL - Order", "OCEL - Executions"})
 
 # Editor dropdowns hold enum *names*; proposals carry enum *strings*.
 _CLASS_NAMES = {m.string: m.name for m in EventLogStandardClasses}
-_ATTR_NAMES = {
-    m.string: m.name
-    for m in (
-        *EventLogStandardAttributes,
-        *EventLogOrderAttributes,
-        *EventLogResourceAttributes,
-    )
-}
+_ATTR_NAMES = {m.string: m.name for c in EVENT_LOG_ATTRIBUTE_CLASSES for m in c}
 _HANDLING_NAMES = {m.string: m.name for m in EventLogStandardHandling}
 
 

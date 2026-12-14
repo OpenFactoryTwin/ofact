@@ -124,12 +124,10 @@ class EventLogStandardClasses(EventLogStandard):
         return EventLogStandardClasses[string]
 
 
-class EventLogStandardAttributes(EventLogStandard):
+class EventLogProcessExecutionAttributes(EventLogStandard):
+    """Attributes of a ProcessExecution: Process, event type, times and Resources."""
+
     PROCESS = ("process", "Process of a execution.")
-
-    ENTITY_TYPE = ("entity_type", "Type of a entity.")
-
-    SITUATED_IN = ("situated_in", "situated in the the reference resource")
 
     # different times types are available
     EVENT_TIME_SINGLE = (
@@ -149,7 +147,6 @@ class EventLogStandardAttributes(EventLogStandard):
         "End timestamp for the execution. Is used XOR to EVENT_TIME.",
     )
 
-    # Process Execution
     EVENT_TYPE = ("event_type", "Type of an process execution event.")
     CONNECTED_PROCESS_EXECUTION = (
         "connected_process_execution",
@@ -165,11 +162,31 @@ class EventLogStandardAttributes(EventLogStandard):
 
     RESULTING_QUALITY = ("resulting_quality", "Quality of the result.")
 
+    @classmethod
+    def from_string(cls, string: str):
+        return EventLogProcessExecutionAttributes[string]
+
+
+class EventLogEntityAttributes(EventLogStandard):
+    """Attributes of an Entity: its Entity Type and the Resource it is situated in."""
+
+    ENTITY_TYPE = ("entity_type", "Type of a entity.")
+
+    SITUATED_IN = ("situated_in", "situated in the the reference resource")
+
+    @classmethod
+    def from_string(cls, string: str):
+        return EventLogEntityAttributes[string]
+
+
+class EventLogGeneralAttributes(EventLogStandard):
+    """Attributes usable for every domain object."""
+
     INDIVIDUAL_ATTRIBUTE = ("Individual Attribute", "individual attribute of an object")
 
     @classmethod
     def from_string(cls, string: str):
-        return EventLogStandardAttributes[string]
+        return EventLogGeneralAttributes[string]
 
 
 class EventLogOrderAttributes(EventLogStandard):
@@ -219,13 +236,45 @@ def get_standard_classes() -> list[str]:
     return [member.name for member in EventLogStandardClasses]
 
 
+# every attribute class of the event log standard, in dropdown order (ADR 0060)
+EVENT_LOG_ATTRIBUTE_CLASSES: tuple[type[EventLogStandard], ...] = (
+    EventLogProcessExecutionAttributes,
+    EventLogEntityAttributes,
+    EventLogGeneralAttributes,
+    EventLogOrderAttributes,
+    EventLogResourceAttributes,
+)
+
+
+def attribute_from_string(
+    string: str,
+    attribute_classes: tuple[type[EventLogStandard], ...] = EVENT_LOG_ATTRIBUTE_CLASSES,
+) -> EventLogStandard:
+    """Resolve an attribute member name across the attribute classes.
+
+    Args:
+        string: Member name, e.g. ``"EXECUTION_START_TIME"``.
+        attribute_classes: Attribute classes to search, in order.
+
+    Returns:
+        The attribute member of the first class that defines the name.
+
+    Raises:
+        KeyError: If no class defines the name.
+    """
+    for attribute_class in attribute_classes:
+        if string in attribute_class.__members__:
+            return attribute_class[string]
+    raise KeyError(string)
+
+
 def get_all_standard_attributes() -> list[str]:
-    attribute_classes = [
-        EventLogStandardAttributes,
-        EventLogOrderAttributes,
-        EventLogResourceAttributes,
-    ]
-    return [member.name for cls in attribute_classes for member in cls]
+    """Member names of every attribute class, in dropdown order.
+
+    Returns:
+        The member names.
+    """
+    return [member.name for cls in EVENT_LOG_ATTRIBUTE_CLASSES for member in cls]
 
 
 def get_handling_options():

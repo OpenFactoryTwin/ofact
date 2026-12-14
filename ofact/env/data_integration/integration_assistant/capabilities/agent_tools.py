@@ -71,8 +71,8 @@ from ofact.env.data_integration.integration_assistant.sources.knowledge_source_a
     SourceSummary,
 )
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
-    EventLogOrderAttributes,
-    EventLogStandardAttributes,
+    EVENT_LOG_ATTRIBUTE_CLASSES,
+    EventLogResourceAttributes,
     EventLogStandardClasses,
     EventLogStandardHandling,
 )
@@ -152,7 +152,7 @@ def get_vocabulary() -> dict[str, list[dict[str, str]]]:
     Returns:
         dict with three keys, each a list of {name, string, description} dicts:
             "classes"          — EventLogStandardClasses members
-            "attributes"       — EventLogStandardAttributes + EventLogOrderAttributes
+            "attributes"       — every attribute class except EventLogResourceAttributes
             "handling_options" — EventLogStandardHandling members
 
     Example:
@@ -176,7 +176,9 @@ def get_vocabulary() -> dict[str, list[dict[str, str]]]:
             "string": member.string,
             "description": member.description,
         }
-        for member in list(EventLogStandardAttributes) + list(EventLogOrderAttributes)
+        for attribute_class in EVENT_LOG_ATTRIBUTE_CLASSES
+        if attribute_class is not EventLogResourceAttributes
+        for member in attribute_class
     ]
 
     handling_options = [
