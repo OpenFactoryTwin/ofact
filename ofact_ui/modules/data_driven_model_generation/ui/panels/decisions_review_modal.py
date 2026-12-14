@@ -140,11 +140,30 @@ _SECTION_INFOS = {
 }
 
 
-def _collapsible(key: str, title: str, children: list, title_id=None) -> html.Details:
-    """A section that stays collapsed until its review is the current one."""
+def _collapsible(
+    key: str,
+    title: str,
+    children: list,
+    title_id: str | None = None,
+    msg_id: str | None = None,
+) -> html.Details:
+    """A section that stays collapsed until its review is the current one.
+
+    Args:
+        key: Section key, part of the ``mg-adr-sec-<key>`` id.
+        title: Visible section title.
+        children: Section content.
+        title_id: Id of the title span; defaults to ``mg-adr-title-<key>``.
+        msg_id: Id of the review status line placed in the header, if any.
+
+    Returns:
+        The collapsed section.
+    """
     heading = [html.Span(title, id=title_id or f"mg-adr-title-{key}")]
     if key in _SECTION_INFOS:
         heading.append(info_icon(f"mg-adr-info-{key}", _SECTION_INFOS[key]))
+    if msg_id:
+        heading.append(_status_msg(msg_id))
     return html.Details(
         id=f"mg-adr-sec-{key}",
         open=False,
@@ -175,7 +194,8 @@ def _family_table(family: str) -> html.Details:
     return _collapsible(
         family,
         title,
-        [
+        msg_id="mg-str-msg" if family == "process" else f"mg-str-msg-{family}",
+        children=[
             dash_table.DataTable(
                 id=f"mg-str-tbl-{family}",
                 columns=[
@@ -255,9 +275,13 @@ def _approve_button(button_id: str) -> dbc.Button:
     )
 
 
-def _status_msg(msg_id: str) -> html.Div:
-    """The status line of one review; it stays visible while its section is collapsed."""
-    return html.Div(id=msg_id, className="mg-status-msg", style={"margin": "8px 0"})
+def _status_msg(msg_id: str) -> html.Span:
+    """The status line of one review, in its section header so it stays visible."""
+    return html.Span(
+        id=msg_id,
+        className="mg-status-msg",
+        style={"marginLeft": "12px", "fontWeight": "normal"},
+    )
 
 
 def _classification_tab() -> html.Div:
@@ -265,7 +289,6 @@ def _classification_tab() -> html.Div:
     families = [_family_table("process"), _family_table("resource")]
     return html.Div(
         children=[
-            _status_msg("mg-str-msg"),
             *families,
             _approve_row(_approve_button("mg-btn-approve-subtype-review")),
         ]
@@ -315,11 +338,11 @@ def _process_time_model_section() -> html.Div:
     """The Process Time Models section."""
     return html.Div(
         children=[
-            _status_msg("mg-ptm-msg"),
             _collapsible(
                 "ptm",
                 "Process Time Models",
-                [
+                msg_id="mg-ptm-msg",
+                children=[
                     _model_table(),
                     _approve_row(_approve_button("mg-btn-approve-ptm-review")),
                 ],
@@ -345,11 +368,11 @@ def _transition_model_section() -> html.Div:
         id="mg-tmr-section",
         style={"display": "none"},
         children=[
-            _status_msg("mg-tmr-msg"),
             _collapsible(
                 "tmr",
                 "Transition Models",
-                [
+                msg_id="mg-tmr-msg",
+                children=[
                     dash_table.DataTable(
                         id="mg-tmr-tbl",
                         columns=[
@@ -392,11 +415,11 @@ def _resource_model_section() -> html.Div:
         style={"display": "none"},
         children=[
             dcc.Store(id="mg-rmr-store-proposal"),
-            _status_msg("mg-rmr-msg"),
             _collapsible(
                 "rmr",
                 "Resource Models",
-                [
+                msg_id="mg-rmr-msg",
+                children=[
                     dash_table.DataTable(
                         id="mg-rmr-tbl",
                         columns=[
@@ -462,11 +485,11 @@ def _resource_models_tab() -> html.Div:
     """Resource Models tab: the Resource Availability section."""
     return html.Div(
         children=[
-            _status_msg("mg-avr-msg"),
             _collapsible(
                 "avr",
                 "Resource Availability",
-                [
+                msg_id="mg-avr-msg",
+                children=[
                     _mode_table(),
                     html.Div(
                         "Availability blocks",
@@ -514,7 +537,9 @@ def _digital_twin_objects_tab() -> html.Div:
     """Entities tab: what the pipeline recognized (read-only)."""
     return html.Div(
         children=[
-            _status_msg("mg-dto-msg"),
+            html.Div(
+                id="mg-dto-msg", className="mg-status-msg", style={"margin": "8px 0"}
+            ),
             *[
                 _digital_twin_object_table(group)
                 for group in DIGITAL_TWIN_OBJECT_GROUPS

@@ -116,10 +116,7 @@ def _subtype_msg_for(review: dict):
         )
     if status == "reviewed":
         reviewed_at = review.get("reviewed_at") or "unknown"
-        return ok(
-            f"Subtype assignments reviewed at {reviewed_at} — "
-            "up to date, nothing to do."
-        )
+        return ok(f"Reviewed at {reviewed_at}")
     if status == "none":
         return html.Span(
             "No subtype review artifact yet — run the pipeline first.",
@@ -213,9 +210,7 @@ def _availability_msg_for(review: dict):
         )
     if status == "reviewed":
         reviewed_at = review.get("reviewed_at") or "unknown"
-        return ok(
-            f"Availability modes reviewed at {reviewed_at} — up to date, nothing to do."
-        )
+        return ok(f"Reviewed at {reviewed_at}")
     if status == "none":
         return html.Span(
             "No availability artifact yet — run the pipeline first.",
@@ -301,10 +296,7 @@ def _ptm_msg_for(review: dict):
         )
     if status == "reviewed":
         reviewed_at = review.get("reviewed_at") or "unknown"
-        return ok(
-            f"Process time models reviewed at {reviewed_at} — "
-            "up to date, nothing to do."
-        )
+        return ok(f"Reviewed at {reviewed_at}")
     if status == "none":
         return html.Span(
             "No process time model artifact yet — run the pipeline first.",
@@ -402,6 +394,15 @@ def open_decisions_review(_exec_state, _clicks):
     if response is None:
         return (no_update,) * 11
     return response
+
+
+@app.callback(
+    Output("mg-str-msg-resource", "children"),
+    Input("mg-str-msg", "children"),
+)
+def mirror_subtype_msg(msg):
+    """Show the Classification status in the header of both family sections."""
+    return msg
 
 
 @app.callback(
@@ -638,9 +639,7 @@ def _tmr_msg_for(review: dict):
         )
     if status == "reviewed":
         reviewed_at = review.get("reviewed_at") or "unknown"
-        return ok(
-            f"Transition models reviewed at {reviewed_at} — up to date, nothing to do."
-        )
+        return ok(f"Reviewed at {reviewed_at}")
     if status == "none":
         return html.Span(
             "No transition model artifact yet — run the pipeline first.",
@@ -872,9 +871,7 @@ def _rmr_msg_for(review: dict):
         )
     if status == "reviewed":
         reviewed_at = review.get("reviewed_at") or "unknown"
-        return ok(
-            f"Resource models reviewed at {reviewed_at} — up to date, nothing to do."
-        )
+        return ok(f"Reviewed at {reviewed_at}")
     if status == "none":
         return html.Span(
             "No resource model artifact yet — run the pipeline first.",

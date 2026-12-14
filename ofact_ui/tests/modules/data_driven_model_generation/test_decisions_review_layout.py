@@ -102,3 +102,31 @@ def test_explanations_name_no_design_documents():
 
     assert infos
     assert not [text for text in texts + infos if "ADR" in text]
+
+
+def test_every_review_status_sits_in_its_section_header():
+    msg_ids = {
+        component.id
+        for section in _modal_components()
+        if isinstance(section, html.Details)
+        for component in _walk(section.children[0])
+        if getattr(component, "id", "").endswith("-msg")
+        or getattr(component, "id", "").startswith("mg-str-msg")
+    }
+
+    assert msg_ids == {
+        "mg-str-msg",
+        "mg-str-msg-resource",
+        "mg-ptm-msg",
+        "mg-tmr-msg",
+        "mg-rmr-msg",
+        "mg-avr-msg",
+    }
+
+
+def test_a_reviewed_status_shows_only_the_review_time():
+    msg = callbacks._ptm_msg_for(
+        {"status": "reviewed", "reviewed_at": "2026-12-04T15:06:03"}
+    )
+
+    assert msg.children == "✅  Reviewed at 2026-12-04T15:06:03"
