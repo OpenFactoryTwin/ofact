@@ -1093,3 +1093,45 @@ def test_update_handling_saves_the_token_and_opens_the_value_grouping(tmp_path):
     assert grouping_store["tokens"] == [_DIFFLIB]
     saved = yaml.safe_load(Path(path).read_text())["columns"]
     assert detect_grouping_token(saved[0]["special_handling"]) == _DIFFLIB
+
+
+def _col_row(ident, cls=None, attribute=None, reference=None, source="executions"):
+    return {
+        "source": source,
+        "external": f"column {ident}",
+        "identification": ident,
+        "class": cls,
+        "attribute": attribute,
+        "reference identification": reference,
+    }
+
+
+def test_proposed_rows_reference_a_main_object_mapped_by_the_user():
+    anchor = _col_row(11, "EXECUTION")
+    start = _col_row(12, attribute="EXECUTION_START_TIME")
+    rows = [anchor, start]
+
+    filled = column_callbacks.with_proposed_references(rows, "executions", [start], [])
+
+    assert filled == 1
+    assert start["reference identification"] == 11
+
+
+def test_rows_of_the_user_keep_their_empty_reference():
+    own = _col_row(12, attribute="EXECUTION_END_TIME")
+    start = _col_row(13, attribute="EXECUTION_START_TIME")
+    rows = [_col_row(11, "EXECUTION"), own, start]
+
+    column_callbacks.with_proposed_references(rows, "executions", [start], [])
+
+    assert own["reference identification"] is None
+
+
+def test_rows_of_another_source_are_not_referenced():
+    order = _col_row(20, "ORDER", source="orders")
+    start = _col_row(12, attribute="EXECUTION_START_TIME")
+    rows = [order, start]
+
+    filled = column_callbacks.with_proposed_references(rows, "executions", [start], [])
+
+    assert filled == 0

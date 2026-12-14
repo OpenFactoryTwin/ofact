@@ -44,6 +44,7 @@ from ofact_ui.modules.shared.state.store import STORE_DIRTY, STORE_SAVE_REQUEST
 
 from ofact.env.data_integration.integration_assistant.core.column_mapping import (
     propose_columns,
+    propose_reference_identifications,
 )
 from ofact.env.data_integration.config import PIPELINE_CONFIG_PATH, PipelineType
 from ofact.env.data_integration.preprocessing.data_entry_mapping import (
@@ -615,21 +616,57 @@ def propose_col_mapping(_, source, src_rows, rows, col_order, project_path):
     order = col_order or DEFAULT_COL_ORDER
     ident = next_identification(rows or [])
     appended = list(rows or [])
+    new_rows = []
     for proposed in suggestion.rows:
         new = {c: None for c in order}
         new.update({k: v for k, v in proposed.items() if k in new})
         new["identification"] = ident
         ident += 1
         appended.append(new)
+        new_rows.append(new)
+    referenced = with_proposed_references(
+        appended, source, new_rows, suggestion.records
+    )
 
     note = (
         f" · {len(suggestion.skipped)} existing skipped" if suggestion.skipped else ""
     )
     return appended, ok(
         f"🤖 {len(suggestion.rows)} mapping(s) proposed "
-        f"({suggestion.origin}, {suggestion.confidence:.0%}){note} "
+        f"({suggestion.origin}, {suggestion.confidence:.0%}), "
+        f"{referenced} reference(s){note} "
         f"— please review and 💾 Save."
     )
+
+
+def with_proposed_references(
+    rows: list[dict], source: str, new_rows: list[dict], records: list[dict]
+) -> int:
+    """Fill the reference identification of newly proposed rows in place.
+
+    The rule sees every row of the source, so a main object column mapped
+    by the user counts too; rows the user already filled stay unchanged.
+
+    Args:
+        rows: All column table rows.
+        source: The source of the proposal.
+        new_rows: The rows just proposed (part of ``rows``).
+        records: Source rows for telling described object columns apart.
+
+    Returns:
+        Number of filled reference identifications.
+    """
+    source_rows = [
+        r for r in rows if str(r.get("source", "")).strip() == str(source).strip()
+    ]
+    proposals = propose_reference_identifications(source_rows, records)
+    filled = 0
+    for row in new_rows:
+        reference = proposals.get(row.get("identification"))
+        if reference is not None:
+            row["reference identification"] = reference
+            filled += 1
+    return filled
 
 
 # ── Value grouping (ADR 0014 review loop) ──────────────────────────────────────
