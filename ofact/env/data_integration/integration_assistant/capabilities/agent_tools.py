@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 """
 #############################################################
 This program and the accompanying materials are made available under the
@@ -392,6 +393,43 @@ def _parse_llm_response(
 ### ── Public tools ───────────────────────────────────────────────────────────────
 
 
+_HTTP_STATUS_REASONS = {
+    401: "the API key was rejected - check api_key in .env",
+    403: "the API key has no access - check api_key in .env",
+    404: "model or endpoint not found - check model_text and api_endpoint in .env",
+    429: "rate limit or quota of the LLM endpoint reached - retry later",
+}
+
+
+def _describe_llm_error(exc: Exception) -> str:
+    """Return a readable reason for a failed LLM call.
+
+    Args:
+        exc: The exception raised by the LLM client.
+
+    Returns:
+        The reason, followed by the exception type and a shortened message.
+    """
+    status_code = getattr(exc, "status_code", None)
+    exception_name = type(exc).__name__
+    if isinstance(status_code, int):
+        if status_code in _HTTP_STATUS_REASONS:
+            reason = _HTTP_STATUS_REASONS[status_code]
+        elif status_code >= 500:
+            reason = "the LLM server failed - retry later"
+        else:
+            reason = "the LLM endpoint rejected the request"
+        reason = f"{reason} (HTTP {status_code})"
+    elif "Timeout" in exception_name:
+        reason = "the LLM endpoint did not answer in time"
+    elif "Connection" in exception_name:
+        reason = "the LLM endpoint is unreachable - check api_endpoint and network"
+    else:
+        reason = "unexpected error of the LLM client"
+    detail = " ".join(str(exc).split())[:200]
+    return f"{reason} [{exception_name}: {detail}]" if detail else reason
+
+
 def propose_integration(
     source_summary: SourceSummary,
     llm_client: LLMClientProtocol,
@@ -444,8 +482,10 @@ def propose_integration(
         try:
             response_text = llm_client.complete(messages, **llm_kwargs)
         except Exception as exc:
-            raise type(exc)(
-                f"LLM call failed for '{source_summary.source_path}': {exc}"
+            # re-creating the SDK exception type fails for openai status errors
+            # (keyword-only response/body), which hid the real cause
+            raise RuntimeError(
+                f"LLM call failed for '{source_name}': {_describe_llm_error(exc)}"
             ) from exc
 
         try:
