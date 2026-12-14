@@ -19,6 +19,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
 from ofact.cross_cutting.llm.client import get_llm_client  # noqa: E402
+from ofact.env.data_integration.integration_assistant.capabilities.deterministic_handler import (
+    DeterministicMappingHandler,
+    SourceTypeHint,
+)
 from ofact.env.data_integration.preprocessing.standardization.event_log_standard import (
     EVENT_LOG_ATTRIBUTE_CLASSES,
     EventLogEntityAttributes,
@@ -33,6 +37,11 @@ logger = logging.getLogger(__name__)
 
 # Only OCEL event-log classifications for now — every other stays manual.
 SUPPORTED_CLASSIFICATIONS = frozenset({"OCEL - Order", "OCEL - Executions"})
+# the user's classification names the source type, the rules need not guess it
+_SOURCE_TYPES = {
+    "OCEL - Order": SourceTypeHint.ORDER,
+    "OCEL - Executions": SourceTypeHint.EVENT_LOG,
+}
 
 # Editor dropdowns hold enum *names*; proposals carry enum *strings*.
 _CLASS_NAMES = {m.string: m.name for m in EventLogStandardClasses}
@@ -156,9 +165,11 @@ def propose_columns(
             source=source, reason=f"Quelle nicht lesbar: {summary.error}"
         )
 
-    # Stage 1 — rules only, no API call.
-    deterministic = IntegrationAssistant(llm_client=None).process_source(summary)
-    if deterministic.mapped_count:
+    # Stage 1 — rules only, no API call; a partial match is kept as well.
+    deterministic = DeterministicMappingHandler().match(
+        summary, source_type=_SOURCE_TYPES[classification]
+    )
+    if deterministic is not None and deterministic.mapped_count:
         suggestion = _to_suggestion(
             deterministic, source, known_columns, "deterministic"
         )

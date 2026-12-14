@@ -86,6 +86,8 @@ class SourceTypeHint(Enum):
                          Has at least one timestamp + Order / Process / Resource.
         PROCESS_CATALOG: Static catalog of processes (name, duration, …).
                          Has Process columns but no execution or order data.
+        ORDER:           Order data (Orders with their dates, customer, features).
+                         Only set from the source classification, not detected.
         UNKNOWN:         Could not determine a source type with sufficient confidence.
     """
 
@@ -93,6 +95,7 @@ class SourceTypeHint(Enum):
     LAYOUT = "LAYOUT"
     EVENT_LOG = "EVENT_LOG"
     PROCESS_CATALOG = "PROCESS_CATALOG"
+    ORDER = "ORDER"
     UNKNOWN = "UNKNOWN"
 
 
@@ -602,6 +605,7 @@ class DeterministicMappingHandler:
         self,
         source_summary: SourceSummary,
         min_type_confidence: float = _MIN_TYPE_CONFIDENCE,
+        source_type: Optional[SourceTypeHint] = None,
     ) -> Optional[MappingProposal]:
         """
         Try to match the source to a known type and return a MappingProposal.
@@ -609,12 +613,17 @@ class DeterministicMappingHandler:
         Returns None when:
             - source_summary.is_ok is False (extraction error)
             - source_summary.modality is not STRUCTURED (documents skipped)
-            - No source type detected with confidence >= min_type_confidence
+            - No source type given and none detected with confidence
+              >= min_type_confidence
 
         Args:
             source_summary:      The structured source to analyse.
             min_type_confidence: Confidence threshold (default 0.45).
                                  Lower → more lenient; higher → stricter.
+            source_type:         The known type of the source (e.g. from the
+                                 user's source classification); skips the
+                                 detection, so every column with a matching
+                                 pattern is proposed, even only a part.
 
         Returns:
             MappingProposal if a confident source type is found, else None.
@@ -635,7 +644,10 @@ class DeterministicMappingHandler:
             return None
 
         columns = source_summary.columns
-        source_type, type_confidence = self._detect_source_type(columns)
+        if source_type is not None:
+            type_confidence = 1.0
+        else:
+            source_type, type_confidence = self._detect_source_type(columns)
 
         logger.info(
             "DeterministicMappingHandler '%s': type=%s confidence=%.2f",

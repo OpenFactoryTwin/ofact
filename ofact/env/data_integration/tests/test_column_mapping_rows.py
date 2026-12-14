@@ -4,7 +4,8 @@
 """This file tests the editor rows the column mapping proposes.
 
 A row whose class only repeats the object its attribute belongs to keeps the
-class empty, like the stored pipeline specs.
+class empty, like the stored pipeline specs. A classified source gets every
+column the rules match, even if they match only a part.
 
 Usage example:
     pytest -q ofact/env/data_integration/tests/test_column_mapping_rows.py
@@ -47,3 +48,14 @@ def test_an_attribute_keeps_the_class_of_the_referenced_object(rows_by_column):
 
 def test_the_process_execution_column_keeps_its_class(rows_by_column):
     assert rows_by_column["Process Execution ID"]["class"] == "PROCESS_EXECUTION"
+
+
+def test_a_classified_order_source_gets_the_columns_the_rules_match():
+    suggestion = propose_columns(
+        _T_SHIRT_INITIAL.with_name("orders.xlsx"),
+        source="orders",
+        classification="OCEL - Order",
+        use_llm=False,
+    )
+
+    assert {row["external"] for row in suggestion.rows} >= {"Customer", "Feature 0"}
