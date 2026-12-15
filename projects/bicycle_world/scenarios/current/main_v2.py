@@ -7,7 +7,9 @@ It builds the StateModel from ``models/state/<factory_file>.xlsx`` with generate
 Orders, derives the default v2 scenario from it (``derive_scenario_config``: one
 ResourceAgent pool per resource group, no XMPP server), releases the Orders with
 CONWIP and runs the in-process simulation (``ScenarioSimulation``, ADR 0019 /
-0021). The result is stored as ``results/small_<work_in_process>.pkl``.
+0021). The result is stored as ``results/small_<work_in_process>.pkl``. With
+``--route_planning`` the active moving resources drive planned routes (ADR 0062) and
+the result gets the suffix ``_routed``.
 
 Example:
     python projects/bicycle_world/scenarios/current/main.py --order_amount 50 --simulation_hours 12
@@ -16,6 +18,7 @@ Example:
 import argparse
 import dataclasses
 import random
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -80,6 +83,7 @@ def build_scenario(
     start_time_simulation: datetime,
     work_in_process: int,
     simulation_hours: float,
+    route_planning: bool = False,
 ) -> ScenarioConfig:
     """Derive the default v2 scenario and set release and end.
 
@@ -89,6 +93,7 @@ def build_scenario(
         start_time_simulation: Simulation start.
         work_in_process: CONWIP target of the order pool agent.
         simulation_hours: Time limit of the run.
+        route_planning: Plan the routes of the active moving resources (ADR 0062).
 
     Returns:
         The checked scenario.
@@ -104,6 +109,8 @@ def build_scenario(
         "type": "CONWIP",
         "target_con_wip": work_in_process,
     }
+    if route_planning:
+        data["engine"]["route_planning"] = {"enabled": True}
     config = ScenarioConfig.from_dict(data, base_path=derived.base_path)
     end = ScenarioEnd(time_limit=timedelta(hours=simulation_hours))
     return dataclasses.replace(
@@ -117,6 +124,7 @@ def main(
     simulation_hours: float = 12,
     factory_file: str = "base_wo_material_supply",
     order_amount: int = 20,
+    route_planning: bool = False,
 ) -> Any:
     """Build the StateModel, run the v2 simulation and store the result.
 
@@ -126,6 +134,7 @@ def main(
         simulation_hours: Time limit of the run.
         factory_file: StateModel file name without extension.
         order_amount: Number of Orders.
+        route_planning: Plan the routes of the active moving resources (ADR 0062).
 
     Returns:
         The simulated StateModel.
@@ -150,11 +159,14 @@ def main(
         start_time_simulation,
         work_in_process,
         simulation_hours,
+        route_planning,
     )
     print(f"Resource agents: {len(config.agents.resource_agents)}")
 
     # 3. Run
+    wall_start = time.perf_counter()
     run = ScenarioSimulation(config, state_model).run()
+    print(f"Run time [s]            : {time.perf_counter() - wall_start:.1f}")
     for warning in run.warnings:
         print(f"WARNING: {warning}")
     for key, value in run.kpis().items():
@@ -162,7 +174,9 @@ def main(
 
     # 4. Store
     result_path = Path(
-        PROJECT_PATH, f"scenarios/current/results/small_{int(work_in_process)}.pkl"
+        PROJECT_PATH,
+        f"scenarios/current/results/small_{int(work_in_process)}"
+        f"{'_routed' if route_planning else ''}.pkl",
     )
     result_path.parent.mkdir(parents=True, exist_ok=True)
     serialize_state_model(
@@ -183,6 +197,7 @@ if __name__ == "__main__":
     parser.add_argument("--simulation_hours", type=float, default=12)
     parser.add_argument("--factory_file", type=str, default="base_wo_material_supply")
     parser.add_argument("--order_amount", type=int, default=20)
+    parser.add_argument("--route_planning", action="store_true")
     args = parser.parse_args()
 
     print("\n" + "=" * 50)
@@ -192,6 +207,7 @@ if __name__ == "__main__":
     print(f"  Start Time      : {args.start_time_simulation}")
     print(f"  Work In Process : {args.work_in_process}")
     print(f"  Simulation Hours: {args.simulation_hours}")
+    print(f"  Route Planning  : {args.route_planning}")
     print("=" * 50 + "\n")
 
     main(
@@ -200,4 +216,5 @@ if __name__ == "__main__":
         simulation_hours=args.simulation_hours,
         factory_file=args.factory_file,
         order_amount=args.order_amount,
+        route_planning=args.route_planning,
     )
