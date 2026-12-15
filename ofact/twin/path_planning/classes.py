@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 """
 Classes for the path_planning.
 
@@ -20,8 +21,6 @@ import math
 import logging
 import random
 from datetime import datetime, timedelta
-
-import networkx as nx
 
 from enum import Enum
 from itertools import product
