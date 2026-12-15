@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Hashable, Optional
 # Imports Part 3: Project Imports
 
 if TYPE_CHECKING:
+    from ofact.env.simulation.v2.routing import Route, RoutePlanner
     from ofact.env.simulation.v2.sequences import EntitySequences
     from ofact.env.simulation.v2.ledgers import (
         MaterialLedger,
@@ -44,6 +45,7 @@ class BlockingReason(str, Enum):
     PART_NOT_AT_ORIGIN = "part_not_at_origin"
     PART_NOT_AVAILABLE = "part_not_available"  # no free dispatched part
     STORAGE_FULL = "storage_full"
+    ROUTE_BLOCKED = "route_blocked"  # no route in the horizon (ADR 0062)
 
 
 def _sort_key(entity) -> int:
@@ -337,6 +339,59 @@ class StorageGate(Gate):
 
     def release(self, process_execution: ProcessExecution) -> None:
         self._storage.occupy_reserved(self.resource, self.entity_type)
+
+
+class RouteGate(Gate):
+    """A route of the active moving resource can be reserved (ADR 0062).
+
+    Last in claim order: the search is the most expensive check. Time-based: a
+    blocked transport retries after ``retry_ticks``. Without a resource known to
+    the route planner, or if the transport cannot have a route at all, the gate is
+    free and the transport runs without route (T-0344).
+    """
+
+    kind = 5
+    reason = BlockingReason.ROUTE_BLOCKED
+
+    def __init__(
+        self,
+        planner: RoutePlanner,
+        origin: Resource,
+        destination: Resource,
+        resource: Optional[Resource] = None,
+        pool_gate: Optional[ResourcePoolGate] = None,
+        retry_ticks: int = 5,
+    ) -> None:
+        self._planner = planner
+        self.origin = origin
+        self.destination = destination
+        self.resource = resource
+        self._pool_gate = pool_gate
+        self._retry_ticks = retry_ticks
+        self.retry_at: Optional[int] = None
+        self.route: Optional[Route] = None
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        resource = self.resource
+        if resource is None and self._pool_gate is not None:
+            resource = self._pool_gate.bound_resource
+        if resource is None or not self._planner.knows(resource):
+            return True
+        if not self._planner.routable(resource, self.origin, self.destination):
+            self.retry_at = None
+            return True
+        route = self._planner.plan(resource, self.origin, self.destination, now)
+        if route is None:
+            self.retry_at = now + self._retry_ticks
+            return False
+        self.retry_at = None
+        self.route = route
+        return True
+
+    def undo(self, process_execution: ProcessExecution) -> None:
+        if self.route is not None:
+            self._planner.release(self.route)
+            self.route = None
 
 
 @dataclass(slots=True)

@@ -38,7 +38,7 @@ import spade
 import importlib.metadata
 import inspect
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Optional, Tuple, Union
 
@@ -771,6 +771,7 @@ class ScenarioSimulation:
         self.order_pool_agent = None
         self.order_agent_factory = None
         self.warnings: list[str] = []
+        self._route_planner = None  # set if the scenario enables route planning
         self._previous_kinds: Optional[tuple[str, str]] = None
 
     # ---------- build ----------
@@ -847,6 +848,7 @@ class ScenarioSimulation:
             self.clock,
             policy=resolved.engine,
             failure_seed=failures.seed if failures.enabled else None,
+            **self._route_planning_options(config),
         )
         self._activate_working_time_planning(resolved.engine)
         self.resource_agents = [
@@ -869,6 +871,28 @@ class ScenarioSimulation:
             order_agent_factory=self.order_agent_factory,
         )
         return self
+
+    def _route_planning_options(self, config: ScenarioConfig) -> dict:
+        """Return the engine option ``route_planner`` if the scenario enables it (ADR 0062).
+
+        Raises:
+            ValueError: route planning with a tick other than one second.
+        """
+        settings = config.route_planning
+        if not settings.enabled:
+            return {}
+        if config.scenario.tick != timedelta(seconds=1):
+            raise ValueError(
+                "engine.route_planning needs a tick of one second, "
+                f"got {config.scenario.tick}"
+            )
+        from ofact.env.simulation.v2.routing import RoutePlanner
+
+        planner = RoutePlanner.from_state_model(
+            self.state_model, horizon=settings.horizon
+        )
+        self._route_planner = planner
+        return {"route_planner": planner}
 
     def _load_state_model(self):
         from ofact.planning_services.model_generation.persistence import (
@@ -905,6 +929,8 @@ class ScenarioSimulation:
             end_tick = asyncio.run(self._run())
         finally:
             self._tear_down()
+        if self._route_planner is not None:
+            self.warnings += self._route_planner.warnings  # transports without route
         return ScenarioRun(self, end_tick, time.perf_counter() - started)
 
     async def _run(self) -> int:

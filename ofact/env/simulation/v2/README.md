@@ -324,6 +324,7 @@ needs (no hold-and-wait).
 | 5 | `PoolGate` | a free part of the entity type at the location (dispatched) | `PART_NOT_AVAILABLE` |
 | 3b | `ResourcePoolGate` | a free, available moving resource of the type (further resource, dispatched) | `RESOURCE_OCCUPIED` |
 | 6 | `StorageGate` | the destination has a free slot for the entity type | `STORAGE_FULL` |
+| 7 | `RouteGate` (optional, ADR 0062) | a route of the active moving resource from an exit of the origin to an entry of the destination can be reserved; time-based retry after `route_retry` | `ROUTE_BLOCKED` |
 
 Which gates a plan-PE gets (`read_plan` + `_gates_of`):
 
@@ -349,6 +350,12 @@ Which gates a plan-PE gets (`read_plan` + `_gates_of`):
   the plan-PE does not name and of which the factory has moving resources
   (e.g. the AGV that moves a box) — allocation mode `dispatched`; the assigned
   resource is written into the actual-PE. Relocation of it is not simulated.
+- **Route** (ADR 0062, only with a `route_planner`): a transport whose active moving
+  resource (named or dispatched) is known to the route planner. The route sets the
+  duration; a failure due on the route happens at the arrival; no working-time pauses.
+  Between two routes the resource is inside the station (off the grid). A transport
+  that cannot have a route at all (no exit, no entry, no connection on the empty shop
+  floor, shortest route longer than the horizon) runs without route and the planner warns once (`RoutePlanner.warnings`).
 
 ---
 
@@ -488,6 +495,7 @@ ExecutionPolicy(
     max_delay=timedelta(minutes=30),  # fallback allowed start delay
     failure_policy=FailurePolicy.ADVANCE,  # or HOLD
     failure_policy_overrides={printer: FailurePolicy.HOLD},
+    route_retry=timedelta(seconds=5),  # ROUTE_BLOCKED retry (ADR 0062)
 )
 ChangeHandlerSimulationV2(
     state_model, clock, policy=policy, duration_model=..., availability=...
@@ -499,6 +507,7 @@ ChangeHandlerSimulationV2(
 | `DurationModel` | `ExpectedDuration` (expected lead time) | stochastic sampling later |
 | `ResourceAvailability` | `AlwaysAvailable` | real calendars / disturbances later (not agent plans) |
 | `plan_reader` | `read_plan` | builds the `PlanView`; tests pass `PlanView`s directly |
+| `route_planner` | `None` | `RoutePlanner` (`routing.py`, ADR 0062): routed transports take the route's duration; scenario `engine.route_planning.enabled` |
 
 ---
 
@@ -512,6 +521,7 @@ ChangeHandlerSimulationV2(
 | `tests/test_engine.py` | start/finish, order kept, pull forward, failures, HOLD/replace, shift, zero durations, deadlock, determinism |
 | `tests/test_completion.py` | `read_plan` and actual-PEs with real `ProcessExecution`s, dispatched ink |
 | `ofact/twin/change_handler/tests/test_change_handler_v2.py` | round trip over the clock with feedback to the submitter |
+| `tests/test_routing.py`, `tests/test_route_gate.py` | route planner (plan, reserve, release) and the optional route gate (ADR 0062) |
 
 Fixture `tests/conftest.py::mini_factory`: real StateModel objects — warehouse
 with two t-shirts, printer with a one-slot t-shirt buffer and an ink storage,
@@ -522,6 +532,9 @@ ink).
 
 ## 12. Not yet included
 
+- Route planning: parking of active moving resources on cells that are no obstacle
+  (storage areas), replanning a route on a pause, routes for material supply spots
+  ([ADR 0062](../../../../docs/architecture/adr/0062-route-planning-in-simulation-execution-v2.md)).
 - Deviation feedback while running (`notification_time_delta`, larger end
   deviations) — parameters are already stored per plan-PE.
 - Stochastic durations, quality failures, disturbances, dispatching of

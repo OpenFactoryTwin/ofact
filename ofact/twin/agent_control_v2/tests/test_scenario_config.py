@@ -22,6 +22,7 @@ from ofact.twin.agent_control_v2.config.agent_config import (
 )
 from ofact.twin.agent_control_v2.config.scenario_config import (
     FailureSettings,
+    RoutePlanningSettings,
     ScenarioConfig,
     ScenarioConfigError,
     TimeProviderKind,
@@ -628,3 +629,46 @@ def test_non_positive_utilization_horizon_is_rejected():
     assert "utilization_horizon" in _error(
         _data(order_agent={"utilization_horizon": "0s"})
     )
+
+
+# ---------- route planning (engine.route_planning, ADR 0062) ----------
+
+
+def test_route_planning_is_off_by_default():
+    assert ScenarioConfig.from_dict(_data()).route_planning == RoutePlanningSettings()
+
+
+def test_engine_route_planning_is_read():
+    config = ScenarioConfig.from_dict(
+        _data(engine={"route_planning": {"enabled": True, "horizon": 300}})
+    )
+
+    assert config.route_planning == RoutePlanningSettings(enabled=True, horizon=300)
+
+
+def test_unknown_key_in_engine_route_planning_is_rejected():
+    message = _error(_data(engine={"route_planning": {"grid": 2}}))
+
+    assert "engine.route_planning" in message
+
+
+def test_engine_route_planning_round_trip():
+    config = ScenarioConfig.from_dict(
+        _data(engine={"route_planning": {"enabled": True}})
+    )
+
+    assert ScenarioConfig.from_dict(config.to_dict()).route_planning == (
+        config.route_planning
+    )
+
+
+def test_default_route_planning_is_written_switched_off():
+    engine = ScenarioConfig.from_dict(_data()).to_dict()["engine"]
+
+    assert engine["route_planning"] == {"enabled": False, "horizon": 600}
+
+
+def test_route_retry_is_read_into_the_engine_policy():
+    config = ScenarioConfig.from_dict(_data(engine={"route_retry": "10s"}))
+
+    assert config.engine.route_retry == timedelta(seconds=10)

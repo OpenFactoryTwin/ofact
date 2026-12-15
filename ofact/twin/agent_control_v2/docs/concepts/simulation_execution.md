@@ -162,7 +162,7 @@ flowchart TD
 | `_handle_actual_process_execution` + `_try_to_bring_process_executions_forward` (pull-forward on negative deviation) | `StateApplier` applies the actual-PE; pull-forward is the watchers' automatic wake-on-release, not a separate pass |
 | lead time via `_get_process_lead_time` (plan-derived, no stochastics in base) | `DurationModel.sample` (lognormal, clipped) per resource stream — reproducible |
 | no quality / disturbance model | `QualityModel` (resulting quality vs. threshold → FAILED) + `DisturbanceModel` (resource down, finish-token shift) |
-| `EventDiscreteWithRoutePlanningSimulation` subclass (routing service coupling) | routing stays an env concern; the v2 engine stays free of route planning (the AMR transport PE carries its own lead time, sampled like any other) |
+| `EventDiscreteWithRoutePlanningSimulation` subclass (routing service coupling) | optional `RouteGate` in the claim (ADR 0062, default off): the route of the active moving resource is searched and reserved at the start, its arrival sets the duration; no route → `ROUTE_BLOCKED`, retry. Off: the transport PE of the active moving resource carries its own lead time, sampled like any other |
 | feedback: `change_handler.add_actual_process_executions` (batch) | unchanged — same hub, same method; plus deviation / failure / deadlock callbacks (§7) |
 | no cancel path | `cancel(pe_id)` — `discard branch` (RA P10) before RUNNING; no-op after |
 | all entities fixed in the plan-PE | allocation mode per entity group (§6.10): `pre-planned` entities verified, `dispatched` entities determined and assigned at start by the `Dispatcher` |

@@ -41,6 +41,7 @@ from ofact.env.simulation.v2.claim import (
     ResourcePoolGate,
     ResourceGate,
     ResourceTimeGate,
+    RouteGate,
     SequenceGate,
     StorageGate,
 )
@@ -60,6 +61,7 @@ from ofact.twin.state_model.entities import NonStationaryResource
 if TYPE_CHECKING:
     from ofact.env.simulation.v2.failures import ResourceFailureClock
     from ofact.env.simulation.v2.ledgers import Ledgers
+    from ofact.env.simulation.v2.routing import RoutePlanner
     from ofact.twin.state_model.entities import Resource
 
 _WAITING = (ExecutionState.ADMITTED, ExecutionState.BLOCKED)
@@ -195,6 +197,9 @@ class SimulationExecution:
         failure_clock: resource failures in operating time (ADR 0036); a failure
             pauses the running ProcessExecution. None: no failures.
         same_tick_factor: zero-time loop guard, events per tick per active plan-PE.
+        route_planner: routes of active moving resources (ADR 0062); a routed
+            transport takes its duration from the route; a failure due on the route
+            happens at the arrival. None: no route planning.
     """
 
     def __init__(
@@ -209,6 +214,7 @@ class SimulationExecution:
         completion: Optional[Callable[..., Any]] = None,
         same_tick_factor: int = 10,
         failure_clock: Optional[ResourceFailureClock] = None,
+        route_planner: Optional[RoutePlanner] = None,
     ) -> None:
         self._ledgers = ledgers
         self._time = time
@@ -220,6 +226,7 @@ class SimulationExecution:
         self._completion = completion
         self._same_tick_factor = same_tick_factor
         self._failure_clock = failure_clock
+        self._route_planner = route_planner
         self._handles: dict[int, _Handle] = {}  # id(process_execution) -> handle
         self._waiting: set[_Handle] = set()  # ADMITTED or BLOCKED
         self._running: set[_Handle] = set()
@@ -507,12 +514,18 @@ class SimulationExecution:
             if handle.duration is not None
             else self._duration.ticks(handle.process_execution)
         )
+        route = self._route_of(handle)
+        if route is not None:
+            duration = route.duration
         if duration < 0:
             raise ValueError(f"negative duration {duration}")
         handle.end_tick = self._now + duration
         if self._failure_clock is not None:
-            self._plan_pauses(handle, duration)
-        self._plan_working_time_pauses(handle)
+            # a routed transport keeps its reservations: failures at the arrival
+            arrival = handle.end_tick if route is not None else None
+            self._plan_pauses(handle, duration, not_before=arrival)
+        if route is None:
+            self._plan_working_time_pauses(handle)
         self._push(handle.end_tick, EventKind.FINISH, handle)
         self._deadlock_reported = False
         self._feedback.on_started(handle.process_execution, self._now)
@@ -538,17 +551,35 @@ class SimulationExecution:
             self._time.to_ticks(self._policy.max_overtime),
         )
 
-    def _plan_pauses(self, handle: _Handle, duration: int) -> None:
-        """Extend the end by the failures of the participating resources (ADR 0036)."""
+    def _plan_pauses(
+        self, handle: _Handle, duration: int, not_before: Optional[int] = None
+    ) -> None:
+        """Extend the end by the failures of the participating resources (ADR 0036).
+
+        With ``not_before`` (arrival of a route, ADR 0062) the failures move to that
+        tick, one after the other; the resources age as without it.
+        """
         resources = list(handle.plan.exclusive_resources)
         resources += [
             g.bound_resource for g in handle.gates if isinstance(g, ResourcePoolGate)
         ]
         pause_plan = self._failure_clock.plan(resources, self._now, duration)
         handle.end_tick = pause_plan.end_tick
-        handle.failures = pause_plan.failures
+        failures = pause_plan.failures
+        if not_before is not None:
+            moved, tick = [], not_before
+            for failure in failures:
+                repair = failure.repair_end_tick - failure.failure_tick
+                moved.append(
+                    dataclass_replace(
+                        failure, failure_tick=tick, repair_end_tick=tick + repair
+                    )
+                )
+                tick += repair
+            failures = tuple(moved)
+        handle.failures = failures
         handle.failure_events = 0
-        for failure in pause_plan.failures:
+        for failure in handle.failures:
             self._push(failure.failure_tick, EventKind.RESOURCE_FAILURE, handle)
             self._push(failure.repair_end_tick, EventKind.RESOURCE_FAILURE, handle)
 
@@ -562,6 +593,9 @@ class SimulationExecution:
         handle.failure_events += 1
 
     def _finish(self, handle: _Handle) -> None:
+        # a repair that ends with the run (failure at a route's arrival) comes first
+        while handle.failure_events < 2 * len(handle.failures):
+            self._report_failure_event(handle)
         plan = handle.plan
         if plan.moves_parts:
             for planned in plan.parts:
@@ -757,7 +791,37 @@ class SimulationExecution:
                     demand.entity_type, demand.location, ledgers.material, demand.node
                 )
             )
+        route_gate = self._route_gate_of(plan, gates)
+        if route_gate is not None:
+            gates.append(route_gate)
         return gates
+
+    def _route_gate_of(self, plan: PlanView, gates: list[Gate]) -> Optional[RouteGate]:
+        """Return the route gate of a transport by an active moving resource."""
+        planner = self._route_planner
+        if planner is None or not plan.is_transport:
+            return None
+        if plan.origin is None or plan.destination is None:
+            return None
+        known = [r for r in plan.exclusive_resources if planner.knows(r)]
+        pools = [g for g in gates if isinstance(g, ResourcePoolGate)]
+        if not known and not pools:
+            return None
+        return RouteGate(
+            planner,
+            plan.origin,
+            plan.destination,
+            resource=known[0] if known else None,
+            pool_gate=None if known else pools[0],
+            retry_ticks=self._time.to_ticks(self._policy.route_retry),
+        )
+
+    @staticmethod
+    def _route_of(handle: _Handle):
+        for gate in handle.gates:
+            if isinstance(gate, RouteGate):
+                return gate.route
+        return None
 
     # ---------- heap ----------
 

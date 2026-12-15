@@ -61,6 +61,8 @@ class ExecutionPolicy:
         working_time_start: start rule before the end of a working time (ADR 0055).
         max_overtime: how long a started process may run into a blocked time before
             it pauses until the working time begins; None = no limit (ADR 0055).
+        route_retry: how long a transport blocked by its route waits before it
+            searches again (ADR 0062).
     """
 
     start_mode: StartMode = StartMode.PULL_FORWARD
@@ -70,6 +72,7 @@ class ExecutionPolicy:
     failure_policy_overrides: Mapping[Any, FailurePolicy] = field(default_factory=dict)
     working_time_start: WorkingTimeStart = WorkingTimeStart.MAJORITY
     max_overtime: Optional[timedelta] = timedelta(minutes=5)
+    route_retry: timedelta = timedelta(seconds=5)
 
     def failure_policy_for(self, entity: Any) -> FailurePolicy:
         """Return the failure policy for an entity (resource override or default)."""

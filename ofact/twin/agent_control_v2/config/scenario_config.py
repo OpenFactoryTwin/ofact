@@ -290,6 +290,18 @@ class FailureSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class RoutePlanningSettings:
+    """Routes of active moving resources (``engine.route_planning``, ADR 0062).
+
+    Off by default: the search costs runtime. ``horizon`` is the longest route in
+    seconds, waiting included.
+    """
+
+    enabled: bool = False
+    horizon: int = 600
+
+
+@dataclass(frozen=True, slots=True)
 class OrderPoolSpec:
     """The order pool agent (exactly one per scenario)."""
 
@@ -356,6 +368,8 @@ class ScenarioConfig:
     base_path: Optional[Path] = None  # directory of the YAML file (not serialised)
     # written as engine.failures in the YAML (the engine reads the failures)
     failures: FailureSettings = field(default_factory=FailureSettings)
+    # written as engine.route_planning in the YAML (ADR 0062)
+    route_planning: RoutePlanningSettings = field(default_factory=RoutePlanningSettings)
     # True when "agents" came from an inline section (monolith or explicit
     # replacement); False when they were loaded from the referenced agent
     # model file (ADR 0035) — to_dict keeps the file the single source then.
@@ -378,7 +392,11 @@ class ScenarioConfig:
         """
         if not isinstance(data, dict):
             raise ScenarioConfigError(f"scenario: expected a mapping, got {data!r}")
-        allowed = {f.name for f in fields(cls)} - {"base_path", "failures"}
+        allowed = {f.name for f in fields(cls)} - {
+            "base_path",
+            "failures",
+            "route_planning",
+        }
         unknown = sorted(set(data) - allowed)
         if unknown:
             raise ScenarioConfigError(f"unknown top-level key(s) {unknown}")
@@ -417,6 +435,7 @@ class ScenarioConfig:
             agents=_agents(data.get("agents"), resource_agent),
             base_path=base_path,
             failures=_failures(data.get("engine")),
+            route_planning=_route_planning(data.get("engine")),
         )
         if config.scenario.agent_model is not None and data.get("agents") is None:
             # ADR 0035 reference form: the agent model comes from the (already
@@ -465,6 +484,8 @@ class ScenarioConfig:
         }
         if self.failures != FailureSettings():
             result["engine"]["failures"] = _to_plain(self.failures)
+        # always written: the frontend shows its switch for every scenario (T-0342)
+        result["engine"]["route_planning"] = _to_plain(self.route_planning)
         if self.scenario.availability_plan is None:
             # scenarios without a plan keep their former form (ADR 0053)
             result["scenario"].pop("availability_plan")
@@ -612,6 +633,7 @@ def _engine(data: Any) -> ExecutionPolicy:
     """Engine policy; failure policy overrides stay keyed by resource name until ``resolve``."""
     data = dict(data or {})
     data.pop("failures", None)  # read by _failures
+    data.pop("route_planning", None)  # read by _route_planning
     overrides = data.pop("failure_policy_overrides", {}) or {}
     policy = _build(ExecutionPolicy, data, "engine")
     if not isinstance(overrides, dict):
@@ -634,6 +656,17 @@ def _failures(engine_data: Any) -> FailureSettings:
     if not isinstance(engine_data, dict):
         return FailureSettings()
     return _build(FailureSettings, engine_data.get("failures"), "engine.failures")
+
+
+def _route_planning(engine_data: Any) -> RoutePlanningSettings:
+    """Route planning settings from ``engine.route_planning`` (ADR 0062); default off."""
+    if not isinstance(engine_data, dict):
+        return RoutePlanningSettings()
+    return _build(
+        RoutePlanningSettings,
+        engine_data.get("route_planning"),
+        "engine.route_planning",
+    )
 
 
 def _agents(data: Any, resource_agent: ResourceAgentConfig) -> AgentModel:
