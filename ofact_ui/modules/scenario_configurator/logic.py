@@ -224,6 +224,7 @@ FIELD_OPTIONS: dict[str, tuple[FieldOption, ...]] = {
     "engine.start_mode": _enum_options(StartMode),
     "engine.failure_policy": _enum_options(FailurePolicy),
     "engine.working_time_start": _enum_options(WorkingTimeStart),
+    "engine.route_planning.enabled": _value_options("false", "true"),
 }
 
 
@@ -447,6 +448,11 @@ FIELD_HELP = {
     "engine.max_overtime": "How long a started process may run past the end "
     "of a working time before it pauses until the next one, e.g. 5min; "
     "empty = no limit.",
+    "engine.route_retry": "How long a transport waits before it searches a "
+    "route again when none is free, e.g. 5s.",
+    "engine.route_planning.enabled": "true = active moving resources drive "
+    "planned routes and wait for each other; costs runtime.",
+    "engine.route_planning.horizon": "Longest route in seconds, waiting included.",
     "scenario.agent_model": "Reference to the agent model file (ADR 0035), "
     "relative to this YAML exactly like state_model "
     "(e.g. ../agents/<name>_agents_v2.yaml); empty keeps a version-1 "

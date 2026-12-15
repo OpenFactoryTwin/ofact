@@ -132,3 +132,21 @@ def test_section_label_renames_engine():
     # unknown keys fall back to the key itself
     assert logic.section_label("release") == "Release Agent"
     assert logic.section_label("no-such-section") == "no-such-section"
+
+
+def test_simulation_execution_shows_the_route_planning_switch():
+    fields = dict(logic.section_fields(logic.default_scenario(), "engine"))
+
+    assert fields["engine.route_planning.enabled"] == "false"
+    assert fields["engine.route_planning.horizon"] == "600"
+    options = logic.field_options("engine.route_planning.enabled", "false")
+    assert [option.value for option in options] == ["false", "true"]
+
+
+def test_route_planning_switched_on_is_a_valid_scenario():
+    data = logic.apply_fields(
+        logic.default_scenario(), {"engine.route_planning.enabled": "true"}
+    )
+
+    assert logic.validate(data) == []
+    assert logic.normalize(data)["engine"]["route_planning"]["enabled"] is True
