@@ -29,7 +29,7 @@ import warnings
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 # Imports Part 2: PIP Imports
 import dill as pickle
@@ -55,6 +55,7 @@ from ofact.twin.state_model.basic_elements import (
     DynamicAttributeChangeTracking,
     DynamicDigitalTwinObject,
 )
+from ofact.twin.state_model.entities import StationaryResource
 from ofact.twin.state_model.helpers.helpers import load_from_pickle
 from ofact.twin.state_model.model import StateModel
 from ofact.twin.state_model.probabilities import SingleValueDistribution
@@ -337,6 +338,73 @@ def _get_df(path, index_col, sheet_name, skiprows, header=0):
     return df
 
 
+def _body_bounds(resource) -> Optional[tuple[float, float, float, float]]:
+    """Return ``(x_min, x_max, y_min, y_max)`` of the body (width along x), or None."""
+    body = getattr(resource, "physical_body", None)
+    position = getattr(body, "position", None)
+    if body is None or position is None or not body.width or not body.length:
+        return None
+    x, y = position[0], position[1]
+    return (
+        x - body.width / 2,
+        x + body.width / 2,
+        y - body.length / 2,
+        y + body.length / 2,
+    )
+
+
+def _number(value: float):
+    return int(value) if float(value).is_integer() else value
+
+
+def _edge_on_rim(edge: list, bounds: tuple) -> tuple[list, Optional[str]]:
+    """Return the edge on the rim of ``bounds`` and a note, or the edge and None.
+
+    The note says what was changed or why the edge cannot be used; None means the edge
+    lies on the rim already.
+    """
+    (x1, y1), (x2, y2) = edge[0], edge[-1]
+    x_min, x_max, y_min, y_max = bounds
+    if (x1, y1) == (x2, y2):
+        on_side = (x1 in (x_min, x_max) and y_min <= y1 <= y_max) or (
+            y1 in (y_min, y_max) and x_min <= x1 <= x_max
+        )
+        if on_side:
+            return edge, "point edge (one cell), not changed"
+        x = min(max(x1, x_min), x_max)
+        y = min(max(y1, y_min), y_max)
+        # nearest side of the clipped point
+        distances = {
+            (x_min, y): abs(x - x_min),
+            (x_max, y): abs(x - x_max),
+            (x, y_min): abs(y - y_min),
+            (x, y_max): abs(y - y_max),
+        }
+        nearest = min(distances, key=distances.get)
+        point = (_number(nearest[0]), _number(nearest[1]))
+        moved = [point, point]
+        return moved, f"moved point edge {edge} -> {moved}"
+    if y1 == y2:  # horizontal: lies on the bottom or top side
+        if y1 in (y_min, y_max) and x_min <= min(x1, x2) and max(x1, x2) <= x_max:
+            return edge, None
+        y = y_min if abs(y1 - y_min) <= abs(y1 - y_max) else y_max
+        moved = [
+            (_number(min(max(x, x_min), x_max)), _number(y))
+            for x, _ in (edge[0], edge[-1])
+        ]
+        return moved, f"moved {edge} -> {moved}"
+    if x1 == x2:  # vertical: lies on the left or right side
+        if x1 in (x_min, x_max) and y_min <= min(y1, y2) and max(y1, y2) <= y_max:
+            return edge, None
+        x = x_min if abs(x1 - x_min) <= abs(x1 - x_max) else x_max
+        moved = [
+            (_number(x), _number(min(max(y, y_min), y_max)))
+            for _, y in (edge[0], edge[-1])
+        ]
+        return moved, f"moved {edge} -> {moved}"
+    return edge, "diagonal edge, not changed"
+
+
 class StaticStateModelDeserialization:
     state_model_format_function_mapper = format_function_mapper
 
@@ -442,6 +510,7 @@ class StaticStateModelDeserialization:
             self.handle_duplications()
             self.resolve_resource_failure_controllers()
         self.make_static_model_ids_unique()
+        self.align_access_edges()
 
         # digital_twin_objects
         # sales_objects
@@ -1180,6 +1249,46 @@ class StaticStateModelDeserialization:
                 stacklevel=2,
             )
         return changed
+
+    def align_access_edges(self) -> list[tuple[str, str, str]]:
+        """Move entry and exit edges of stationary resources onto the rim of their body.
+
+        An axis-aligned edge off the rim moves to the nearest side of the same
+        orientation, clipped to the body (T-0343). A resource situated in another
+        resource has no own geometry and keeps its edges (T-0346). One
+        ``UserWarning`` names every moved or unusable edge.
+
+        Returns:
+            ``(resource name, edge attribute, note)`` of every edge named in the warning.
+        """
+        notes = []
+        for object_ in self.object_instantiation.already_existing_objects.values():
+            if not isinstance(object_, StationaryResource):
+                continue
+            if object_.situated_in is not None:
+                continue
+            bounds = _body_bounds(object_)
+            if bounds is None:
+                continue
+            for attribute in ("entry_edge", "exit_edge"):
+                edge = getattr(object_, attribute, None)
+                if not edge:
+                    continue
+                aligned, note = _edge_on_rim(edge, bounds)
+                if note is None:
+                    continue
+                setattr(object_, attribute, aligned)
+                notes.append((object_.name, attribute, note))
+        if notes:
+            warnings.warn(
+                f"{len(notes)} entry / exit edges were not on the rim of their "
+                "resource (resource, edge, note): "
+                + "; ".join(f"{n}, {a}, {note}" for n, a, note in notes[:20])
+                + (" ..." if len(notes) > 20 else ""),
+                UserWarning,
+                stacklevel=2,
+            )
+        return notes
 
     def handle_duplications(self):
         if (
