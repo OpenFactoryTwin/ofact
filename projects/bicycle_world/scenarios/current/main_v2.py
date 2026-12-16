@@ -84,6 +84,8 @@ def build_scenario(
     work_in_process: int,
     simulation_hours: float,
     route_planning: bool = False,
+    station_capacity: int = 1,
+    queue_depth: int = 2,
 ) -> ScenarioConfig:
     """Derive the default v2 scenario and set release and end.
 
@@ -94,6 +96,10 @@ def build_scenario(
         work_in_process: CONWIP target of the order pool agent.
         simulation_hours: Time limit of the run.
         route_planning: Plan the routes of the active moving resources (ADR 0062).
+        station_capacity: Counted active moving resources inside a station at a time
+            (ADR 0063, only with route planning).
+        queue_depth: Rows of waiting slots in front of a station entry (ADR 0063,
+            only with route planning).
 
     Returns:
         The checked scenario.
@@ -110,7 +116,11 @@ def build_scenario(
         "target_con_wip": work_in_process,
     }
     if route_planning:
-        data["engine"]["route_planning"] = {"enabled": True}
+        data["engine"]["route_planning"] = {
+            "enabled": True,
+            "station_capacity": station_capacity,
+            "queue_depth": queue_depth,
+        }
     config = ScenarioConfig.from_dict(data, base_path=derived.base_path)
     end = ScenarioEnd(time_limit=timedelta(hours=simulation_hours))
     return dataclasses.replace(

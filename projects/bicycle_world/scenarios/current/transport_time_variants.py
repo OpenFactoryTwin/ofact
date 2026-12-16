@@ -3,6 +3,10 @@
 # This file was developed with AI assistance.
 """This file runs the bicycle_world v2 scenario with variants of the transport times.
 
+Named parameter sets (``PARAMETER_SETS``) run one after the other; each writes its
+Object-Centric Event Log (``executions.xlsx`` and ``orders.xlsx``) to
+``results/parameter_sets/<name>/``. A single run can still be set up by the options.
+
 The process time model of every transport process (a Process that moves parts between
 two stationary resources) is replaced by the chosen variant; route planning (ADR 0062)
 can be switched on. The run is written as Object-Centric Event Log (``executions.xlsx``
@@ -19,12 +23,17 @@ every transport (the v2 engine otherwise executes the expected value, so a sprea
 have no effect). With route planning a routed transport takes its duration from the
 route instead.
 
-Example:
-    python projects/bicycle_world/scenarios/current/transport_time_variants.py \
+Examples:
+    python -m projects.bicycle_world.scenarios.current.transport_time_variants --list
+    python -m projects.bicycle_world.scenarios.current.transport_time_variants \
+        --set baseline routed
+    python -m projects.bicycle_world.scenarios.current.transport_time_variants --all
+    python -m projects.bicycle_world.scenarios.current.transport_time_variants \
         --transport_time normal:30,10 --route_planning
 """
 
 import argparse
+import dataclasses
 import itertools
 import random
 import time
@@ -46,6 +55,46 @@ from projects.bicycle_world.scenarios.current.main_v2 import (
 from projects.bicycle_world.settings import PROJECT_PATH
 
 _RESULTS = Path(PROJECT_PATH, "scenarios/current/results/transport_variants")
+_SETS_RESULTS = Path(PROJECT_PATH, "scenarios/current/results/parameter_sets")
+
+
+@dataclasses.dataclass(frozen=True)
+class ParameterSet:
+    """Parameters of one run; the defaults are those of ``main``."""
+
+    transport_time: str = "model"
+    route_planning: bool = False
+    station_capacity: int = 1
+    queue_depth: int = 2
+    work_in_process: int = 15
+    order_amount: int = 20
+    simulation_hours: float = 24
+    seed: int = 42
+    factory_file: str = "base_wo_material_supply"
+    start_time_simulation: datetime = datetime(2025, 7, 4, 7)
+
+
+# named parameter sets; add a set here to get its event log with --set NAME
+PARAMETER_SETS: dict[str, ParameterSet] = {
+    "baseline": ParameterSet(),
+    "routed": ParameterSet(route_planning=True),
+    "routed_capacity_2": ParameterSet(route_planning=True, station_capacity=2),
+    "fixed_30": ParameterSet(transport_time="fixed:30"),
+    "fixed_30_routed": ParameterSet(transport_time="fixed:30", route_planning=True),
+    "normal_30_10": ParameterSet(transport_time="normal:30,10"),
+    "normal_30_10_routed": ParameterSet(
+        transport_time="normal:30,10", route_planning=True
+    ),
+    "model_spread_20": ParameterSet(transport_time="model:0.2"),
+    "low_wip": ParameterSet(work_in_process=5),
+    "low_wip_routed": ParameterSet(work_in_process=5, route_planning=True),
+    "high_wip": ParameterSet(work_in_process=20),
+    "high_wip_routed": ParameterSet(work_in_process=20, route_planning=True),
+    "orders_60": ParameterSet(order_amount=60, work_in_process=20),
+    "orders_60_routed": ParameterSet(
+        order_amount=60, work_in_process=20, route_planning=True
+    ),
+}
 
 
 def transport_processes(state_model: Any) -> list[Any]:
@@ -180,6 +229,9 @@ def main(
     factory_file: str = "base_wo_material_supply",
     order_amount: int = 20,
     seed: int = 42,
+    station_capacity: int = 1,
+    queue_depth: int = 2,
+    target_dir: Optional[Path] = None,
 ) -> Optional[Path]:
     """Run one variant and write its event log.
 
@@ -192,6 +244,12 @@ def main(
         factory_file: StateModel file name without extension.
         order_amount: Number of Orders.
         seed: Seed of ``random`` and ``numpy``.
+        station_capacity: Counted active moving resources inside a station at a
+            time (ADR 0063, only with route planning).
+        queue_depth: Rows of waiting slots in front of a station entry (ADR 0063,
+            only with route planning).
+        target_dir: Folder of the event log; default
+            ``results/transport_variants/<variant>[_routed]`` (numbered if it exists).
 
     Returns:
         The folder with ``executions.xlsx`` and ``orders.xlsx``.
@@ -217,6 +275,8 @@ def main(
         work_in_process,
         simulation_hours,
         route_planning,
+        station_capacity,
+        queue_depth,
     )
     simulation = ScenarioSimulation(config, state_model)
     simulation.build()
@@ -233,11 +293,37 @@ def main(
     for key, value in run.kpis().items():
         print(f"{key:24}: {value}")
 
-    label = transport_time.replace(":", "-").replace(",", "-")
-    target = _target_dir(f"{label}{'_routed' if route_planning else ''}")
-    _, executions_file, _ = write_event_log(state_model, target)
+    if target_dir is None:
+        label = transport_time.replace(":", "-").replace(",", "-")
+        target_dir = _target_dir(f"{label}{'_routed' if route_planning else ''}")
+    _, executions_file, _ = write_event_log(state_model, target_dir)
     print(f"Event log saved → {executions_file}")
-    return target
+    return target_dir
+
+
+def run_parameter_sets(names: list[str]) -> dict[str, Path]:
+    """Run the named parameter sets one after the other, one event log each.
+
+    Args:
+        names: Keys of ``PARAMETER_SETS``.
+
+    Returns:
+        The event log folder per name (``results/parameter_sets/<name>/``, an
+        existing one is overwritten).
+
+    Raises:
+        KeyError: An unknown name; nothing runs then.
+    """
+    unknown = [name for name in names if name not in PARAMETER_SETS]
+    if unknown:
+        raise KeyError(f"unknown parameter sets {unknown}; see --list")
+    folders = {}
+    for name in names:
+        print(f"=== parameter set {name}: {PARAMETER_SETS[name]}")
+        folders[name] = main(
+            **dataclasses.asdict(PARAMETER_SETS[name]), target_dir=_SETS_RESULTS / name
+        )
+    return folders
 
 
 if __name__ == "__main__":
@@ -245,11 +331,22 @@ if __name__ == "__main__":
         description="Run bicycle_world v2 with variants of the transport times"
     )
     parser.add_argument(
+        "--set", nargs="+", metavar="NAME", help="run named parameter sets"
+    )
+    parser.add_argument(
+        "--all", action="store_true", help="run every named parameter set"
+    )
+    parser.add_argument(
+        "--list", action="store_true", help="show the named parameter sets"
+    )
+    parser.add_argument(
         "--transport_time",
         default="model",
         help="model | model:SIGMA | fixed:S | normal:MU,SIGMA",
     )
     parser.add_argument("--route_planning", action="store_true")
+    parser.add_argument("--station_capacity", type=int, default=1)
+    parser.add_argument("--queue_depth", type=int, default=2)
     parser.add_argument(
         "--start_time_simulation",
         type=datetime.fromisoformat,
@@ -260,5 +357,16 @@ if __name__ == "__main__":
     parser.add_argument("--factory_file", type=str, default="base_wo_material_supply")
     parser.add_argument("--order_amount", type=int, default=20)
     parser.add_argument("--seed", type=int, default=42)
-    arguments = parser.parse_args()
-    main(**vars(arguments))
+    arguments = vars(parser.parse_args())
+    chosen, run_all, show = (
+        arguments.pop("set"),
+        arguments.pop("all"),
+        arguments.pop("list"),
+    )
+    if show:
+        for set_name, parameter_set in PARAMETER_SETS.items():
+            print(f"{set_name:22} {parameter_set}")
+    elif run_all or chosen:
+        run_parameter_sets(list(PARAMETER_SETS) if run_all else chosen)
+    else:
+        main(**arguments)
