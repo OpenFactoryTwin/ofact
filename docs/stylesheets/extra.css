@@ -1,12 +1,12 @@
 /* Larger Logo, without changing the Header-height */
 .md-header__button.md-logo {
-  padding: 0.1rem;
-  margin: -0.3rem 0; /* negative margin to save space */
+  padding: 0.2rem 0.4rem;
+  margin: 0 0.2rem;
 }
 
 .md-header__button.md-logo img,
 .md-header__button.md-logo svg {
-  height: 2.4rem !important;  /* Larger as the default (1.5rem) */
+  height: 2rem !important;  /* larger than the default (1.2rem), vertically centred */
   width: auto !important;
   max-width: none !important;
 }
@@ -15,11 +15,7 @@
 @media screen and (max-width: 76.1875em) {
   .md-header__button.md-logo img,
   .md-header__button.md-logo svg {
-    height: 2.2rem !important;
-  }
-
-  .md-header__button.md-logo {
-    margin: -0.2rem 0;
+    height: 1.8rem !important;
   }
 }
 
@@ -31,4 +27,233 @@
 .md-hero {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
+}
+/* One colour world: Fraunhofer green as primary and accent */
+:root,
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color:        #179c7d;
+  --md-primary-fg-color--light: #4fb79c;
+  --md-primary-fg-color--dark:  #0f7a61;
+  --md-accent-fg-color:         #0f7a61;
+}
+[data-md-color-scheme="slate"] {
+  --md-accent-fg-color:         #4fb79c;
+  --md-typeset-a-color:         #4fb79c;
+}
+
+/* Header: light background with the coloured logo (like Innamark), green stays the accent */
+.md-header,
+.md-tabs {
+  background-color: var(--md-default-bg-color);
+  color: #1d3f52;
+}
+.md-header {
+  box-shadow: 0 1px 0 var(--md-default-fg-color--lightest);
+}
+.md-tabs__link--active,
+.md-tabs__link:hover {
+  color: var(--md-primary-fg-color);
+}
+.md-search__form {
+  background-color: var(--md-default-fg-color--lightest);
+}
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  color: var(--md-default-fg-color);
+}
+/* white logo variant in dark mode */
+[data-md-color-scheme="slate"] .md-header__button.md-logo img {
+  content: url("../assets/imgs/ofact-logo-white.svg");
+}
+.md-search__input,
+.md-search__input::placeholder,
+.md-search__icon {
+  color: var(--md-default-fg-color--light);
+}
+
+/* Header: the logo already names the project, so no site title next to it.
+   The page title still appears there when scrolling. */
+.md-header__topic:first-child {
+  display: none;
+}
+
+/* Landing page hero */
+.ofact-hero {
+  background-color: var(--md-primary-fg-color);
+  color: #fff;
+  text-align: center;
+}
+.ofact-hero__inner {
+  padding: 4.5rem 1rem 5rem;
+}
+.ofact-hero h1 {
+  margin: 0 0 0.6rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.ofact-hero p {
+  margin: 0 0 2rem;
+  font-size: 1.15rem;
+  font-weight: 300;
+}
+.ofact-hero__buttons {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.ofact-hero__button {
+  padding: 0.6rem 1.4rem;
+  border-radius: 0.3rem;
+  background-color: #eef0f3;
+  color: #1d3f52 !important;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: background-color 0.2s;
+}
+.ofact-hero__button:hover {
+  background-color: #fff;
+}
+@media screen and (max-width: 44.9375em) {
+  .ofact-hero h1 { font-size: 1.9rem; }
+}
+
+/* Hero variant A: circuit pattern taken from the logo (lines + nodes) */
+.ofact-hero--pattern {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' fill='none' stroke='%23fff' stroke-width='1.5' stroke-opacity='.16'%3E%3Cpath d='M0 40h60v50h50M110 90v70M60 40V0M170 0v60h70M170 60v40h-30'/%3E%3Ccircle cx='110' cy='90' r='5' fill='%23fff' fill-opacity='.16'/%3E%3Ccircle cx='60' cy='40' r='4'/%3E%3Ccircle cx='140' cy='100' r='4'/%3E%3Ccircle cx='170' cy='60' r='5' fill='%23fff' fill-opacity='.16'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, #179c7d 0%, #0f7a61 100%);
+}
+
+/* Hero variant B: text left, real OFacT UI screenshot right */
+.ofact-hero--split { text-align: left; }
+.ofact-hero--split .ofact-hero__inner {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 3rem;
+  align-items: center;
+  padding: 3.5rem 1rem 4rem;
+}
+.ofact-hero--split .ofact-hero__buttons { justify-content: flex-start; }
+.ofact-hero__shot {
+  width: 100%;
+  border-radius: 0.4rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.3);
+  background: #fff;
+}
+@media screen and (max-width: 59.9375em) {
+  .ofact-hero--split .ofact-hero__inner { grid-template-columns: 1fr; }
+  .ofact-hero__shot { display: none; }
+}
+
+/* landing page cards: icons in the primary colour */
+.md-typeset .grid.cards .lg {
+  color: var(--md-primary-fg-color);
+}
+
+/* small label above the hero title */
+.ofact-hero__eyebrow {
+  display: block;
+  margin-bottom: 1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* logo as the hero heading */
+.ofact-hero h1.ofact-hero__logo {
+  margin: 0 0 1.2rem;
+  line-height: 0;
+}
+.ofact-hero__logo img {
+  height: 5.5rem;
+  width: auto;
+}
+@media screen and (max-width: 44.9375em) {
+  .ofact-hero__logo img { height: 5rem; }
+}
+
+/* One header row: logo | tabs | search */
+.md-header__title { display: none; }
+.ofact-header-tabs {
+  flex-grow: 1;
+  margin-left: 1.2rem;
+  overflow: hidden;
+}
+.ofact-header-tabs .md-tabs__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+.ofact-header-tabs .md-tabs__item {
+  display: inline-block;
+  height: auto;
+  padding: 0 0.6rem;
+}
+.ofact-header-tabs .md-tabs__link {
+  display: block;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 2.4rem;
+  color: var(--md-default-fg-color--light);
+  opacity: 1;
+  transition: color 0.2s;
+}
+.ofact-header-tabs .md-tabs__item--active .md-tabs__link,
+.ofact-header-tabs .md-tabs__link:hover {
+  color: var(--md-primary-fg-color);
+}
+.ofact-header-tabs .md-tabs__item--active .md-tabs__link {
+  font-weight: 600;
+}
+/* small screens keep Material's drawer navigation */
+@media screen and (max-width: 76.2344em) {
+  .ofact-header-tabs { display: none; }
+  .md-header__title { display: block; }
+}
+
+/* Hero logo on its own white tile, in the original colours */
+.ofact-hero h1.ofact-hero__logo {
+  display: inline-block;
+  padding: 1rem 1.4rem;
+  background-color: #fff;
+  border-radius: 0.6rem;
+  box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.18);
+}
+
+/* Page headings in the navy of the logo, a bit stronger than Material's default */
+.md-typeset h1,
+.md-typeset h2 {
+  color: #1d3f52;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.md-typeset h3 {
+  color: #1d3f52;
+  font-weight: 600;
+}
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3 {
+  color: var(--md-default-fg-color);
+}
+
+/* Footer in the navy of the logo */
+.md-footer,
+.md-footer-meta {
+  background-color: #1d3f52;
+}
+.md-footer-meta {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+[data-md-color-scheme="slate"] .md-footer,
+[data-md-color-scheme="slate"] .md-footer-meta {
+  background-color: #14303f;
 }

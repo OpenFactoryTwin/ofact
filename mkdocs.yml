@@ -7,17 +7,21 @@ exclude_docs: |
   AGENTS.md
   tasks/
   /README.md
-  dev/Setup-Guid_general.md
-  dev/arc42_documentation.md
-  dev/ArchitectureDecisionRecords/
+  dev/
   build-pdf.sh
+  inference_diagram.md
+  learninf_diagram.md
+# ADRs are reached through the table in chapter 9, not through the menu
+not_in_nav: |
+  architecture/adr/
+
 theme:
   name: material
   custom_dir: docs/overrides
   font:
-    text: Times New Roman
-    code: Red Hat Mono
-  logo: assets/imgs/ofact - logo.png
+    text: Inter
+    code: JetBrains Mono
+  logo: assets/imgs/ofact-logo.svg
   favicon: assets/favicon.ico
   features:
     - navigation.instant
@@ -25,34 +29,33 @@ theme:
     - navigation.top
     - content.code.copy
     - navigation.tabs        # creates a tab bar
-    - navigation.tabs.sticky # tabs remain viewable during scroll
     - navigation.sections    # shows sections in the sidebar
     - navigation.expand      # Optional: expands sections automatically
     - navigation.footer
+    - navigation.indexes
   palette:
-    # Dark Mode
-    - scheme: slate
-
-      toggle:
-        icon: material/weather-sunny
-        name: Dark mode
-      primary: teal
-      accent: orange
-
-    # Light Mode
+    # Light Mode (default)
     - scheme: default
-
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
-        name: Light mode
-      primary: green
-      accent: red
+        name: Switch to dark mode
+
+    # Dark Mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
 
 extra_css:
   - stylesheets/extra.css
 
 markdown_extensions:
   - attr_list
+  - md_in_html
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -73,7 +76,9 @@ markdown_extensions:
   - pymdownx.details
 
 nav:
-  - Home: index.md
+  - Home:
+    - index.md
+    - About: about.md
   - Environment:
     - Introduction: env/environment.md
     - Real:
@@ -85,7 +90,6 @@ nav:
     - Introduction: twin/digital_twin.md
     - State Model: twin/state_model.md
     - Agent Control: twin/agent_control.md
-    - Agent Flow: concepts/agent_flow.md
     - Change Handler: twin/change_handler.md
     - Repository Services: twin/repository_services.md
   - Planning Services:
@@ -116,9 +120,11 @@ nav:
     - 12 Glossary: architecture/12-glossary.md
 extra:
   social:
-    - icon: simple/githubsponsors
+    - icon: material/office-building
+      name: Fraunhofer ISST
       link: https://www.isst.fraunhofer.de/en/departments/industrial-manufacturing/technologies/OFacT.html
     - icon: simple/github
+      name: GitHub
       link: https://github.com/OpenFactoryTwin/ofact
 
 copyright: Copyright © 2025-2026 

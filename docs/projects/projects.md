@@ -4,7 +4,7 @@
 The projects based on OFacT are located in the `projects` folder next to the `ofact`
 folder. A project holds its models (the non-code part) in `models/` and its input data
 in `data/`; project-specific code mirrors the part of `ofact` it adapts.
-The folder layout is described in [Project structure](../index.md#project-structure).
+The folder layout is described in [Project structure](../about.md#project-structure).
 
 | Project | Brief summary |
 |---|---|

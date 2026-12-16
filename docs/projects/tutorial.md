@@ -35,6 +35,6 @@ Each section uses the example that fits its learning goal:
 
 `projects/template` is the starting point for an own project: copy it next to the other
 projects, set `PROJECT_NAME` in `settings.py` and fill the folders of the
-[project structure](../index.md#project-structure). It contains the board game factory
+[project structure](../about.md#project-structure). It contains the board game factory
 State Model; `python -m projects.template.main` loads it and prints its Resources,
 Processes and Orders.
