@@ -91,6 +91,10 @@ nav:
     - State Model: twin/state_model.md
     - Agent Control: twin/agent_control.md
     - Change Handler: twin/change_handler.md
+    - Route Planning:
+      - twin/route_planning/index.md
+      - Station Queues: twin/route_planning/station_queues.md
+      - Configuration: twin/route_planning/configuration.md
     - Repository Services: twin/repository_services.md
   - Planning Services:
     - Introduction: planning_services/planning_services.md
