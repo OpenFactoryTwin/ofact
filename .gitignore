@@ -9,6 +9,10 @@ __pycache__/
 
 # build artifacts & outputs
 docs/source/build/
+docs/arc42-documentation.pdf
+# local scratch diagrams, not part of the docs
+docs/inference_diagram.md
+docs/learninf_diagram.md
 *.log
 
 # factory_visualization React bundle & npm (FV build tooling only)
