@@ -1,6 +1,6 @@
 ---
 status: as-is
-verified: 2026-12-15
+verified: 2026-12-16
 ---
 
 <!-- This file was developed with AI assistance. -->
@@ -25,8 +25,8 @@ MADR style and predates the new collection. It is kept for historical context.
 
 | ADR | Title | Status | Notes |
 |-----|-------|--------|-------|
-| 0001 | Record architecture decisions | accepted | File is empty — not yet filled in. |
-| 0002 | Enforce module boundaries with import-linter | accepted | File is empty; import-linter not yet configured (see `AGENTS.md` Commands). |
+| 0001 | Record architecture decisions | accepted | File missing (empty file removed); see chapter 11, R-19. |
+| 0002 | Enforce module boundaries with import-linter | accepted | File missing (empty file removed); import-linter not yet configured, see chapter 11, R-3 and R-19. |
 | [0003](adr/0003-operator-view-plugin-interface.md) | Introduce a plugin interface for operator_view modules | accepted | Epic E-002; gates the operator_view restructure (T-0008–T-0014). |
 | [0004](adr/0004-react-3d-animation-architecture.md) | React 3D rendering library and animation architecture for factory_visualization | accepted | Epic E-003; picks react-three-fiber + drei and Dash-driven frames (Option A). |
 | [0005](adr/0005-operator-view-extract-webui-package.md) | Extract non-legacy operator_view code into a parent-repo webui/ package | accepted | Moves active combined-app code out of the submodule; keeps legacy packages in `operator_view/`. |
