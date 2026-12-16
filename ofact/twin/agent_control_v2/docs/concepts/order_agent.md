@@ -290,6 +290,7 @@ its answer must be in before the current one ends.
 
 - Every depth N < all corresponds to `stepwise-control`.
 - **Depth vs. parallelism:** depth counts VAPs *along* a sequence, parallelism counts VAPs on *parallel* branches of the VAP graph.
+- **Planned, not started (T-0355):** `parallelism` (default 1) caps the VAP instances of an Order that are planned but not started, requests ahead included; the next one is unlocked when the planned one starts. With 1 the window of the next VAP starts at the latest expected end of all VAPs in flight of the Order, so the main part is at one station at a time.
 
 ---
 

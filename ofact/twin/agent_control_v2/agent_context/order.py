@@ -640,12 +640,11 @@ class OrderProgress:
                 candidates.append(eligible)
         if order_candidates is not None and len(candidates) > 1:
             candidates = order_candidates(candidates)
-        if limit is not None:
-            # steps in flight count: one main part, not two stations at once (E-027 F29)
-            candidates = candidates[: max(0, limit - len(record.in_flight))]
         candidates.extend(ahead)
         if limit is not None:
-            candidates = candidates[:limit]
+            # planned steps not started yet count: one main part, not two stations
+            # at once (E-027 F29, T-0355); requests ahead count alike
+            candidates = candidates[: max(0, limit - self.planned_not_started(record))]
 
         record.active_candidates = candidates
         return candidates
@@ -741,13 +740,33 @@ class OrderProgress:
                     break  # one instance per VAP and cycle
         return ahead
 
+    @staticmethod
+    def planned_not_started(record: OrderRecord) -> int:
+        """Return the number of instances in flight whose execution has not started."""
+        return sum(
+            1 for instance in record.in_flight.values() if instance.started_tick is None
+        )
+
     def earliest_start_tick(
-        self, record: OrderRecord, instance: ValueAddedProcessProgress, now: int
+        self,
+        record: OrderRecord,
+        instance: ValueAddedProcessProgress,
+        now: int,
+        serial: bool = False,
     ) -> int:
-        """Window start: now, or the latest expected end of the predecessors (request ahead)."""
+        """Window start: now, or the latest expected end of the predecessors (request ahead).
+
+        With ``serial`` (one planned step at a time, T-0355) the window starts after every
+        instance in flight of the Order: the main part is at one station at a time.
+        """
+        others = (
+            [p for p in record.in_flight.values() if p is not instance]
+            if serial
+            else []
+        )
         ends = [
             p.expected_end_tick
-            for p in self.predecessor_instances(record, instance)
+            for p in [*self.predecessor_instances(record, instance), *others]
             if p.expected_end_tick is not None
         ]
         return max([now, *ends])

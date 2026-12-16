@@ -1187,7 +1187,9 @@ class _RequestState(LinearState):
                 else _main_part_id(self.agent)
             )
             for candidate in candidates:
-                start = progress.earliest_start_tick(record, candidate, now)
+                start = progress.earliest_start_tick(
+                    record, candidate, now, serial=config.parallelism == 1
+                )
                 cfp = ProcessExecutionCFP(
                     subject=candidate.vap_name,
                     cfp_id=uuid4(),
