@@ -18,7 +18,7 @@
 
 <p align="center">
   <br />
-  <a href="https://www.isst.fraunhofer.de/en/fields-of-application/industrial-manufacturing/technologies/openfactorytwin.html"><strong>Explore the docs »</strong></a>
+  <a href="https://openfactorytwin.github.io/ofact/"><strong>Explore the docs »</strong></a>
   <br />
   <br />
   <a href="https://www.isst.fraunhofer.de/en/fields-of-application/industrial-manufacturing/technologies/openfactorytwin.html">View Demo</a>
