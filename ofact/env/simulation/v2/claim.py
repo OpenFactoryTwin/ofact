@@ -18,14 +18,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Hashable, Optional
+from typing import TYPE_CHECKING, Callable, Hashable, Optional
 
 # Imports Part 2: PIP Imports
 
 # Imports Part 3: Project Imports
 
 if TYPE_CHECKING:
-    from ofact.env.simulation.v2.routing import Route, RoutePlanner
+    from ofact.env.simulation.v2.routing import Entering, Route, RoutePlanner
     from ofact.env.simulation.v2.sequences import EntitySequences
     from ofact.env.simulation.v2.ledgers import (
         MaterialLedger,
@@ -370,8 +370,15 @@ class RouteGate(Gate):
         self._retry_ticks = retry_ticks
         self.retry_at: Optional[int] = None
         self.route: Optional[Route] = None
+        self._watch: Optional[tuple] = None
+
+    @property
+    def watch_key(self) -> Optional[Hashable]:
+        """Event key while every entry cell of the destination is held, else None."""
+        return self._watch
 
     def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        self._watch = None
         resource = self.resource
         if resource is None and self._pool_gate is not None:
             resource = self._pool_gate.bound_resource
@@ -382,6 +389,11 @@ class RouteGate(Gate):
             return True
         route = self._planner.plan(resource, self.origin, self.destination, now)
         if route is None:
+            if self._planner.full_site is not None:
+                # nothing changes until a held cell is freed: wait for that event
+                self._watch = cell_freed_key(self._planner.full_site)
+                self.retry_at = None
+                return False
             self.retry_at = now + self._retry_ticks
             return False
         self.retry_at = None
@@ -392,6 +404,87 @@ class RouteGate(Gate):
         if self.route is not None:
             self._planner.release(self.route)
             self.route = None
+
+
+class EnterGate(Gate):
+    """A held active moving resource may enter its stationary resource (ADR 0063).
+
+    For a Process at a stationary resource (no transport): free if the resource
+    holds no cell in front of it; else capacity must be left. Event-based: a blocked
+    Process waits until an active moving resource leaves the stationary resource.
+    """
+
+    kind = 5
+    reason = BlockingReason.RESOURCE_OCCUPIED
+
+    def __init__(
+        self,
+        planner: RoutePlanner,
+        resource: Resource,
+        station: Resource,
+    ) -> None:
+        self._planner = planner
+        self.resource = resource
+        self.station = station
+        self.entering: Optional[Entering] = None
+
+    @property
+    def watch_key(self) -> Hashable:
+        return station_left_key(self.station)
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        entering = self._planner.enter(self.resource, self.station, now)
+        if entering is None:
+            return False
+        self.entering = entering
+        return True
+
+    def undo(self, process_execution: ProcessExecution) -> None:
+        if self.entering is not None:
+            self._planner.undo_enter(self.entering)
+            self.entering = None
+
+
+class CallOffGate(Gate):
+    """A transport to a station starts only when its resource is called (ADR 0063).
+
+    Its Process at the destination must be among the next ones of the planned
+    order of the destination, as many as there are places to wait in front of it.
+    Event-based: a blocked transport waits until the planned order advances.
+    """
+
+    kind = 5
+    reason = BlockingReason.PREDECESSOR_NOT_FINISHED
+
+    def __init__(self, destination: Resource, is_called: Callable[[], bool]) -> None:
+        self.destination = destination
+        self._is_called = is_called
+
+    @property
+    def watch_key(self) -> Hashable:
+        return call_off_key(self.destination)
+
+    def try_claim(self, process_execution: ProcessExecution, now: int) -> bool:
+        return self._is_called()
+
+
+def call_off_key(station: Hashable) -> tuple:
+    """Return the watch key woken when the planned order of the station advances."""
+    return ("call_off", station)
+
+
+def cell_freed_key(station: Hashable) -> tuple:
+    """Return the watch key woken when a held cell in front of the station is freed."""
+    from ofact.env.simulation.v2.routing import outermost_site
+
+    return ("station_cell_freed", outermost_site(station))
+
+
+def station_left_key(station: Hashable) -> tuple:
+    """Return the watch key woken when an active moving resource leaves the station."""
+    from ofact.env.simulation.v2.routing import outermost_site
+
+    return ("station_left", outermost_site(station))
 
 
 @dataclass(slots=True)

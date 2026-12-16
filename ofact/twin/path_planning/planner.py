@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 import heapq
 from datetime import timedelta
 from typing import Optional, Iterable, Iterator
@@ -412,6 +413,10 @@ def _normalize_positions(pos: _PosInput) -> list[_Pos]:
     return [pos]
 
 
+class SearchBudgetExceeded(Exception):
+    """The space-time search examined more states than allowed."""
+
+
 def _time_astar_multi_goal(
     shop: ShopFloorMap,
     agv: AGV,
@@ -419,10 +424,14 @@ def _time_astar_multi_goal(
     goal_cells: list[TrajectoryPoint],  # step_time = früheste Ankunft je Ziel
     headway_k: int,
     max_time: int,
+    max_expansions: Optional[int] = None,
 ) -> list[TrajectoryPoint] | None:
     """
     Space-time A* mit mehreren Starts und Zielen.
     Jedes Ziel-TrajectoryPoint trägt seine eigene früheste Ankunftszeit.
+
+    ``max_expansions`` begrenzt die untersuchten Zustände; bei Überschreitung
+    wird ``SearchBudgetExceeded`` ausgelöst (None: keine Grenze).
     """
     agv_id = agv.id
     move_cost = max(1, round(1.0 / agv.agv_speed))
@@ -445,8 +454,12 @@ def _time_astar_multi_goal(
         gscore[state] = 0
         heapq.heappush(open_heap, (h(state[:2]) * move_cost, 0, *state))
 
+    expansions = 0
     while open_heap:
         f, g, i, j, t = heapq.heappop(open_heap)
+        expansions += 1
+        if max_expansions is not None and expansions > max_expansions:
+            raise SearchBudgetExceeded(expansions)
         state = (i, j, t)
         if state in visited:
             continue

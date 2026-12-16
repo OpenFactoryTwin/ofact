@@ -356,6 +356,19 @@ Which gates a plan-PE gets (`read_plan` + `_gates_of`):
   Between two routes the resource is inside the station (off the grid). A transport
   that cannot have a route at all (no exit, no entry, no connection on the empty shop
   floor, shortest route longer than the horizon) runs without route and the planner warns once (`RoutePlanner.warnings`).
+- **Station queue** (ADR 0063, only with a `route_planner`): a resource counted at a
+  station (a non-transport Process there with origin = destination) holds a free entry
+  slot of its waiting area on arrival (`queue_depth` rows in front of the entry, front row
+  first; +1 tick per row behind the front to enter) and enters only when its Process starts (`EnterGate`, at most
+  `station_capacity` inside). Its transport there starts only when the Process is
+  called, i.e. among the next `slots` waiting Processes of the station (`CallOffGate`).
+  After its Process it steps out or parks off the entries if others wait; a parked
+  resource drives on from its parking cell or returns when called. All waiting is
+  event-based (`station_left`, `station_cell_freed`, `call_off` keys).
+  A waiting resource moves up when the slot in front of it is freed. A route search
+  stops after `MAX_SEARCH_EXPANSIONS` states and is noted in `RoutePlanner.warnings`.
+  If held cells block the only path, up to `MAX_EVASIVE_MOVES` waiting resources move
+  aside and keep their place in the queue (ADR 0063 rule 11).
 
 ---
 
@@ -522,6 +535,7 @@ ChangeHandlerSimulationV2(
 | `tests/test_completion.py` | `read_plan` and actual-PEs with real `ProcessExecution`s, dispatched ink |
 | `ofact/twin/change_handler/tests/test_change_handler_v2.py` | round trip over the clock with feedback to the submitter |
 | `tests/test_routing.py`, `tests/test_route_gate.py` | route planner (plan, reserve, release) and the optional route gate (ADR 0062) |
+| `tests/test_station_queue.py` | capacity, holds, enter, stepping out, parking and call-off (ADR 0063) |
 
 Fixture `tests/conftest.py::mini_factory`: real StateModel objects — warehouse
 with two t-shirts, printer with a one-slot t-shirt buffer and an ink storage,

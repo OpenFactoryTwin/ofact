@@ -41,7 +41,12 @@ from ofact.env.simulation.v2.claim import (
     ResourcePoolGate,
     ResourceGate,
     ResourceTimeGate,
+    CallOffGate,
+    EnterGate,
     RouteGate,
+    call_off_key,
+    cell_freed_key,
+    station_left_key,
     SequenceGate,
     StorageGate,
 )
@@ -54,9 +59,13 @@ from ofact.env.simulation.v2.events import (
     read_plan,
 )
 from ofact.env.simulation.v2.policy import ExecutionPolicy, FailurePolicy, StartMode
+from ofact.env.simulation.v2.routing import outermost_site
 from ofact.env.simulation.v2.sequences import EntitySequences
 from ofact.env.simulation.v2.watchers import WatcherIndex
-from ofact.twin.state_model.entities import NonStationaryResource
+from ofact.twin.state_model.entities import (
+    NonStationaryResource,
+    StationaryResource,
+)
 
 if TYPE_CHECKING:
     from ofact.env.simulation.v2.failures import ResourceFailureClock
@@ -517,6 +526,19 @@ class SimulationExecution:
         route = self._route_of(handle)
         if route is not None:
             duration = route.duration
+            if route.left is not None:
+                # capacity is free again: wake the Processes waiting to enter
+                freed.append(station_left_key(route.left))
+            if route.left_hold is not None:
+                freed.append(cell_freed_key(route.left_hold[0]))
+        duration += self._entering_ticks(handle)
+        entering = self._entering_of(handle)
+        if entering is not None and entering.site is not None:
+            if entering.displaced is None:  # a displaced resource takes the cell
+                freed.append(cell_freed_key(entering.site))
+            else:
+                freed += self._park_displaced(entering.displaced, entering.site)
+        freed += self._call_off_keys(handle.entities)
         if duration < 0:
             raise ValueError(f"negative duration {duration}")
         handle.end_tick = self._now + duration
@@ -633,6 +655,7 @@ class SimulationExecution:
                 self._ledgers.material.move(gate.bound_part, None)
         self._settle_dispatched_parts(pool_gates)
         self._feedback.on_finished(handle.process_execution, actual, self._now)
+        freed += self._process_finished(handle)
         freed += [g.watch_key for g in handle.gates if g.watch_key is not None]
         self._wake(freed + moved)
 
@@ -712,6 +735,20 @@ class SimulationExecution:
         self._feedback.on_failed(handle.process_execution, reason, self._now)
         self._wake(freed)
 
+    def _call_off_keys(self, entities) -> list:
+        """Return the call-off keys of the stations a Process left as waiting member.
+
+        The call-off counts the next waiting Processes of a station, not only its
+        head: each start, finish or removal moves the others up (ADR 0063).
+        """
+        if self._route_planner is None:
+            return []
+        return [
+            call_off_key(entity)
+            for entity in entities
+            if isinstance(entity, StationaryResource)
+        ]
+
     def _leave_sequences(self, handle: _Handle, entities, forget: bool = True) -> list:
         """Remove the plan-PE from the given sequences; return keys of changed heads."""
         changed = [
@@ -719,6 +756,7 @@ class SimulationExecution:
             for entity in list(entities)
             if self._sequences.remove(entity, handle)
         ]
+        changed += self._call_off_keys(entities)
         handle.holes.difference_update(entities)
         if forget:
             self._sequences.forget(handle)
@@ -726,13 +764,38 @@ class SimulationExecution:
 
     def _wake(self, keys: list[Hashable]) -> None:
         """Wake waiters of released gates; continue while the gate is still free."""
-        for key in keys:
+        keys = list(keys) + self._return_called(list(keys))
+        for key in self._with_call_off(keys):
+            if key[0] == "call_off":
+                # the planned order decides who is called, not the waiting order
+                self._wake_all(key)
+                continue
             while (handle := self._watchers.pop(key)) is not None:
                 if handle.state not in _WAITING:
                     continue
                 started = self._try_start(handle)
                 if not started and self._watchers.waiting_on(handle) == key:
                     break  # the released gate is busy again
+
+    def _wake_all(self, key: Hashable) -> None:
+        """Try every waiter of the key once; the failing ones register again."""
+        handles = []
+        while (handle := self._watchers.pop(key)) is not None:
+            handles.append(handle)
+        for handle in handles:
+            if handle.state in _WAITING:
+                self._try_start(handle)
+
+    def _with_call_off(self, keys: list[Hashable]) -> list[Hashable]:
+        """An advancing planned order of a station may call transports to it."""
+        if self._route_planner is None:
+            return keys
+        extra = [
+            call_off_key(key[1])
+            for key in keys
+            if isinstance(key, tuple) and key and key[0] == "sequence"
+        ]
+        return list(keys) + extra
 
     def _set_state(self, handle: _Handle, state: ExecutionState) -> None:
         handle.state = state
@@ -793,8 +856,199 @@ class SimulationExecution:
             )
         route_gate = self._route_gate_of(plan, gates)
         if route_gate is not None:
+            if route_gate.resource is not None and self._route_planner.counts(
+                route_gate.resource, plan.destination
+            ):
+                # before the route gate: no search while the resource is not called
+                gates.append(self._call_off_gate(route_gate.resource, plan.destination))
             gates.append(route_gate)
+        enter_gate = self._enter_gate_of(plan)
+        if enter_gate is not None:
+            gates.append(enter_gate)
         return gates
+
+    def _call_off_gate(self, resource, station) -> CallOffGate:
+        """Return the call-off gate of a transport to a station (ADR 0063)."""
+        return CallOffGate(station, lambda: self._is_called(resource, station))
+
+    def _is_called(self, resource, station) -> bool:
+        """Is the next Process of the resource at the station within the places?
+
+        Counts the waiting Processes of active moving resources at the station in
+        planned order; without such a Process the resource is called.
+        """
+        planner = self._route_planner
+        places = planner.slots(station)
+        position = 0
+        for member in self._sequences.members(station):
+            plan = member.plan
+            if plan.is_transport or member.state not in _WAITING:
+                continue
+            known = [r for r in plan.exclusive_resources if planner.knows(r)]
+            if not known:
+                continue
+            if resource in known:
+                return position < places
+            position += 1
+        return True
+
+    def _enter_gate_of(self, plan: PlanView) -> Optional[EnterGate]:
+        """Return the enter gate of a Process at a stationary resource (ADR 0063)."""
+        planner = self._route_planner
+        if planner is None or plan.is_transport:
+            return None
+        known = [r for r in plan.exclusive_resources if planner.knows(r)]
+        stations = [
+            r
+            for r in (plan.origin, plan.destination)
+            if isinstance(r, StationaryResource)
+        ]
+        if not known or not stations:
+            return None
+        return EnterGate(planner, known[0], stations[0])
+
+    def _process_finished(self, handle: _Handle) -> list[Hashable]:
+        """After a Process at a station its resource makes way (ADR 0063).
+
+        It parks if its next Process is at the same station but not called yet;
+        else it makes way for waiters.
+        """
+        planner = self._route_planner
+        for gate in handle.gates:
+            if not isinstance(gate, EnterGate):
+                continue
+            resource, station = gate.resource, gate.station
+            # waiting places are for resources that enter: one that leaves parks
+            leaves = planner.waiting(station) and not self._next_at(resource, station)
+            if self._parks(resource, station) or (
+                leaves and planner.counts(resource, station)
+            ):
+                route = planner.park(resource, station, self._now)
+                if route is not None:
+                    freed = []
+                    if route.left is not None:
+                        freed.append(station_left_key(route.left))
+                    if route.left_hold is not None:
+                        freed.append(cell_freed_key(route.left_hold[0]))
+                    return freed
+            if planner.process_finished(gate.resource, gate.station, self._now):
+                return [station_left_key(gate.station)]
+            return []
+        return []
+
+    def _park_displaced(self, resource, site) -> list[Hashable]:
+        """A displaced resource parks unless it is called for its next Process there."""
+        if self._next_at(resource, site) and not self._parks(resource, site):
+            return []
+        route = self._route_planner.park(resource, site, self._now)
+        if route is None or route.left_hold is None:
+            return []
+        return [cell_freed_key(route.left_hold[0])]
+
+    def _next_at(self, resource, station) -> bool:
+        """Is the next waiting Process of the resource one at the station?"""
+        following = self._following(resource)
+        if following is None or following.plan.is_transport:
+            return False
+        return outermost_site(station) in {
+            outermost_site(r)
+            for r in (following.plan.origin, following.plan.destination)
+            if isinstance(r, StationaryResource)
+        }
+
+    def _following(self, resource) -> Optional[_Handle]:
+        """Return the next waiting plan-PE of the resource in its planned order."""
+        return next(
+            (
+                member
+                for member in self._sequences.members(resource)
+                if member.state in _WAITING
+            ),
+            None,
+        )
+
+    def _parks(self, resource, station) -> bool:
+        """Is the next Process of the resource at the station, but not called?"""
+        if not self._route_planner.counts(resource, station):
+            return False
+        following = next(
+            (
+                member
+                for member in self._sequences.members(resource)
+                if member.state in _WAITING
+            ),
+            None,
+        )
+        if following is None or following.plan.is_transport:
+            return False
+        site = outermost_site(station)
+        sites = {
+            outermost_site(r)
+            for r in (following.plan.origin, following.plan.destination)
+            if isinstance(r, StationaryResource)
+        }
+        return site in sites and not self._is_called(resource, site)
+
+    def _return_called(self, keys: list[Hashable]) -> list[Hashable]:
+        """Call parked resources back whose station advanced or freed a cell."""
+        planner = self._route_planner
+        if planner is None:
+            return []
+        sites = []
+        for key in keys:
+            if not (isinstance(key, tuple) and len(key) == 2):
+                continue
+            if key[0] in ("sequence", "call_off", "station_cell_freed"):
+                site = key[1]
+                if site not in sites and planner.parked(site):
+                    sites.append(site)
+        returned = []
+        for site in sites:
+            for resource in planner.parked(site):
+                # a resource leaving the station drives on from its parking cell
+                if not self._next_at(resource, site):
+                    continue
+                if not self._is_called(resource, site):
+                    continue
+                if planner.return_parked(resource, site, self._now) is None:
+                    freed = self._park_not_called(site)
+                    if not freed:
+                        break  # no free entry cell: the next freed cell calls again
+                    returned += freed
+                    if planner.return_parked(resource, site, self._now) is None:
+                        break
+                returned.append(station_left_key(site))
+        return returned
+
+    def _park_not_called(self, site) -> list[Hashable]:
+        """Park the last queued resource that is not called any more (ADR 0063).
+
+        The planned order at a station can change after the call-off: a queued
+        resource whose Process is no longer among the next ones gives its entry
+        cell to a called resource.
+        """
+        planner = self._route_planner
+        for queued in reversed(planner.waiting(site)):
+            if self._next_at(queued, site) and self._is_called(queued, site):
+                continue
+            route = planner.park(queued, site, self._now)
+            if route is not None and route.left_hold is not None:
+                return [cell_freed_key(route.left_hold[0])]
+        return []
+
+    @staticmethod
+    def _entering_of(handle: _Handle):
+        for gate in handle.gates:
+            if isinstance(gate, EnterGate):
+                return gate.entering
+        return None
+
+    @staticmethod
+    def _entering_ticks(handle: _Handle) -> int:
+        for gate in handle.gates:
+            if isinstance(gate, EnterGate) and gate.entering is not None:
+                return gate.entering.ticks
+        return 0
 
     def _route_gate_of(self, plan: PlanView, gates: list[Gate]) -> Optional[RouteGate]:
         """Return the route gate of a transport by an active moving resource."""
