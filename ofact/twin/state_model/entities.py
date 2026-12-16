@@ -1340,10 +1340,20 @@ class Resource(Entity, metaclass=ABCMeta):
         return self._resource_failure_controller
 
     def get_failure_downtime(self, operating_time: float) -> float:
-        """Return repair downtime (seconds) caused by failures during `operating_time`."""
+        """Return repair downtime (seconds) caused by failures during `operating_time`.
+
+        Only the case without a failure controller is supported; the v2 simulation
+        draws failures from the ``ResourceFailureModel`` (ADR 0036).
+
+        Raises:
+            NotImplementedError: if the resource has a failure controller (R-33).
+        """
         if self._resource_failure_controller is None:
             return 0.0
-        return self._resource_failure_controller.register_operating_time(operating_time)
+        raise NotImplementedError(
+            "get_failure_downtime with a ResourceFailureController is not supported "
+            "(arc42 chapter 11, R-33); use ResourceFailureModel (ADR 0036)"
+        )
 
     def has_skill(self, requested_skill: EntityType) -> bool:
         """Check if the resource is able to provide the requested_skill"""

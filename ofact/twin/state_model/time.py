@@ -560,8 +560,6 @@ class AvailabilityPlan(DigitalTwinObject):
         # if long_time_reservation_duration:
         #     warnings.warn("Not implemented . It should be ensured that the period of "
         #                   "the 'long_time_reservation_duration' is free of blocking")  # ToDo
-        if free_periods_calendar_extract.size == 0:
-            print
         return free_periods_calendar_extract.astype("datetime64[s]").astype(datetime)
 
     def get_free_time_from(self, start_time, issue_id=None) -> np.array:

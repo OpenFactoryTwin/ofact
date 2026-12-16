@@ -14,6 +14,9 @@ Usage example:
 
 from datetime import datetime, timedelta
 
+import pytest
+
+from ofact.twin.state_model import entities as ent
 from ofact.twin.state_model.probabilities import SingleValueDistribution
 from ofact.twin.state_model.resource_models import (
     ResourceFailureController,
@@ -89,3 +92,21 @@ def test_a_copied_controller_starts_its_own_cycle():
 
     assert copied.get_model() is not controller.get_model()
     assert copied.get_next_available_time(_at(100)) is None
+
+
+def test_a_resource_without_a_failure_controller_has_no_failure_downtime():
+    station = ent.WorkStation("printer", ent.EntityType("station"), capacity=1)
+
+    assert station.get_failure_downtime(3600) == 0.0
+
+
+def test_failure_downtime_with_a_controller_is_not_supported():
+    station = ent.WorkStation(
+        "printer",
+        ent.EntityType("station"),
+        capacity=1,
+        resource_failure_controller=ResourceFailureController(_model()),
+    )
+
+    with pytest.raises(NotImplementedError):
+        station.get_failure_downtime(3600)
