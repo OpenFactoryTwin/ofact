@@ -22,7 +22,7 @@ Usage example::
 import os
 from dotenv import find_dotenv, load_dotenv
 
-load_dotenv(find_dotenv(raise_error_if_not_found=True))
+load_dotenv(find_dotenv())
 
 # --- XMPP server (agent-to-agent messaging backbone) -----------------------
 # ``localhost`` matches the v1 project-settings comment ("usually Localhost if
