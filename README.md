@@ -241,21 +241,17 @@ Agent Control is in the restructuring process. The current release contains ther
 
 Below you will find an excerpt from publications created as part of the OFacT working group:
 
-**[Integrating Scheduling of Logistic Support Processes in Agent-Based Industry 4.0 Assembly Simulation](https://doi.org/10.1109/WSC60868.2023.10408413)**  
-*Freiter, Schwede*  
-Winter Simulation Conference (WSC), 2023
+**[Open Factory Twin - A Framework for Data-Driven Model Extraction and Simulation for Digital Twins in Smart Manufacturing](https://ssl.linklings.net/conferences/wsc/wsc2026_program/views/by_date.html#inv222)**  
+*Schwede, Freiter, Cirullies, Sliwinski*  
+Winter Simulation Conference (WSC), 2026 (accepted)
 
-**[Learning Simulation-Based Digital Twins for Discrete Material Flow Systems: A Review](https://doi.org/10.1109/WSC63780.2024.10838729)**  
-*Schwede, Fischer*  
-Winter Simulation Conference (WSC), 2024
-
-**[Automated Adaptation of Digital Twins for Production Line Design by Adapting Existing Models Through LLM-Guided Expert Interviews](https://doi.org/10.25368/2025.247)**  
-*Schipper, Schwede*  
-21. ASIM-Fachtagung Simulation in Produktion und Logistik, 2025
-
-**[Classification of Resources by Mobility Behavior in the Context of Autogenerating Digital Twins for Production Systems](https://doi.org/10.1016/j.procs.2026.10.673)**
-*Khan, Freiter and Schwede*
+**[Classification of Resources by Mobility Behavior in the Context of Autogenerating Digital Twins for Production Systems](https://doi.org/10.1016/j.procs.2026.10.673)**  
+*Khan, Freiter and Schwede*  
 EUROSIM, 2026
+
+**[Enabling Non-Simulation Experts to Adapt Digital Twins during Production System Redesign using Agentic AI](https://doi.org/10.1145/3802463.3802479)**  
+*Schwede, Schipper, Cirullies*  
+International Conference on Computers in Management and Business (ICCMB), 2026
 
 📖 **Full publication list**: See [PUBLICATIONS.md](PUBLICATIONS.md)  
 
