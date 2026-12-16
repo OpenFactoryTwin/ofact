@@ -665,7 +665,28 @@ def test_engine_route_planning_round_trip():
 def test_default_route_planning_is_written_switched_off():
     engine = ScenarioConfig.from_dict(_data()).to_dict()["engine"]
 
-    assert engine["route_planning"] == {"enabled": False, "horizon": 600}
+    assert engine["route_planning"] == {
+        "enabled": False,
+        "horizon": 600,
+        "station_capacity": 1,
+        "queue_depth": 2,
+    }
+
+
+def test_engine_route_planning_station_capacity_is_read():
+    config = ScenarioConfig.from_dict(
+        _data(engine={"route_planning": {"enabled": True, "station_capacity": 2}})
+    )
+
+    assert config.route_planning.station_capacity == 2
+
+
+def test_engine_route_planning_queue_depth_is_read():
+    config = ScenarioConfig.from_dict(
+        _data(engine={"route_planning": {"enabled": True, "queue_depth": 3}})
+    )
+
+    assert config.route_planning.queue_depth == 3
 
 
 def test_route_retry_is_read_into_the_engine_policy():

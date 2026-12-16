@@ -889,7 +889,10 @@ class ScenarioSimulation:
         from ofact.env.simulation.v2.routing import RoutePlanner
 
         planner = RoutePlanner.from_state_model(
-            self.state_model, horizon=settings.horizon
+            self.state_model,
+            horizon=settings.horizon,
+            station_capacity=settings.station_capacity,
+            queue_depth=settings.queue_depth,
         )
         self._route_planner = planner
         return {"route_planner": planner}

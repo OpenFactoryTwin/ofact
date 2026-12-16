@@ -453,6 +453,10 @@ FIELD_HELP = {
     "engine.route_planning.enabled": "true = active moving resources drive "
     "planned routes and wait for each other; costs runtime.",
     "engine.route_planning.horizon": "Longest route in seconds, waiting included.",
+    "engine.route_planning.station_capacity": "How many active moving resources "
+    "fit into a station at the same time; the others wait in front of it.",
+    "engine.route_planning.queue_depth": "How many rows of waiting places lie "
+    "in front of a station entry.",
     "scenario.agent_model": "Reference to the agent model file (ADR 0035), "
     "relative to this YAML exactly like state_model "
     "(e.g. ../agents/<name>_agents_v2.yaml); empty keeps a version-1 "

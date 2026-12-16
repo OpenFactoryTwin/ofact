@@ -294,11 +294,16 @@ class RoutePlanningSettings:
     """Routes of active moving resources (``engine.route_planning``, ADR 0062).
 
     Off by default: the search costs runtime. ``horizon`` is the longest route in
-    seconds, waiting included.
+    seconds, waiting included. ``station_capacity`` is the number of counted active
+    moving resources inside a stationary resource at the same time; the others wait
+    in front of it (ADR 0063); ``queue_depth`` is the number of slot rows of the
+    waiting area in front of an entry.
     """
 
     enabled: bool = False
     horizon: int = 600
+    station_capacity: int = 1
+    queue_depth: int = 2
 
 
 @dataclass(frozen=True, slots=True)
