@@ -1,6 +1,6 @@
 ---
 status: as-is
-verified: 2026-09-03
+verified: 2026-12-15
 ---
 
 <!-- This file was developed with AI assistance. -->
@@ -138,3 +138,16 @@ named loggers (e.g. `event_discrete_simulation`, `basic-agents`,
 
 Source: `twin/agent_control/simulate.py`, `env/simulation/event_discrete.py`,
 `twin/agent_control/basic.py`.
+
+## 8.10 Event-based waiting in the control
+
+A blocked Process waits for the event that can unblock it: a resource is freed, a
+Process finishes, an active moving resource leaves a stationary resource. In the v2
+simulation execution a gate names this event as its `watch_key`; the releasing side
+wakes the waiting Processes. A time-based retry (`retry_at`) is used only when the
+condition changes by the passage of time alone, e.g. the end of a working-time pause
+or of a route reservation (ADR 0062). Polling without such a reason only drives the
+simulation clock on and hides deadlocks from the deadlock check.
+
+Source: `env/simulation/v2/claim.py`, `env/simulation/v2/engine.py`; decided by the
+user 2026-12-15 (E-033).

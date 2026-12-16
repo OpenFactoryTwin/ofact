@@ -1,6 +1,6 @@
 ---
 status: as-is
-verified: 2026-12-02
+verified: 2026-12-15
 ---
 
 <!-- This file was developed with AI assistance. -->
@@ -68,6 +68,7 @@ MADR style and predates the new collection. It is kept for historical context.
 | [0060](adr/0060-split-event-log-standard-attributes.md) | Split the event log standard attributes by domain object | accepted | `EventLogStandardAttributes` → `EventLogProcessExecutionAttributes` (incl. times) + `EventLogEntityAttributes` + `EventLogGeneralAttributes` (`INDIVIDUAL_ATTRIBUTE`); names and `.string` values unchanged; one registry `EVENT_LOG_ATTRIBUTE_CLASSES` replaces six hand-written iterations. |
 | [0061](adr/0061-rename-execution-class-to-process-execution.md) | Rename the event log class EXECUTION to PROCESS_EXECUTION | accepted | No alias; `.string` `"ProcessExecution'"` unchanged; all stored specs in `projects/` (8 YAML, 2 Excel) migrated; `TimeExpression.EXECUTION` untouched. |
 | [0062](adr/0062-route-planning-in-simulation-execution-v2.md) | Plan routes of active moving resources in the v2 simulation execution as an optional gate | accepted | Optional `RouteGate` last in claim order (default off): route searched and reserved at the start, its arrival sets the duration; no route → `ROUTE_BLOCKED`, time-based retry; a transport that cannot have a route at all (no exit / entry, no connection, shortest route longer than the horizon) runs without route and warns; no pause on a route (a failure due on it happens at the arrival, operating time counts); built on the `path_planning` core, not on `Scheduler` / `RoutingService`. |
+| [0063](adr/0063-station-queues-in-route-planning.md) | Capacity, waiting areas and holds of stationary resources in route planning | accepted | Only with route planning: `station_capacity` (default 1) counted active moving resources (non-transport Process at the resource) inside a stationary resource; others hold a slot of a waiting area derived from geometry (`queue_depth`, default 2), full → `ROUTE_BLOCKED` at the origin; `EnterGate` reserves the move slot → entry in the claim; bounded evasive moves; the engine decides who enters. |
 
 Sources: `docs/architecture/adr/` directory, `AGENTS.md` Commands section.
 
