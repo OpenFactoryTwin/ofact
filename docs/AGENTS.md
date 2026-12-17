@@ -13,12 +13,10 @@ A second, Sphinx-based code-doc setup is described in `docs/dev/` but not
 configured here.
 
 ## Dev environment and commands
-- No Node/yarn. MkDocs config (`mkdocs.yml`) is not currently in the repo and
-  `mkdocs` is not installed in `.venv`, so a local site build is not runnable
-  today. When `mkdocs.yml` is added, the commands will be `mkdocs serve` and
-  `mkdocs build`.
-- Until then, treat `docs/` as Markdown source only; verify links and rendering
-  manually.
+- No Node/yarn. Build the site with `.venv/bin/mkdocs build --strict` (must
+  pass without warnings); look at it with `.venv/bin/mkdocs serve`.
+- Writing and figure rules (captions, centring, language, colours):
+  `docs/dev/documentation_guidelines.md`. Follow them for every page.
 
 ## Content structure rules
 - `docs/architecture/` (arc42): numbered `NN-kebab-case.md` (`01-...` to `12-...`).

@@ -1,3 +1,5 @@
+<!-- This file was developed with AI assistance. -->
+
 # Agent Control
 
 The module agent_control is used for the simulation control of a use case, for example a shop floor.
@@ -293,6 +295,8 @@ flowchart LR
     AP --> R
     R --> D["Dynamic State Model<br/>(executed Process Executions)"]
 ```
+
+<p class="ofact-caption">Figure 1: A Scenario references its base models.</p>
 
 - **Release.** The Order Pool Agent releases Orders by a release criterion (e.g. CONWIP)
   and, optionally, up to a number of Orders.

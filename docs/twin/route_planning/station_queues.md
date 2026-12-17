@@ -9,6 +9,8 @@ R1–R16 refer to the list at the end.
 
 ## Life cycle of a counted resource
 
+Figure 1 shows the life cycle of a counted resource at a station.
+
 ```mermaid
 flowchart LR
     P["Process planned<br/><small>order agent</small>"]
@@ -39,11 +41,15 @@ flowchart LR
     K -- "its transport is called off (R4)" --> N
 ```
 
+<p class="ofact-caption">Figure 1: Life cycle of a counted resource at a station.</p>
+
 Each arrow is a condition the simulation waits for by event (R12): station left, slot freed, call-off. Normal case:
 straight from the station to the next one. A resource parks only if others wait at the station. Dotted: the case in
 which a transport stays at its origin.
 
 ## The waiting area in front of a station
+
+Figure 2 shows the waiting area with its front row, back row and parking.
 
 ```mermaid
 flowchart RL
@@ -64,6 +70,8 @@ flowchart RL
     F1 -- "enters (R7)" --> ST
     B2 -- "enters from the back row: +1 tick per row (R7)" --> ST
 ```
+
+<p class="ofact-caption">Figure 2: Waiting area in front of a station: front row, back row and parking.</p>
 
 In the bicycle model every workstation has 2 × 6 waiting slots. N in the call-off (R4) is the number of these slots.
 
@@ -110,9 +118,13 @@ workstation are no transports and have origin = destination = the workstation, w
 the exclusive resources (e.g. `frame and handlebar -> frame and handlebar`, resources `frame and handlebar`,
 `Main Part AGV 1`).
 
+Table 1 shows which workstations count for the capacity.
+
 | Workstation | counts for the capacity |
 |-------------|-------------------------|
 | frame and handlebar, wheel, painting, gear shift and brakes, lightning and pedal and saddle | Main Part AGV |
+
+<p class="ofact-caption">Table 1: Workstations and the resources counted for their capacity.</p>
 
 "Individual Part AGV" (suppliers) has no Process of its own at any workstation and is not counted. At the warehouse,
 loading (`Warehouse -> Main Part AGV`) and unloading (`Main Part AGV -> Warehouse`) have different origin and

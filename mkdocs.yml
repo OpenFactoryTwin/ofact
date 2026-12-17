@@ -14,6 +14,7 @@ exclude_docs: |
 # ADRs are reached through the table in chapter 9, not through the menu
 not_in_nav: |
   architecture/adr/
+  twin/agent_control.md
 
 theme:
   name: material
@@ -29,8 +30,6 @@ theme:
     - navigation.top
     - content.code.copy
     - navigation.tabs        # creates a tab bar
-    - navigation.sections    # shows sections in the sidebar
-    - navigation.expand      # Optional: expands sections automatically
     - navigation.footer
     - navigation.indexes
   palette:
@@ -88,14 +87,33 @@ nav:
       - Simulation: env/simulation.md
   - Digital Twin:
     - Introduction: twin/digital_twin.md
-    - State Model: twin/state_model.md
-    - Agent Control: twin/agent_control.md
+    - State Model:
+      - twin/state_model/index.md
+      - Entities: twin/state_model/entities.md
+      - Sales: twin/state_model/sales.md
+      - Processes: twin/state_model/processes.md
+      - Process Models: twin/state_model/process_models.md
+    - Agent Control v2:
+      - twin/agent_control_v2/index.md
+      - The Agents:
+        - twin/agent_control_v2/agents/index.md
+        - Agent Architecture: twin/agent_control_v2/agents/agent_architecture.md
+        - Order Pool Agent: twin/agent_control_v2/agents/order_pool_agent.md
+        - Order Agent: twin/agent_control_v2/agents/order_agent.md
+        - Resource Agent: twin/agent_control_v2/agents/resource_agent.md
+      - Order Walkthrough: twin/agent_control_v2/order_walkthrough.md
+      - Configuration: twin/agent_control_v2/configuration.md
+      - Running a Scenario: twin/agent_control_v2/running.md
     - Change Handler: twin/change_handler.md
     - Route Planning:
       - twin/route_planning/index.md
       - Station Queues: twin/route_planning/station_queues.md
       - Configuration: twin/route_planning/configuration.md
-    - Repository Services: twin/repository_services.md
+    - Repository Services:
+      - twin/repository_services/index.md
+      - Static State Model: twin/repository_services/static_state_model.md
+      - Dynamic State Model: twin/repository_services/dynamic_state_model.md
+      - Event Log: twin/repository_services/event_log.md
   - Planning Services:
     - Introduction: planning_services/planning_services.md
     - Scenario Generation: planning_services/scenario_generation.md

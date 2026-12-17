@@ -257,3 +257,49 @@
 [data-md-color-scheme="slate"] .md-footer-meta {
   background-color: #14303f;
 }
+
+/* landing page cards: illustration above the heading */
+.md-typeset .grid.cards .ofact-card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.6rem;
+  margin: 0 0 0.8rem;
+}
+
+/* captions below figures */
+.md-typeset .ofact-caption {
+  margin-top: -0.4rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* figures: diagrams and stand-alone images are centred */
+.md-typeset .mermaid {
+  display: flex;
+  justify-content: center;
+}
+.md-typeset p:has(> img:only-child) {
+  text-align: center;
+}
+
+/* "vision" admonition: what is prepared, planned or open, not built yet */
+:root {
+  --md-admonition-icon--vision: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,4.5C17,4.5 21.27,7.61 23,12C21.27,16.39 17,19.5 12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C15.76,17.5 19.17,15.36 20.82,12C19.17,8.64 15.76,6.5 12,6.5C8.24,6.5 4.83,8.64 3.18,12Z"/></svg>');
+}
+.md-typeset .admonition.vision,
+.md-typeset details.vision {
+  border-color: #FDA621;
+}
+.md-typeset .vision > .admonition-title,
+.md-typeset .vision > summary {
+  background-color: rgba(253, 166, 33, 0.12);
+}
+.md-typeset .vision > .admonition-title::before,
+.md-typeset .vision > summary::before {
+  background-color: #FDA621;
+  -webkit-mask-image: var(--md-admonition-icon--vision);
+  mask-image: var(--md-admonition-icon--vision);
+}

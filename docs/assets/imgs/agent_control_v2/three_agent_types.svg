@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 510" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>The three agent types and what each one asks</title>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2E3A3F"/></marker></defs>
+  <circle cx="330" cy="60" r="28" fill="#2E3A3F" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="330" cy="52" r="9" fill="#FFFFFF"/><path d="M315 74 q15 -16 30 0" fill="#FFFFFF"/>
+  <text x="330" y="110" text-anchor="middle" font-size="14" font-weight="700" fill="#2E3A3F">Order Pool Agent</text>
+  <text x="330" y="126" text-anchor="middle" font-size="11" fill="#5A666B">one per factory</text>
+  <rect x="400" y="38" width="240" height="40" rx="10" fill="#FFFFFF" stroke="#2E3A3F" stroke-width="1.5"/>
+  <path d="M400 52 l-12 6 l12 5 z" fill="#FFFFFF" stroke="#2E3A3F" stroke-width="1.5"/><rect x="399" y="51" width="3" height="13" fill="#FFFFFF"/>
+  <text x="414" y="63" font-size="12" font-weight="600" fill="#0F7A62">Which Order do I release now?</text>
+  <circle cx="354" cy="234" r="26" fill="#FDA621" opacity="0.35"/>
+  <circle cx="342" cy="234" r="26" fill="#FDA621" opacity="0.6"/>
+  <circle cx="330" cy="240" r="28" fill="#FDA621" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="330" cy="232" r="9" fill="#FFFFFF"/><path d="M315 254 q15 -16 30 0" fill="#FFFFFF"/>
+  <text x="330" y="290" text-anchor="middle" font-size="14" font-weight="700" fill="#2E3A3F">Order Agents</text>
+  <text x="330" y="306" text-anchor="middle" font-size="11" fill="#5A666B">one per released Order</text>
+  <rect x="400" y="218" width="240" height="40" rx="10" fill="#FFFFFF" stroke="#FDA621" stroke-width="1.5"/>
+  <path d="M400 232 l-12 6 l12 5 z" fill="#FFFFFF" stroke="#FDA621" stroke-width="1.5"/><rect x="399" y="231" width="3" height="13" fill="#FFFFFF"/>
+  <text x="414" y="243" font-size="12" font-weight="600" fill="#0F7A62">How does my Order get done?</text>
+  <circle cx="354" cy="414" r="26" fill="#179C7D" opacity="0.35"/>
+  <circle cx="342" cy="414" r="26" fill="#179C7D" opacity="0.6"/>
+  <circle cx="330" cy="420" r="28" fill="#179C7D" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="330" cy="412" r="9" fill="#FFFFFF"/><path d="M315 434 q15 -16 30 0" fill="#FFFFFF"/>
+  <text x="330" y="470" text-anchor="middle" font-size="14" font-weight="700" fill="#2E3A3F">Resource Agents</text>
+  <text x="330" y="486" text-anchor="middle" font-size="11" fill="#5A666B">one per resource or group</text>
+  <rect x="400" y="398" width="240" height="40" rx="10" fill="#FFFFFF" stroke="#179C7D" stroke-width="1.5"/>
+  <path d="M400 412 l-12 6 l12 5 z" fill="#FFFFFF" stroke="#179C7D" stroke-width="1.5"/><rect x="399" y="411" width="3" height="13" fill="#FFFFFF"/>
+  <text x="414" y="423" font-size="12" font-weight="600" fill="#0F7A62">What do I run, and when?</text>
+  <line x1="300" y1="138" x2="300" y2="198" stroke="#2E3A3F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="290" y="172" text-anchor="end" font-size="11" fill="#2E3A3F">release an Order</text>
+  <line x1="360" y1="198" x2="360" y2="138" stroke="#2E3A3F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="370" y="172" text-anchor="start" font-size="11" fill="#2E3A3F">Order done</text>
+  <line x1="300" y1="318" x2="300" y2="378" stroke="#2E3A3F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="290" y="352" text-anchor="end" font-size="11" fill="#2E3A3F">request a Process</text>
+  <line x1="360" y1="378" x2="360" y2="318" stroke="#2E3A3F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="370" y="344" text-anchor="start" font-size="11" fill="#2E3A3F">request parts / transport</text>
+  <text x="370" y="360" text-anchor="start" font-size="11" fill="#2E3A3F">started / finished</text>
+</svg>

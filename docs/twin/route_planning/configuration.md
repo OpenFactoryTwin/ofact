@@ -24,7 +24,7 @@ planned and not started (R3, T-0355).
 
 ## Fixed limits
 
-Constants in `ofact/env/simulation/v2/routing.py`; they are not part of the scenario.
+Constants in `ofact/env/simulation/v2/routing.py`; they are not part of the scenario. Table 1 lists them.
 
 | Constant | Value | Meaning |
 |----------|-------|---------|
@@ -33,6 +33,8 @@ Constants in `ofact/env/simulation/v2/routing.py`; they are not part of the scen
 | `EVASION_RADIUS` | 6 | Cells a resource may move aside at most (R14) |
 | `MAX_PARKING_DISTANCE` | 40 | Rings searched around a station for a parking cell (R9) |
 | `MAX_OUTWARD_CELLS` | 3 | Cells an entry or exit inside its station is moved outward |
+
+<p class="ofact-caption">Table 1: Fixed limits of the route planning.</p>
 
 ## Notes after a run
 
@@ -53,8 +55,12 @@ python -m projects.bicycle_world.scenarios.current.transport_time_variants \
 
 ## Tests
 
+Table 2 lists the test files and what they cover.
+
 | Test file (`ofact/env/simulation/v2/tests/`) | Covers |
 |-----------------------------------------------|--------|
 | `test_routing.py` | Routes, reservations, horizon, walled-in destinations |
 | `test_route_gate.py` | `RouteGate` in the engine: blocking, retry, cancel |
 | `test_station_queue.py` | Station queue rules: capacity, waiting area, call-off, parking, evasive moves, order changes |
+
+<p class="ofact-caption">Table 2: Tests of the route planning.</p>
