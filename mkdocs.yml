@@ -144,7 +144,7 @@ extra:
   social:
     - icon: material/office-building
       name: Fraunhofer ISST
-      link: https://www.isst.fraunhofer.de/en/departments/industrial-manufacturing/technologies/OFacT.html
+      link: https://www.isst.fraunhofer.de/en/fields-of-application/industrial-manufacturing/technologies/openfactorytwin.html
     - icon: simple/github
       name: GitHub
       link: https://github.com/OpenFactoryTwin/ofact
