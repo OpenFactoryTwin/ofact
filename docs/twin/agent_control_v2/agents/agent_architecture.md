@@ -3,38 +3,56 @@
 
 # Agent architecture
 
-An agent is built from five layers. Each layer has one job, so you can change a decision without touching the message
-handling, and test a service without starting an agent.
+The goal of the architecture is **modularity**: an agent is not written in one piece but assembled from building blocks.
+The blocks sit on three levels, and each level is built from the one below:
 
-Figure 1 shows the five layers and how they build on each other.
+1. **Agent**: wires everything together. It registers its behaviours and holds its context.
+2. **Behaviours and context**: a behaviour is one task of the agent, e.g. answering requests; the context is what the
+   agent knows, e.g. its negotiations and its schedule.
+3. **States and services**: the smallest reusable blocks. A state is one step of a behaviour (listen, evaluate, send),
+   a service one calculation (duration, availability, plan).
 
-```mermaid
-flowchart TB
-    A["Agent<br/><small>agents/ · owns everything below, registers capabilities</small>"]
-    B["Behaviours<br/><small>behaviours/ · one negotiation role each, built as a state machine</small>"]
-    S["States<br/><small>states/ · small reusable steps: listen, evaluate, send</small>"]
-    C["Context<br/><small>agent_context/ · what the agent knows: negotiations, Order progress, schedule</small>"]
-    V["Services<br/><small>services/ · pure calculations: durations, availability, stock, plans</small>"]
-    A --> B --> S
-    B -- "reads and writes" --> C
-    B -- "calls" --> V
-```
+A new decision or a new kind of agent therefore means adding or exchanging a block, not rewriting the agent. And you
+can change a decision without touching the message handling, or test a service without starting an agent.
 
-<p class="ofact-caption">Figure 1: The five layers of an agent.</p>
+**Example.** The Resource Agent registers four behaviours in its setup (`agents/resource.py`), among them
+`ResourceCFPResponder`, which answers requests, and `ResourceExecutionBehaviour`, which hands the plan to the
+execution and reports start and finish. The release cycle of the Order Pool Agent is one behaviour built from ten
+states such as `WaitState` and `GateWipState` (`states/release.py`).
 
-Table 1 names the folder of each layer and whether it holds state.
+Figure 1 shows the three levels and how the blocks use each other.
 
-| Layer | Folder | Holds state? | Example |
+<figure markdown>
+![The three levels of an agent: the agent registers behaviours and holds the context; behaviours consist of states, call services and read and write the context; states read and write the context](../../../assets/imgs/agent_control_v2/agent_levels.svg){ width="720" }
+</figure>
+
+<p class="ofact-caption">Figure 1: The three levels of an agent: each level is assembled from the one below.</p>
+
+Only the context holds state. The agent creates it in its setup and holds it, e.g. one `LocalSchedule` per resource;
+behaviours and their states read and write it through the agent (e.g. `self.agent.negotiation_progress` in
+`states/common.py`). Services only calculate and hold nothing. Behaviours call them; the agent calls them only in its
+setup, e.g. the Resource Agent derives the process capabilities of its resources before any behaviour runs.
+
+!!! warning "Known deviation (R-35)"
+    The Resource Agent still calls services outside its setup. `submit_plan_process_executions` builds the planned
+    ProcessExecutions and is used by one behaviour only (`ResourceProposalReaction`); `stock_count` is passed as a
+    function into the availability check. Both are recorded as technical debt
+    [R-35](../../../architecture/11-risks-technical-debt.md); moving the plan building out of the agent class is task
+    T-0357.
+
+Table 1 names the folder of each block with an example.
+
+| Level | Block | Folder | Example |
 |---|---|---|---|
-| Agent | `agents/` | references only | `ResourceAgent` |
-| Behaviour | `behaviours/` | no, reads the context | `ResourceCFPResponder` |
-| State | `states/` | no | `LinearState`, `BranchingState` |
-| Context | `agent_context/` | yes | `NegotiationProgress`, `OrderProgress`, `LocalSchedule` |
-| Service | `services/` | no | `availability_check.py`, `execution_planning.py` |
+| 1 | Agent | `agents/` | `ResourceAgent` |
+| 2 | Behaviour | `behaviours/` | `ResourceCFPResponder` |
+| 2 | Context | `agent_context/` | `NegotiationProgress`, `OrderProgress`, `LocalSchedule` |
+| 3 | State | `states/` | `LinearState`, `BranchingState` |
+| 3 | Service | `services/` | `availability_check.py`, `execution_planning.py` |
 
-<p class="ofact-caption">Table 1: The layers of an agent in the code.</p>
+<p class="ofact-caption">Table 1: The building blocks of an agent in the code.</p>
 
-## Behaviours are state machines
+## Behaviours and states (levels 2 and 3)
 
 A negotiation has two sides. The side that asks is the **initiator**, the side that answers the **participant**. Each
 side is split into two behaviours, so an agent can run many negotiations at the same time. Table 2 names the two behaviours of each side.
@@ -130,7 +148,7 @@ keep that part when you build on it.
     - **Robust negotiation:** agents assume that partners always answer; there is no timeout for a missing answer.
       This is needed for distributed or real operation.
 
-## Context: what the agent remembers
+## Context (level 2): what the agent remembers
 
 Figure 4 shows what Order Agents and Resource Agents keep in their context.
 
@@ -167,7 +185,7 @@ stateDiagram-v2
 
 The behaviours stay stateless: when a behaviour wakes up, it reads the context, decides, and writes the result back.
 
-## Services: the calculations
+## Services (level 3): the calculations
 
 Table 4 lists the services, what they calculate and who uses them.
 

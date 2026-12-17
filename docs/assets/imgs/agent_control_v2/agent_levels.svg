@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 450" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>The three levels of an agent: agent; behaviours and context; states and services</title>
+  <!-- SPDX-License-Identifier: CC-BY-4.0 · developed with AI assistance · colours from ofact_ui/assets/base.css -->
+  <!-- The bands mark the levels; all blocks look alike on purpose. States sit under the behaviours they make up. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2E3A3F"/>
+    </marker>
+  </defs>
+
+  <!-- level bands -->
+  <rect x="10" y="10" width="860" height="110" rx="12" fill="#F1F6F5"/>
+  <rect x="10" y="130" width="860" height="150" rx="12" fill="#F1F6F5"/>
+  <rect x="10" y="290" width="860" height="150" rx="12" fill="#F1F6F5"/>
+  <g font-size="13" font-weight="700" fill="#0F7A62">
+    <text x="28" y="60">1</text><text x="28" y="200">2</text><text x="28" y="360">3</text>
+  </g>
+  <g font-size="12" font-weight="600" fill="#2E3A3F">
+    <text x="46" y="60">Agent</text>
+    <text x="46" y="200">Behaviours</text><text x="46" y="216">and context</text>
+    <text x="46" y="360">States</text><text x="46" y="376">and services</text>
+  </g>
+
+  <g fill="#FFFFFF" stroke="#2E3A3F" stroke-width="2">
+    <rect x="175" y="30" width="685" height="70" rx="10"/>
+    <rect x="400" y="160" width="190" height="90" rx="10"/>
+    <rect x="670" y="160" width="190" height="90" rx="10"/>
+    <rect x="175" y="320" width="190" height="90" rx="10"/>
+    <rect x="400" y="320" width="190" height="90" rx="10"/>
+  </g>
+  <g text-anchor="middle">
+    <g font-size="15" font-weight="700" fill="#2E3A3F">
+      <text x="517" y="56">Agent</text>
+      <text x="495" y="186">Behaviours</text>
+      <text x="765" y="186">Context</text>
+      <text x="270" y="346">Services</text>
+      <text x="495" y="346">States</text>
+    </g>
+    <g font-size="11" fill="#5A666B" font-family="monospace">
+      <text x="517" y="74">agents/</text>
+      <text x="495" y="204">behaviours/</text>
+      <text x="765" y="204">agent_context/</text>
+      <text x="270" y="364">services/</text>
+      <text x="495" y="364">states/</text>
+    </g>
+    <g font-size="11.5" fill="#5A666B">
+      <text x="517" y="90">registers its behaviours, holds its context, registers capabilities</text>
+      <text x="495" y="222">one task each,</text><text x="495" y="237">built as a state machine</text>
+      <text x="765" y="222">what the agent knows;</text><text x="765" y="237">the only block with state</text>
+      <text x="270" y="382">pure calculations:</text><text x="270" y="397">durations, availability, plans</text>
+      <text x="495" y="382">small reusable steps:</text><text x="495" y="397">listen, evaluate, send</text>
+    </g>
+  </g>
+
+  <!-- relations -->
+  <g fill="none" stroke="#2E3A3F" stroke-width="1.8" marker-end="url(#a)">
+    <path d="M495 100 V156"/>
+    <path d="M765 100 V156"/>
+    <path d="M590 205 H666"/>
+    <path d="M495 250 V316"/>
+    <path d="M430 250 L320 316"/>
+    <path d="M590 380 H812 V254"/>
+    <path d="M270 100 V316" stroke-dasharray="5 4"/>
+  </g>
+  <g font-size="11.5" fill="#2E3A3F">
+    <text x="503" y="132">registers</text>
+    <text x="773" y="132">holds</text>
+    <text x="628" y="197" text-anchor="middle">reads and</text>
+    <text x="628" y="223" text-anchor="middle">writes</text>
+    <text x="503" y="290">consists of</text>
+    <text x="394" y="296">calls</text>
+    <text x="700" y="372" text-anchor="middle">reads and writes</text>
+    <text transform="translate(262 210) rotate(-90)" text-anchor="middle" fill="#5A666B">calls (setup only)</text>
+  </g>
+</svg>

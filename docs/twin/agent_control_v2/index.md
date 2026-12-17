@@ -83,7 +83,7 @@ It starts at the top and goes down step by step. Read the pages in order the fir
 | Page | You learn |
 |------|-----------|
 | [The agents](agents/index.md) | The three agent types, what each one decides, who talks to whom |
-| ├ [Agent architecture](agents/agent_architecture.md) | Agent → behaviours → states → context → services, and where your own logic goes |
+| ├ [Agent architecture](agents/agent_architecture.md) | The three levels of an agent: agent; behaviours and context; states and services, and where your own logic goes |
 | ├ [Order Pool Agent](agents/order_pool_agent.md), [Order Agent](agents/order_agent.md), [Resource Agent](agents/resource_agent.md) | Each agent's tasks, first at a glance, then in detail |
 | [Order walkthrough](order_walkthrough.md) | A real t_shirt Order from release to completion, message by message |
 | [Configuration](configuration.md) | The scenario file, agent settings and presets, with examples |
