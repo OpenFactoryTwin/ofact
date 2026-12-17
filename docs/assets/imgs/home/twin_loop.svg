@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 356" role="img" aria-labelledby="t">
+  <title id="t">A factory is drawn, becomes its digital twin model, the Planning Services evaluate it, and the plan turns back into the factory</title>
+  <!-- SPDX-License-Identifier: CC-BY-4.0 · developed with AI assistance · colours from ofact_ui/assets/base.css -->
+  <!-- One cycle is 20 s; the home page shows it for the first 60 % and the OFacT UI screenshot for the rest
+       (docs/stylesheets/extra.css, .ofact-stage). Keep both periods equal. -->
+  <style>
+    * { animation-duration: 20s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+    .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    /* the real factory: drawn, filled, faded to the model, filled again */
+    .real-line { animation-name: real-line; }
+    @keyframes real-line { 0% { stroke-dashoffset: 1; } 12%, 100% { stroke-dashoffset: 0; } }
+    .real-fill { opacity: 0; animation-name: real-fill; }
+    @keyframes real-fill { 0%, 11% { opacity: 0; } 16%, 26% { opacity: 1; } 34%, 44% { opacity: 0.12; } 52%, 100% { opacity: 1; } }
+    /* the model: drawn over the factory, nodes appear, then it fades back */
+    .model-line { animation-name: model-line; }
+    @keyframes model-line { 0%, 24% { stroke-dashoffset: 1; opacity: 1; } 34%, 46% { stroke-dashoffset: 0; opacity: 1; }
+                            54%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .node { opacity: 0; transform-box: fill-box; transform-origin: center; animation-name: node; }
+    @keyframes node { 0%, 30% { opacity: 0; transform: scale(0); } 35% { opacity: 1; transform: scale(1.4); }
+                      37%, 46% { opacity: 1; transform: scale(1); } 53%, 100% { opacity: 0; transform: scale(0); } }
+    .pulse { opacity: 0; transform-box: fill-box; transform-origin: center; animation-name: pulse; }
+    @keyframes pulse { 0%, 37% { opacity: 0; transform: scale(1); } 40% { opacity: 0.6; transform: scale(2.6); }
+                       42%, 100% { opacity: 0; transform: scale(3); } }
+    /* data leaves the factory (up) and plans come back (down) */
+    .up { opacity: 0; animation-name: up; }
+    @keyframes up { 0%, 16% { opacity: 0; transform: translateY(0); } 18% { opacity: 1; }
+                    25% { opacity: 0; transform: translateY(-45px); } 100% { opacity: 0; } }
+    .down { opacity: 0; animation-name: down; }
+    @keyframes down { 0%, 44% { opacity: 0; transform: translateY(-45px); } 46% { opacity: 1; }
+                      53% { opacity: 0; transform: translateY(0); } 100% { opacity: 0; } }
+    .d2 { animation-delay: 0.3s; } .d3 { animation-delay: 0.6s; }
+    /* captions */
+    .label { font: 600 19px sans-serif; fill: #2E3A3F; text-anchor: middle; opacity: 0; }
+    .l-real { animation-name: l-real; }
+    @keyframes l-real { 0%, 12% { opacity: 0; } 15%, 24% { opacity: 1; } 27%, 51% { opacity: 0; } 54%, 60% { opacity: 1; } 64%, 100% { opacity: 0; } }
+    .l-model { animation-name: l-model; }
+    @keyframes l-model { 0%, 30% { opacity: 0; } 34%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    /* Planning Services: appear next to the model, schedule and KPIs grow, fade when the plan is back */
+    .plan { opacity: 0; animation-name: plan; }
+    @keyframes plan { 0%, 33% { opacity: 0; transform: translateX(14px); } 37%, 50% { opacity: 1; transform: none; }
+                      55%, 100% { opacity: 0; transform: none; } }
+    .bar-x { transform-box: fill-box; transform-origin: left center; animation-name: bar-x; }
+    @keyframes bar-x { 0%, 37% { transform: scaleX(0); } 42%, 100% { transform: scaleX(1); } }
+    .bar-y { transform-box: fill-box; transform-origin: center bottom; animation-name: bar-y; }
+    @keyframes bar-y { 0%, 39% { transform: scaleY(0); } 44%, 100% { transform: scaleY(1); } }
+    .b2 { animation-delay: 0.25s; } .b3 { animation-delay: 0.5s; } .b4 { animation-delay: 0.75s; }
+    .link { animation-name: link; }
+    @keyframes link { 0%, 33% { stroke-dashoffset: 1; opacity: 1; } 37%, 50% { stroke-dashoffset: 0; opacity: 1; }
+                      55%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .back { animation-name: back; }
+    @keyframes back { 0%, 43% { stroke-dashoffset: 1; opacity: 1; } 46%, 50% { stroke-dashoffset: 0; opacity: 1; }
+                      55%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .l-plan { animation-name: l-plan; }
+    @keyframes l-plan { 0%, 36% { opacity: 0; } 39%, 50% { opacity: 1; } 54%, 100% { opacity: 0; } }
+    /* slogan: in after its delay, out at the end of the visible part of the cycle */
+    .slogan { font: 500 19px/1.65 sans-serif; color: #2E3A3F; text-align: center; }
+    .w { display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(8px); animation-name: w; }
+    @keyframes w { 0% { opacity: 0; filter: blur(8px); transform: translateY(8px); }
+                   3%, 54% { opacity: 1; filter: blur(0); transform: none; }
+                   57%, 100% { opacity: 0; filter: blur(0); transform: none; } }
+    .h { padding: 0 0.25em; background-repeat: no-repeat; background-size: 0% 100%; animation-name: h; }
+    @keyframes h { 0% { background-size: 0% 100%; } 2.5%, 50% { background-size: 100% 100%; }
+                   53%, 100% { background-size: 0% 100%; } }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .draw { stroke-dashoffset: 0; } .real-fill, .l-real { opacity: 1; }
+      .w { opacity: 1; filter: none; transform: none; } .h { background-size: 100% 100%; }
+    }
+  </style>
+
+  <rect width="600" height="356" rx="14" fill="#E3F1ED"/>
+  <!-- slogan as on the OFacT UI start page (ofact_ui/pages/general/__init__.py, ofact_ui/assets/home.css): words come
+       out of a blur, then the phrases get their background; it builds up again in every cycle -->
+  <foreignObject x="20" y="16" width="560" height="84">
+    <div xmlns="http://www.w3.org/1999/xhtml" class="slogan">
+      <div><span class="w" style="animation-delay:0.30s">From</span> <span class="h" style="animation-delay:3.02s;background-image:linear-gradient(#bde0fe,#bde0fe)"><span class="w" style="animation-delay:0.42s">Event</span> <span class="w" style="animation-delay:0.54s">Data</span></span> <span class="w" style="animation-delay:0.66s">to</span> <span class="h" style="animation-delay:4.22s;background-image:linear-gradient(#b7e4c7,#b7e4c7)"><span class="w" style="animation-delay:0.78s">Digital</span> <span class="w" style="animation-delay:0.90s">Twin</span> <span class="w" style="animation-delay:1.02s">Model</span></span><span class="w" style="animation-delay:1.14s">.</span></div>
+      <div><span class="w" style="animation-delay:1.66s">From</span> <span class="h" style="animation-delay:4.22s;background-image:linear-gradient(#b7e4c7,#b7e4c7)"><span class="w" style="animation-delay:1.78s">Digital</span> <span class="w" style="animation-delay:1.90s">Twin</span> <span class="w" style="animation-delay:2.02s">Model</span></span> <span class="w" style="animation-delay:2.14s">to</span> <span class="h" style="animation-delay:3.62s;background-image:linear-gradient(#ffe8a3,#ffe8a3)"><span class="w" style="animation-delay:2.26s">Decision</span> <span class="w" style="animation-delay:2.38s">Support</span></span><span class="w" style="animation-delay:2.50s">.</span></div>
+    </div>
+  </foreignObject>
+
+  <path d="M80 280 H360" stroke="#2E3A3F" stroke-width="3" stroke-linecap="round"/>
+
+  <g transform="translate(10 84) scale(0.7)">
+  <!-- real factory -->
+  <g class="real-fill">
+    <path d="M360 150 V92 H380 V146 Z" fill="#ffffff"/>
+    <path d="M150 280 V170 L210 136 V170 L270 136 V170 L330 136 V170 L390 136 V280 Z" fill="#ffffff"/>
+    <rect x="390" y="196" width="60" height="84" fill="#ffffff"/>
+    <g fill="#179C7D"><rect x="170" y="204" width="24" height="24"/><rect x="230" y="204" width="24" height="24"/>
+      <rect x="290" y="204" width="24" height="24"/><rect x="340" y="204" width="24" height="24"/></g>
+    <rect x="408" y="240" width="24" height="40" fill="#FDA621"/>
+  </g>
+  <g fill="none" stroke="#2E3A3F" stroke-width="3.5" stroke-linejoin="round">
+    <path class="draw real-line" pathLength="1" d="M360 150 V92 H380 V146"/>
+    <path class="draw real-line" pathLength="1" d="M150 280 V170 L210 136 V170 L270 136 V170 L330 136 V170 L390 136 V280 Z"/>
+    <path class="draw real-line" pathLength="1" d="M390 196 H450 V280"/>
+  </g>
+
+  <!-- model: the same factory as a graph of objects -->
+  <g fill="none" stroke="#179C7D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path class="draw model-line" pathLength="1" d="M150 280 V170 L210 136 V170 L270 136 V170 L330 136 V170 L390 136 V280 Z"/>
+    <path class="draw model-line" pathLength="1" d="M390 196 H450 V280"/>
+    <path class="draw model-line" pathLength="1" d="M182 216 H352 M352 216 L420 238 M242 216 L270 170 M302 216 L330 170"/>
+  </g>
+  <g fill="#179C7D">
+    <circle class="node" cx="150" cy="280" r="7"/><circle class="node" cx="150" cy="170" r="7"/>
+    <circle class="node" cx="210" cy="136" r="7"/><circle class="node" cx="270" cy="136" r="7"/>
+    <circle class="node" cx="330" cy="136" r="7"/><circle class="node" cx="390" cy="136" r="7"/>
+    <circle class="node" cx="270" cy="170" r="6"/><circle class="node" cx="330" cy="170" r="6"/>
+    <circle class="node" cx="390" cy="280" r="7"/><circle class="node" cx="450" cy="196" r="7"/>
+    <circle class="node" cx="450" cy="280" r="7"/>
+  </g>
+  <g fill="#FDA621">
+    <circle class="pulse" cx="182" cy="216" r="8"/><circle class="pulse" cx="242" cy="216" r="8"/>
+    <circle class="pulse" cx="302" cy="216" r="8"/><circle class="pulse" cx="352" cy="216" r="8"/>
+    <circle class="pulse" cx="420" cy="238" r="8"/>
+    <circle class="node" cx="182" cy="216" r="8"/><circle class="node" cx="242" cy="216" r="8"/>
+    <circle class="node" cx="302" cy="216" r="8"/><circle class="node" cx="352" cy="216" r="8"/>
+    <circle class="node" cx="420" cy="238" r="8"/>
+  </g>
+
+  <!-- data up, plans down -->
+  <g fill="#FDA621">
+    <circle class="up" cx="240" cy="120" r="6"/><circle class="up d2" cx="300" cy="120" r="6"/>
+    <circle class="up d3" cx="360" cy="120" r="6"/>
+  </g>
+  <g fill="#179C7D">
+    <circle class="down" cx="240" cy="120" r="6"/><circle class="down d2" cx="300" cy="120" r="6"/>
+    <circle class="down d3" cx="360" cy="120" r="6"/>
+  </g>
+  </g>
+
+  <!-- Planning Services next to the model, the same picture as the home page card
+       (assets/imgs/home/planning_services.svg): model out, plan back -->
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path class="draw link" pathLength="1" stroke="#FDA621" d="M334 206 H372 M364 198 L374 206 L364 214"/>
+    <path class="draw back" pathLength="1" stroke="#179C7D" d="M374 250 H336 M344 242 L334 250 L344 258"/>
+  </g>
+  <g class="plan">
+    <g transform="translate(386 186) scale(0.756) translate(-32 -34)">
+      <rect x="32" y="34" width="150" height="112" rx="8" fill="#ffffff" stroke="#2E3A3F" stroke-width="3"/>
+      <g stroke="#2E3A3F" stroke-width="1.5" opacity="0.25"><path d="M70 44 V136 M106 44 V136 M142 44 V136"/></g>
+      <rect class="bar-x" x="44" y="50" width="56" height="14" rx="4" fill="#179C7D"/>
+      <rect class="bar-x b2" x="92" y="74" width="66" height="14" rx="4" fill="#FDA621"/>
+      <rect class="bar-x b3" x="60" y="98" width="44" height="14" rx="4" fill="#179C7D"/>
+      <rect class="bar-x b4" x="110" y="118" width="54" height="14" rx="4" fill="#2E3A3F"/>
+      <rect x="204" y="34" width="86" height="112" rx="8" fill="#ffffff" stroke="#2E3A3F" stroke-width="3"/>
+      <rect class="bar-y" x="218" y="96" width="14" height="38" rx="2" fill="#179C7D"/>
+      <rect class="bar-y b2" x="240" y="76" width="14" height="58" rx="2" fill="#2E3A3F"/>
+      <rect class="bar-y b3" x="262" y="58" width="14" height="76" rx="2" fill="#FDA621"/>
+      <path d="M216 134 H280" stroke="#2E3A3F" stroke-width="2.5"/>
+    </g>
+  </g>
+
+  <text class="label l-real" x="220" y="324">Shop floor</text>
+  <text class="label l-model" x="220" y="324">Digital Twin model</text>
+  <text class="label l-plan" x="484" y="324">Planning Services</text>
+</svg>

@@ -144,9 +144,28 @@
   box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.3);
   background: #fff;
 }
+
+/* hero stage: the animated Digital Twin loop (assets/imgs/home/twin_loop.svg, 20 s) alternates with the UI
+   screenshot; the period here must equal the one in the SVG */
+.ofact-stage { display: grid; }
+.ofact-stage > * { grid-area: 1 / 1; }
+.ofact-stage__anim {
+  width: 100%;
+  border-radius: 0.4rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.3);
+  animation: ofact-stage-anim 20s linear infinite;
+}
+.ofact-stage .ofact-stage__shot { animation: ofact-stage-shot 20s linear infinite; }
+@keyframes ofact-stage-anim { 0%, 58% { opacity: 1; } 62%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ofact-stage-shot { 0%, 58% { opacity: 0; } 62%, 97% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ofact-stage__anim { display: none; }
+  .ofact-stage .ofact-stage__shot { animation: none; opacity: 1; }
+}
+
 @media screen and (max-width: 59.9375em) {
   .ofact-hero--split .ofact-hero__inner { grid-template-columns: 1fr; }
-  .ofact-hero__shot { display: none; }
+  .ofact-stage { display: none; }
 }
 
 /* landing page cards: icons in the primary colour */
