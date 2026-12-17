@@ -9,7 +9,9 @@ hide:
 
 <div class="grid cards" markdown>
 
--   :material-factory:{ .lg .middle } __Environment__
+-   ![Factory connected to data sources and a simulation](assets/imgs/home/environment.svg){ .ofact-card-img }
+
+    :material-factory:{ .lg .middle } __Environment__
 
     ---
 
@@ -18,7 +20,9 @@ hide:
 
     [:octicons-arrow-right-24: Environment](env/environment.md)
 
--   :material-cube-scan:{ .lg .middle } __Digital Twin__
+-   ![Factory and its model, linked in both directions](assets/imgs/home/digital_twin.svg){ .ofact-card-img }
+
+    :material-cube-scan:{ .lg .middle } __Digital Twin__
 
     ---
 
@@ -27,7 +31,9 @@ hide:
 
     [:octicons-arrow-right-24: Digital Twin](twin/digital_twin.md)
 
--   :material-chart-timeline-variant:{ .lg .middle } __Planning Services__
+-   ![Scenarios on a schedule, compared by KPIs](assets/imgs/home/planning_services.svg){ .ofact-card-img }
+
+    :material-chart-timeline-variant:{ .lg .middle } __Planning Services__
 
     ---
 
@@ -60,29 +66,11 @@ event-discrete simulation, the data integration and the scenario analytics funct
 The example project `projects/t_shirt` is a small t-shirt factory (screen printing and
 direct-to-garment printing, labelling, AGV transport).
 
-There are two ways to start: from Python or with the OFacT UI. For a guided introduction
-with Jupyter notebooks see the [Tutorial](projects/tutorial.md).
+Start with the OFacT UI. For a guided introduction with Jupyter notebooks see the
+[Tutorial](projects/tutorial.md); to run Scenarios from Python see
+[Running a scenario](twin/agent_control_v2/running.md).
 
-**1. Run a Scenario from Python** (repository root):
-
-```python
-from ofact.twin.agent_control_v2.config.scenario_config import ScenarioConfig
-from ofact.twin.agent_control_v2.simulate import ScenarioSimulation
-from ofact.twin.repository_services.persistence import deserialize_state_model
-
-config = ScenarioConfig.from_file(
-    "projects/t_shirt/models/scenarios/t_shirt_no_flexibility.yaml"
-)
-state_model = deserialize_state_model(
-    source_file_path=config.state_model_path(), deserialization_required=True
-)
-run = ScenarioSimulation(config, state_model).run()
-print(run.kpis())  # e.g. orders_finished, mean_lead_time_s
-```
-
-The Scenario releases up to 100 Orders and runs until all are finished.
-
-**2. Start the OFacT UI** — locally:
+**Start the OFacT UI** — locally:
 
 ```bash
 OFACT_UI_PASSWORD=<password> python ofact_ui/app.py    # → http://localhost:8050
@@ -110,6 +98,26 @@ decisions — see *Architecture*. All changes: `CHANGELOG.md`.
 
 ---
 
+## Publications
+
+An excerpt of the publications of the OFacT working group:
+
+**[Open Factory Twin - A Framework for Data-Driven Model Extraction and Simulation for Digital Twins in Smart Manufacturing](https://ssl.linklings.net/conferences/wsc/wsc2026_program/views/by_date.html#inv222)**  
+*Schwede, Freiter, Cirullies, Sliwinski*  
+Winter Simulation Conference (WSC), 2026 (accepted)
+
+**[Classification of Resources by Mobility Behavior in the Context of Autogenerating Digital Twins for Production Systems](https://doi.org/10.1016/j.procs.2026.10.673)**  
+*Khan, Freiter and Schwede*  
+EUROSIM, 2026
+
+**[Enabling Non-Simulation Experts to Adapt Digital Twins during Production System Redesign using Agentic AI](https://doi.org/10.1145/3802463.3802479)**  
+*Schwede, Schipper, Cirullies*  
+International Conference on Computers in Management and Business (ICCMB), 2026
+
+Full list: [PUBLICATIONS.md](https://github.com/OpenFactoryTwin/ofact/blob/main/PUBLICATIONS.md)
+
+---
+
 ## Contributing
 
 Contributions to this project are greatly appreciated! 
@@ -122,172 +130,14 @@ For more details, see the `CONTRIBUTING.md` file.
 This work is licensed under the Apache 2.0 license. 
 See `LICENSE` file for more information.
 
-In the meantime, the project was created within the scope of
-the [Center of Excellence Logistics and It](https://ce-logit.com/).
+Parts of the project are created within the scope of
+the [Center of Excellence Logistics and It](https://ce-logit.com/) and
+the [Fraunhofer Cluster of Excellence Cognitive Internet Technologies CCIT](https://www.cit.fraunhofer.de/en.html).
 
----
-
-## OFacT Team
-
-<style>
-.team-scroll-container {
-  overflow: hidden;
-  padding: 2rem 0;
-  background: var(--md-code-bg-color);
-  margin: 2rem -1rem;
-  border-radius: 1rem;
-  position: relative;
-}
-
-.team-scroll-wrapper {
-  display: flex;
-  animation: scroll-left 20s linear infinite;
-  gap: 2rem;
-}
-
-.team-scroll-wrapper:hover {
-  animation-play-state: paused;
-}
-
-@keyframes scroll-left {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
-}
-
-.team-member {
-  flex: 0 0 auto;
-  background: var(--md-default-bg-color);
-  border-radius: 1rem;
-  padding: 1.5rem;
-  text-align: center;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-  border: 1px solid var(--md-default-fg-color--lightest);
-  min-width: 280px;
-  transition: transform 0.3s ease;
-}
-
-.team-member:hover {
-  transform: scale(1.05);
-}
-
-.team-avatar-small {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  margin: 0 auto 1rem;
-  background: var(--md-primary-fg-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.8rem;
-  color: var(--md-primary-bg-color);
-  font-weight: bold;
-}
-
-.team-avatar-small img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.team-name-small {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--md-primary-fg-color);
-  margin-bottom: 0.5rem;
-}
-
-.team-role-small {
-  font-size: 0.9rem;
-  color: var(--md-default-fg-color--light);
-  margin-bottom: 1rem;
-  font-weight: 500;
-}
-
-.team-institutions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.institution-badge {
-  display: inline-block;
-  padding: 0.3rem 0.8rem;
-  background: var(--md-primary-fg-color--light);
-  color: var(--md-primary-bg-color);
-  border-radius: 1rem;
-  text-decoration: none;
-  font-size: 0.8rem;
-  font-weight: 500;
-  transition: all 0.3s;
-}
-
-.institution-badge:hover {
-  background: var(--md-primary-fg-color);
-  transform: translateY(-2px);
-}
-
-/* Dupliziere den Content für seamless loop */
-.team-scroll-wrapper::after {
-  content: '';
-  flex: 0 0 2rem;
-}
-</style>
-
-<div class="team-scroll-container">
-  <div class="team-scroll-wrapper">
-    <!-- Christian Schwede -->
-    <div class="team-member">
-      <div class="team-avatar-small">
-        <img src="assets/imgs/team/christian-schwede.jpg" alt="Christian Schwede">
-      </div>
-      <div class="team-name-small">Christian Schwede</div>
-      <div class="team-role-small">Senior Researcher & Project Lead</div>
-      <div class="team-institutions">
-        <a href="https://www.hsbi.de/en" class="institution-badge" target="_blank">HSBI</a>
-        <a href="https://www.isst.fraunhofer.de/en.html" class="institution-badge" target="_blank">Fraunhofer ISST</a>
-      </div>
-    </div>
-    
-    <!-- Jan Cirullies -->
-    <div class="team-member">
-      <div class="team-avatar-small">
-        <img src="assets/imgs/team/jan-cirullies.jpg" alt="Jan Cirullies">
-      </div>
-      <div class="team-name-small">Jan Cirullies</div>
-      <div class="team-role-small">Senior Researcher & Project Lead</div>
-      <div class="team-institutions">
-        <a href="https://www.fh-dortmund.de/index.php?loc=en" class="institution-badge" target="_blank">FH Dortmund</a>
-        <a href="https://www.isst.fraunhofer.de/en.html" class="institution-badge" target="_blank">Fraunhofer ISST</a>
-      </div>
-    </div>
-
-    <!-- Adrian Freiter -->
-    <div class="team-member">
-      <div class="team-avatar-small">
-        <img src="assets/imgs/team/adrian-freiter.jpg" alt="Adrian Freiter">
-      </div>
-      <div class="team-name-small">Adrian Freiter</div>
-      <div class="team-role-small">Researcher & Software Engineer</div>
-      <div class="team-institutions">
-        <a href="https://www.isst.fraunhofer.de/en.html" class="institution-badge" target="_blank">Fraunhofer ISST</a>
-      </div>
-    </div>
-
-  </div>
+<div align="center" markdown>
+![Center of Excellence Logistics and IT](assets/imgs/leistungszentrum-600x200.png){ width="600" }
+![Fraunhofer CCIT](assets/imgs/fraunhofer-ccit-logo.png){ width="600" }
 </div>
-
-
-Alumni:
-- Roman Sliwinski ([HSBI](https://www.hsbi.de/en))
-- Jannik Hartog ([Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
-- Niklas Müller ([Fraunhofer ISST](https://www.isst.fraunhofer.de/en.html))
 
 ---
 

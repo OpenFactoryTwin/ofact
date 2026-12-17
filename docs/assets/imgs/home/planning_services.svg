@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-labelledby="t">
+  <title id="t">Planning Services: scenarios on a schedule and compared by their KPIs</title>
+  <!-- SPDX-License-Identifier: CC-BY-4.0 · developed with AI assistance · colours from ofact_ui/assets/base.css -->
+  <rect width="320" height="180" rx="12" fill="#E3F1ED"/>
+  <rect x="32" y="34" width="150" height="112" rx="8" fill="#ffffff" stroke="#2E3A3F" stroke-width="3"/>
+  <g stroke="#2E3A3F" stroke-width="1.5" opacity="0.25"><path d="M70 44 V136 M106 44 V136 M142 44 V136"/></g>
+  <rect x="44" y="50" width="56" height="14" rx="4" fill="#179C7D"/>
+  <rect x="92" y="74" width="66" height="14" rx="4" fill="#FDA621"/>
+  <rect x="60" y="98" width="44" height="14" rx="4" fill="#179C7D"/>
+  <rect x="110" y="118" width="54" height="14" rx="4" fill="#2E3A3F"/>
+  <rect x="204" y="34" width="86" height="112" rx="8" fill="#ffffff" stroke="#2E3A3F" stroke-width="3"/>
+  <rect x="218" y="96" width="14" height="38" rx="2" fill="#179C7D"/>
+  <rect x="240" y="76" width="14" height="58" rx="2" fill="#2E3A3F"/>
+  <rect x="262" y="58" width="14" height="76" rx="2" fill="#FDA621"/>
+  <path d="M216 134 H280" stroke="#2E3A3F" stroke-width="2.5"/>
+</svg>

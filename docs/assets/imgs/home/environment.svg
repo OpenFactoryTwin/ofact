@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-labelledby="t">
+  <title id="t">Environment: a factory connected to data sources and a simulation</title>
+  <!-- SPDX-License-Identifier: CC-BY-4.0 · developed with AI assistance · colours from ofact_ui/assets/base.css -->
+  <rect width="320" height="180" rx="12" fill="#E3F1ED"/>
+  <g fill="none" stroke="#2E3A3F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 140 V92 L68 76 V92 L96 76 V92 L124 76 V140 Z" fill="#ffffff"/>
+    <path d="M110 76 V52 H120 V76" fill="#ffffff"/>
+    <rect x="54" y="112" width="14" height="14" fill="#179C7D"/>
+    <rect x="84" y="112" width="14" height="14" fill="#179C7D"/>
+    <path d="M30 140 H134"/>
+  </g>
+  <g fill="none" stroke="#FDA621" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 5">
+    <path d="M134 100 C170 100 170 58 206 58"/>
+    <path d="M134 112 C175 112 175 122 206 122"/>
+  </g>
+  <g stroke="#2E3A3F" stroke-width="3" fill="#ffffff" stroke-linejoin="round">
+    <ellipse cx="236" cy="44" rx="26" ry="8" fill="#179C7D"/>
+    <path d="M210 44 V72 C210 82 262 82 262 72 V44"/>
+    <path d="M210 58 C210 66 262 66 262 58" fill="none"/>
+    <rect x="208" y="104" width="58" height="40" rx="5"/>
+  </g>
+  <path d="M230 114 L246 124 L230 134 Z" fill="#179C7D"/>
+  <g fill="#FDA621"><circle cx="150" cy="100" r="4.5"/><circle cx="190" cy="61" r="4.5"/><circle cx="190" cy="120" r="4.5"/></g>
+</svg>

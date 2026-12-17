@@ -167,10 +167,19 @@ uv pip install -e ".[all]"
 
 ### Quick Start
 
-The first release of the open factory twin contains the data model (digital twin state model component) 
-and therefore next to the agent control, one of the two core elements of the digital twin.
-The state model can be filled with two sample use cases that can be found in the `projects` folder:
-The models are provided in the `{project_name}/model/twin/` folder, modeled in Excel files.
+Version 0.2 contains the State Model, the agent control (version 2) with its
+event-discrete simulation, the data integration and the scenario analytics functions.
+The example project `projects/t_shirt` is a small t-shirt factory (screen printing and
+direct-to-garment printing, labelling, AGV transport).
+
+Start with the OFacT UI (locally, or with Docker as below):
+
+```bash
+OFACT_UI_PASSWORD=<password> python ofact_ui/app.py    # → http://localhost:8050
+```
+
+To run Scenarios from Python see
+[Running a scenario](https://openfactorytwin.github.io/ofact/twin/agent_control_v2/running/).
 
 ### Quick Start with Docker-Compose 
 ---
@@ -231,7 +240,11 @@ This projects contains two variants, one with and one without material supply.
 
 ## Release Notes
 
-Agent Control is in the restructuring process. The current release contains therefore less features.
+**0.2** adds the agent control version 2 with its event-discrete simulation (release
+rules, resource pools, resource failures, working times), scenarios as YAML files
+referencing their base models, the data integration pipeline with model generation and
+the scenario analytics functions. The architecture is documented in arc42 with its
+decisions (`docs/architecture/`). All changes: `CHANGELOG.md`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

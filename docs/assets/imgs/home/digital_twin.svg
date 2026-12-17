@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-labelledby="t">
+  <title id="t">Digital Twin: a factory and its model, linked in both directions</title>
+  <!-- SPDX-License-Identifier: CC-BY-4.0 · developed with AI assistance · colours from ofact_ui/assets/base.css -->
+  <rect width="320" height="180" rx="12" fill="#E3F1ED"/>
+  <g stroke="#2E3A3F" stroke-width="3" stroke-linejoin="round" fill="#ffffff">
+    <path d="M44 132 V88 L70 74 V88 L96 74 V88 L122 74 V132 Z"/>
+    <rect x="56" y="104" width="13" height="13" fill="#179C7D"/>
+    <rect x="86" y="104" width="13" height="13" fill="#179C7D"/>
+  </g>
+  <g stroke="#2E3A3F" stroke-width="2.5" fill="none" stroke-linejoin="round">
+    <path d="M238 56 L272 74 V112 L238 130 L204 112 V74 Z" fill="#ffffff"/>
+    <path d="M204 74 L238 92 L272 74 M238 92 V130"/>
+  </g>
+  <g fill="#179C7D">
+    <circle cx="238" cy="56" r="5"/><circle cx="272" cy="74" r="5"/><circle cx="204" cy="74" r="5"/>
+    <circle cx="204" cy="112" r="5"/><circle cx="272" cy="112" r="5"/><circle cx="238" cy="130" r="5"/>
+  </g>
+  <circle cx="238" cy="92" r="6" fill="#FDA621"/>
+  <g stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#179C7D"><path d="M140 88 H186"/><path d="M178 80 L188 88 L178 96"/></g>
+    <g stroke="#FDA621"><path d="M186 112 H140"/><path d="M148 104 L138 112 L148 120"/></g>
+  </g>
+</svg>
