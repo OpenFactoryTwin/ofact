@@ -24,6 +24,8 @@ analytics world. The core closed loop is:
    Interfaces component shares the twin with other virtual systems and
    companies via a data space.
 
+Figure 1 shows the business context.
+
 ```mermaid
 graph LR
     subgraph "Physical world"
@@ -56,10 +58,12 @@ graph LR
     USER -->|"real-time control"| DT
 ```
 
+<p class="ofact-caption">Figure 1: Business context of OFacT.</p>
+
 ## 3.2 Technical context
 
 External interfaces are realized by the Environment components. Each has a
-distinct direction and purpose:
+distinct direction and purpose (Table 1):
 
 | Interface | Direction | Channel / protocol | Component | What flows |
 |-----------|-----------|--------------------|-----------|------------|
@@ -72,11 +76,15 @@ distinct direction and purpose:
 | Dashboard | OFacT → users | HTTP / web (`dash`, `plotly`, extra `[frontend]`) | webui | State visualization, control |
 | Model learning | OFacT internal | Python ML stack (`torch`, `scikit-learn`, extra `[learning]`) | Model Learning | Trained models from real-system data |
 
+<p class="ofact-caption">Table 1: External interfaces.</p>
+
 > "to be defined" means the concrete adapter / protocol is not pinned in the
 > core package; the Environment provides the integration point but the binding
 > to a specific source system is project-specific.
 
 ## 3.3 External actors and systems
+
+Table 2 lists the external actors and systems.
 
 | Actor / system | Type | Relationship |
 |---------------|------|---------------|
@@ -86,6 +94,8 @@ distinct direction and purpose:
 | Workers / shop floor | Physical | Receiver of work instructions (closed loop) |
 | External companies / systems | IT | Data space peers; bidirectional twin sharing |
 | Planners | Human | Use Planning Services to design, generate and compare scenarios |
+
+<p class="ofact-caption">Table 2: External actors and systems.</p>
 
 ## 3.4 Scope
 

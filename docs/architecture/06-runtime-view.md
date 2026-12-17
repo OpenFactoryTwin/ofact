@@ -18,7 +18,7 @@ described in chapter 1.1.
 
 The loop is **agent-driven**: each round starts with the ChangeHandler asking
 the agents to plan (`request_go_on`), and proceeds only after all agents have
-returned their planned Process Executions.
+returned their planned Process Executions. Figure 1 shows this loop.
 
 ```mermaid
 sequenceDiagram
@@ -49,6 +49,8 @@ sequenceDiagram
     ST->>AC: stop agents, disconnect XMPP
 ```
 
+<p class="ofact-caption">Figure 1: Main runtime loop of a simulation.</p>
+
 Key facts (sources: `env/simulation/README.md`, `env/simulation/event_discrete.py`,
 `twin/change_handler/change_handler.py`, `env/planned_event_queue.py`,
 `env/simulation/entity_queue.py`, `env/environment.py`):
@@ -72,7 +74,7 @@ Key facts (sources: `env/simulation/README.md`, `env/simulation/event_discrete.p
 
 Agent Control runs on an XMPP-based multi-agent runtime (SPADE). The agents are
 created and connected in `administration.py`; `organization.py` coordinates
-rounds.
+rounds. Figure 2 shows the runtime of the agent control.
 
 ```mermaid
 graph TD
@@ -99,6 +101,8 @@ graph TD
     ORG -->|"coordinates rounds"| RA
 ```
 
+<p class="ofact-caption">Figure 2: Runtime of the agent control.</p>
+
 Key facts (sources: `administration.py`, `organization.py`, `simulate.py`,
 `pyproject.toml`):
 
@@ -118,7 +122,7 @@ Key facts (sources: `administration.py`, `organization.py`, `simulate.py`,
 
 The Environment class is the base for both the simulation and the physical
 world (data integration). Data Integration builds and updates the State Model
-from real-world data.
+from real-world data. Figure 3 shows its runtime.
 
 ```mermaid
 graph LR
@@ -140,6 +144,8 @@ graph LR
     VAL -->|"validated model"| SM
 ```
 
+<p class="ofact-caption">Figure 3: Runtime of the data integration.</p>
+
 Key facts (sources: `env/environment.py`, `env/data_integration/` directory
 structure, `env/README.md`):
 
@@ -156,7 +162,7 @@ structure, `env/README.md`):
 
 ## 6.4 Persistence runtime
 
-The State Model is persisted and loaded through Repository Services.
+The State Model is persisted and loaded through Repository Services. Figure 4 shows its runtime.
 
 ```mermaid
 graph LR
@@ -174,6 +180,8 @@ graph LR
     MAP --> DES
 ```
 
+<p class="ofact-caption">Figure 4: Runtime of the persistence.</p>
+
 Key facts (sources: `twin/repository_services/` directory structure):
 
 - Serialization produces static and dynamic State Model representations
@@ -190,7 +198,7 @@ Key facts (sources: `twin/repository_services/` directory structure):
 ## 6.5 Frontend twin workflow (ADR 0026)
 
 The user runs data -> agents -> replay -> variant -> simulation inside the
-existing pages; the current StateModel registry carries the model between them.
+existing pages; the current StateModel registry carries the model between them. Figure 5 shows this workflow.
 
 ```mermaid
 sequenceDiagram
@@ -215,6 +223,8 @@ sequenceDiagram
     V2-->>SA: StateModel with executed ProcessExecutions
     SA-->>U: KPIs (orders finished, delivery reliability)
 ```
+
+<p class="ofact-caption">Figure 5: Frontend twin workflow (ADR 0026).</p>
 
 Key facts (sources: `ofact_ui/tests/test_twin_workflow_e2e.py`, E-018):
 

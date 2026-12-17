@@ -4,7 +4,7 @@
 The projects based on OFacT are located in the `projects` folder next to the `ofact`
 folder. A project holds its models (the non-code part) in `models/` and its input data
 in `data/`; project-specific code mirrors the part of `ofact` it adapts.
-The folder layout is described in [Project structure](../about.md#project-structure).
+The folder layout is described in [Project structure](../about.md#project-structure). Table 1 lists the projects.
 
 | Project | Brief summary |
 |---|---|
@@ -14,6 +14,8 @@ The folder layout is described in [Project structure](../about.md#project-struct
 | [Tutorial](tutorial.md) (`tutorial`) | Jupyter notebooks on a small board game factory: modelling, data integration, analytics, simulation. |
 | [Template](tutorial.md#template) (`template`) | Starting point for an own project. |
 | … | your project-specific adaptions |
+
+<p class="ofact-caption">Table 1: Projects in the repository.</p>
 
 ## Notice
 

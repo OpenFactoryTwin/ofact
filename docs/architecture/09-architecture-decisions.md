@@ -23,6 +23,8 @@ MADR style and predates the new collection. It is kept for historical context.
 
 ## 9.2 New ADR collection
 
+Table 1 lists the ADRs of the new collection.
+
 | ADR | Title | Status | Notes |
 |-----|-------|--------|-------|
 | 0001 | Record architecture decisions | accepted | File missing (empty file removed); see chapter 11, R-19. |
@@ -70,21 +72,25 @@ MADR style and predates the new collection. It is kept for historical context.
 | [0062](adr/0062-route-planning-in-simulation-execution-v2.md) | Plan routes of active moving resources in the v2 simulation execution as an optional gate | accepted | Optional `RouteGate` last in claim order (default off): route searched and reserved at the start, its arrival sets the duration; no route → `ROUTE_BLOCKED`, time-based retry; a transport that cannot have a route at all (no exit / entry, no connection, shortest route longer than the horizon) runs without route and warns; no pause on a route (a failure due on it happens at the arrival, operating time counts); built on the `path_planning` core, not on `Scheduler` / `RoutingService`. |
 | [0063](adr/0063-station-queues-in-route-planning.md) | Capacity, waiting areas and holds of stationary resources in route planning | accepted | Only with route planning: `station_capacity` (default 1) counted active moving resources (non-transport Process at the resource) inside a stationary resource; others hold a slot of a waiting area derived from geometry (`queue_depth`, default 2), full → `ROUTE_BLOCKED` at the origin; `EnterGate` reserves the move slot → entry in the claim; bounded evasive moves; the engine decides who enters. |
 
+<p class="ofact-caption">Table 1: The new ADR collection.</p>
+
 Sources: `docs/architecture/adr/` directory, `AGENTS.md` Commands section.
 
 ## 9.3 Legacy ADR collection
 
 The legacy ADRs are MADR-style, written in German, and date from the MVP era
-(2021). They are in `docs/dev/ArchitectureDecisionRecords/ADRs/`.
+(2021). They are in `docs/dev/ArchitectureDecisionRecords/ADRs/`. Table 2 lists them.
 
 | ADR | Title | Status | Date | Deciders |
 |-----|-------|--------|------|----------|
+
+<p class="ofact-caption">Table 2: Legacy ADRs.</p>
 
 ## 9.4 Key decisions evident from the codebase
 
 The following decisions are visible in the code but not yet formally recorded
 as ADRs. They are listed here for traceability; each should eventually become a
-formal ADR.
+formal ADR. Table 3 lists them.
 
 | Decision | Evidence | Source |
 |----------|----------|--------|
@@ -97,3 +103,5 @@ formal ADR.
 | Optional dependencies via extras | `[agents]`, `[frontend]`, `[frontend-analytics]`, `[learning]`, `[tutorial]` | `pyproject.toml` |
 | pydantic for validation (opt-in) | `validate_system` gated by `VALIDATE` env var | `twin/state_model/validation.py` |
 | Excel / JSON / YAML for model import | Mapping files, deserialization modules | `twin/repository_services/` |
+
+<p class="ofact-caption">Table 3: Implicit decisions not yet recorded as ADRs.</p>

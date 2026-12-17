@@ -70,15 +70,19 @@ perceives (data integration), acts on (work instruction), and can safely rehears
 
 ### Super-components
 
+Table 1 lists the super-components and their responsibility.
+
 | Super-component    | Components                                                             | Responsibility                                                        |
 |--------------------|------------------------------------------------------------------------|-----------------------------------------------------------------------|
 | **Environment**    | Data Integration/ Auto Model Generation, Work Instruction, Simulation, Interfaces | Bridge between physical and virtual world; integrate data, emit work instructions, simulate, generate models, share via data space. |
 | **Digital Twin**    | State Model, Agent Control, Repository Services, Change Handler, Model Learning, Path Planning | Core: virtual representation of state, the control logic, persistence, change mediation, model retraining, and AGV path planning. |
 | **Planning Services** | Model Generation, Scenario Generation, Scenario Analytics             | Build the State Model, create/compare scenarios, determine and visualize KPIs. |
 
+<p class="ofact-caption">Table 1: Super-components of OFacT.</p>
+
 ## 1.2 Quality goals
 
-The top quality goals, in priority order:
+The top quality goals, in priority order (Table 2):
 
 | Priority | Quality goal              | What it means here                                                                                            |
 |----------|---------------------------|---------------------------------------------------------------------------------------------------------------|
@@ -87,7 +91,11 @@ The top quality goals, in priority order:
 | 3        | Dependency discipline      | Keep the dependency footprint small: the core (State Model) installs with no optional dependencies; agents, frontend, learning and tutorial are opt-in extras (`pyproject.toml`). Avoid pulling in heavy libraries unless they are needed for a specific component. All dependencies must be license-compatible with Apache 2.0 (no copyleft / GPL-family risk). |
 | 4        | Testability and validation | The system must be testable so behaviour can be validated: `pytest` as the runner, a testing policy that mandates tests for `ofact/twin/` and `ofact/env/`, and characterisation tests for legacy code before any behaviour change. |
 
+<p class="ofact-caption">Table 2: Quality goals in priority order.</p>
+
 ## 1.3 Stakeholders
+
+Table 3 lists the stakeholders and what they expect.
 
 | Stakeholder                          | Role                                          | Interest / expectation                                              |
 |--------------------------------------|-----------------------------------------------|---------------------------------------------------------------------|
@@ -95,5 +103,7 @@ The top quality goals, in priority order:
 | Operations / shop-floor staff        | Users of the operation-control function       | Real-time control decisions under disruptions; closed loop back to the physical world. |
 | Researchers (HSBI, Fraunhofer ISST)   | Authors and maintainers                       | A reusable, extensible research framework for production & logistics digital twins. |
 | OSS contributors                      | External contributors (Apache 2.0)             | Clear structure, documented decisions (ADRs), reproducible setup.    |
+
+<p class="ofact-caption">Table 3: Stakeholders.</p>
 
 Contact: `repository@openfactorytwin.org` (`ofact/__init__.py`).

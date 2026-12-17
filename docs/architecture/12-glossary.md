@@ -7,7 +7,7 @@ verified: 2026-11-10
 
 # 12. Glossary
 
-This is the ONLY allowed vocabulary. Do not invent synonyms.
+This is the ONLY allowed vocabulary. Do not invent synonyms. Table 1 lists the terms.
 
 | Term                              | Meaning                                                                                                                                                                                                                                                                                                      | Code identifier                                | Do NOT use                    |
 |-----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------|-------------------------------|
@@ -87,3 +87,5 @@ This is the ONLY allowed vocabulary. Do not invent synonyms.
 | Assistant Loop                    | Bounded sequence of LLM requests and Assistant Tool calls for one question (limits: steps, time, tokens). | `run_assistant`, `LoopLimits`                  | agent loop                    |
 | Factotum                          | The Assistant of the operator UI: explains, acts (adaption proposals) and recommends on the current page and State Model (ADR 0044). | `ofact_ui/modules/factotum/`                   | chatbot, copilot              |
 | Data Integration Assistant        | The Assistant of the data integration: classifies sources, maps columns and proposes how data enters the State Model (`env/data_integration/integration_assistant/`, ADR 0046). | `integration_assistant`                        | copilot, data copilot         |
+
+<p class="ofact-caption">Table 1: Glossary.</p>

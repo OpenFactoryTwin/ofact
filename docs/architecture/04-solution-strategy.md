@@ -44,12 +44,16 @@ The core idea from chapter 1.1 maps directly onto this structure: the
 
 ## 4.2 How each quality goal is addressed
 
+Table 1 maps each quality goal to its solution approach.
+
 | Quality goal | Solution approach |
 |--------------|-------------------|
 | **1. Understandability** | State Model and Agent Control are physically separate packages (`twin/state_model/` vs `twin/agent_control/`), so the separation is visible in the code, not just conceptual. A glossary (`12-glossary.md`) pins every domain term to a code identifier and lists forbidden synonyms, so the vocabulary stays stable. Architecture decisions are recorded as ADRs (`docs/architecture/adr/`), and the arc42 docs provide a navigable structure. |
 | **2. Performance** | The discrete-event simulation (`env/simulation/`) processes planned Process Executions via an event queue (`planned_event_queue.py`), so many scenarios can be evaluated without touching the real system. Agent Control uses a lightweight XMPP agent runtime (`spade`, `slixmpp`) for control decisions. The State Model provides central access to all Digital Twin objects, answering high-level requests without scattered lookups. |
 | **3. Dependency discipline** | The core (`twin/state_model/`) installs with `uv pip install -e .` and no optional deps. Every heavier component is an opt-in extra: `[agents]` (XMPP stack), `[frontend]` (Dash/Plotly), `[frontend-analytics]` (Flask REST), `[learning]` (torch, scikit-learn), `[tutorial]` (Jupyter widgets). All listed dependencies are permissive licenses (Apache, MIT, BSD); no copyleft/GPL-family dependencies are introduced, keeping Apache 2.0 compatibility. |
 | **4. Testability and validation** | `pytest` is the single configured runner (`pyproject.toml` `[dev]` extra). Tests exist across the key modules: `twin/state_model/test/`, `twin/repository_services/serialization/test/`, `env/data_integration/tests/`, `env/data_integration/integration_assistant/tests/`, `cross_cutting/llm/tests/`, `planning_services/assistant/tests/`, and `planning_services/scenario_analytics/`. The testing policy (root `AGENTS.md`) mandates tests for `twin/` and `env/`, and characterisation tests for legacy code before any behaviour change. |
+
+<p class="ofact-caption">Table 1: Solution approach per quality goal.</p>
 
 ## 4.3 Key design decisions
 

@@ -12,6 +12,8 @@ levels. All block names and relationships are verifiable in the package layout.
 
 ## Level 1 — Top-level packages
 
+Figure 1 shows the top-level packages.
+
 ```mermaid
 graph TD
     OFACT["ofact<br/>framework"]
@@ -23,13 +25,21 @@ graph TD
     OPV -->|"depends on"| OFACT
 ```
 
+<p class="ofact-caption">Figure 1: Top-level packages.</p>
+
+Table 1 lists the top-level packages.
+
 | Block | Path | Responsibility |
 |-------|------|----------------|
 | `ofact` | `ofact/` | The framework: Digital Twin, Environment, Planning Services. |
 | `projects` | `projects/` | Use-case-specific models and adaptations, built on `ofact`. |
 | `webui` | `../../ofact_ui` | Operator dashboard (Dash frontend); parent-repo package extracted from `operator_view` (ADR 0005). |
 
+<p class="ofact-caption">Table 1: Top-level packages.</p>
+
 ## Level 2 — Super-components inside `ofact`
+
+Figure 2 shows the super-components inside `ofact`.
 
 ```mermaid
 graph TD
@@ -87,7 +97,11 @@ graph TD
     DI -->|"uses"| LLM
 ```
 
+<p class="ofact-caption">Figure 2: Super-components inside ofact.</p>
+
 ### Digital Twin (`ofact/twin/`)
+
+Table 2 lists the blocks of this part.
 
 | Block | Path | Responsibility |
 |-------|------|----------------|
@@ -98,7 +112,11 @@ graph TD
 | Model Learning | `twin/model_learning/` | Retrain process models from real-system data (extra `[learning]`). |
 | Path Planning | `twin/path_planning/` | AGV trajectory and path planning on the shop floor. |
 
+<p class="ofact-caption">Table 2: Blocks of the Digital Twin.</p>
+
 ### Environment (`ofact/env/`)
+
+Table 3 lists the blocks of this part.
 
 | Block | Path | Responsibility |
 |-------|------|----------------|
@@ -107,7 +125,11 @@ graph TD
 | Simulation | `env/simulation/` | Discrete-event simulation; evaluates scenarios without the real system. |
 | Interfaces | `env/interfaces/` | Frontend and data space interface points. |
 
+<p class="ofact-caption">Table 3: Blocks of the Environment.</p>
+
 ### Planning Services (`ofact/planning_services/`)
+
+Table 4 lists the blocks of this part.
 
 | Block | Path | Responsibility |
 |-------|------|----------------|
@@ -116,18 +138,26 @@ graph TD
 | Scenario Analytics | `planning_services/scenario_analytics/` | Determine, visualize, and compare KPIs across scenarios. |
 | Assistant | `planning_services/assistant/` | Assistant Tools of the Factotum (facts, adaption, recommend, verify), the adaption interpreter and applying confirmed adaption proposals; thin adapters around the planning services (ADR 0044, ADR 0046). |
 
+<p class="ofact-caption">Table 4: Blocks of the Planning Services.</p>
+
 ### Cross-cutting (`ofact/cross_cutting/`)
 
 Infrastructure every building block may use; it imports nothing from `twin`, `env`,
 `planning_services` or `ofact_ui` (ADR 0046, checked by `cross_cutting/llm/tests/test_import_rule.py`).
 
+Table 5 lists the blocks of this part.
+
 | Block | Path | Responsibility |
 |-------|------|----------------|
 | LLM | `cross_cutting/llm/` | LLM and Assistant core: client, LLM / tool model, tool registry, Assistant Loop, documentation knowledge (extra `[llm]`). |
 
+<p class="ofact-caption">Table 5: Cross-cutting blocks.</p>
+
 ## Level 3 — Key building blocks
 
 ### State Model (`twin/state_model/`)
+
+Table 6 lists the blocks of this part.
 
 | Block | File / dir | Responsibility |
 |-------|-----------|----------------|
@@ -145,7 +175,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Helpers | `helpers/` | `duplicate_digital_twin.py` and general helpers. |
 | Tests | `test/` | `test_basic_elements.py`, `test_entities.py`, `test_model.py`, `test_processes.py`, `test_time.py`, `test_work_order.py`. |
 
+<p class="ofact-caption">Table 6: Blocks of the State Model.</p>
+
 ### Agent Control (`twin/agent_control/`)
+
+Table 7 lists the blocks of this part.
 
 | Block | File / dir | Responsibility |
 |-------|-----------|----------------|
@@ -156,7 +190,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Helpers | `helpers/` | `communication_objects.py`, `sort_process_executions.py`. |
 | Responsibilities | `responsibilities.py` | Agent responsibility definitions. |
 
+<p class="ofact-caption">Table 7: Blocks of the Agent Control.</p>
+
 ### Repository Services (`twin/repository_services/`)
+
+Table 8 lists the blocks of this part.
 
 | Block | File / dir | Responsibility |
 |-------|-----------|----------------|
@@ -166,7 +204,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Persistence | `persistence.py` | Persistence orchestration. |
 | Mapping files | `agents_model_excel_mapping.json`, `dynamic_model_mapping.json`, `static_model_excel_mapping.json` | Excel / JSON mapping configuration. |
 
+<p class="ofact-caption">Table 8: Blocks of the Repository Services.</p>
+
 ### Change Handler (`twin/change_handler/`)
+
+Table 9 lists the blocks of this part.
 
 | Block | File / dir | Responsibility |
 |-------|-----------|----------------|
@@ -175,7 +217,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Reactions | `reactions.py` | Reaction definitions triggered by change handler events. |
 | Consistency Handlers | `state_model_consistency/` | `BatchConsistencyHandler`, `SingleObjectConsistencyHandler` for model consistency. |
 
+<p class="ofact-caption">Table 9: Blocks of the Change Handler.</p>
+
 ### Model Learning (`twin/model_learning/`)
+
+Table 10 lists the blocks of this part.
 
 | Block | File / dir | Responsibility |
 |-------|-----------|----------------|
@@ -184,7 +230,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Data Processing | `data_processing/` | Data exploration, sample extraction, preparation. |
 | Learning | `learning/` | ML models: neural network, PCA, random forest. |
 
+<p class="ofact-caption">Table 10: Blocks of the Model Learning.</p>
+
 ### Path Planning (`twin/path_planning/`)
+
+Table 11 lists the blocks of this part.
 
 | Block | File / dir | Responsibility |
 |-------|-----------|----------------|
@@ -195,7 +245,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | RT Interface | `rt_interface.py` | Real-time interface from the Digital Twin. |
 | Validation | `validation.py` | Path planning validation. |
 
+<p class="ofact-caption">Table 11: Blocks of the Path Planning.</p>
+
 ### Data Integration (`env/data_integration/`)
+
+Table 12 lists the blocks of this part.
 
 | Block | Dir | Responsibility |
 |-------|-----|----------------|
@@ -207,7 +261,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Integration Assistant | `integration_assistant/` | Data Integration Assistant: source classification, column mapping, interpreters, proposals; uses `cross_cutting/llm/` (ADR 0046). |
 | Tests | `tests/`, `integration_assistant/tests/` | Data integration tests. |
 
+<p class="ofact-caption">Table 12: Blocks of the Data Integration.</p>
+
 ### LLM and Assistant core (`cross_cutting/llm/`)
+
+Table 13 lists the blocks of this part.
 
 | Block | File | Responsibility |
 |-------|------|----------------|
@@ -217,7 +275,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Assistant Loop | `loop.py` | `run_assistant`: bounded sequence of LLM requests and tool calls (`LoopLimits`). |
 | Knowledge | `knowledge.py` | `DocsIndex`, `search_docs`: documentation search as Assistant Tool. |
 
+<p class="ofact-caption">Table 13: Blocks of the LLM and Assistant core.</p>
+
 ### Simulation (`env/simulation/`)
+
+Table 14 lists the blocks of this part.
 
 | Block | File | Responsibility |
 |-------|------|----------------|
@@ -228,7 +290,11 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Resource Execution Order | `resource_execution_order.py` | Resource execution ordering. |
 | Queue Logger | `queue_logger.py` | Event queue logging. |
 
+<p class="ofact-caption">Table 14: Blocks of the Simulation.</p>
+
 ### Scenario Analytics (`planning_services/scenario_analytics/`)
+
+Table 15 lists the blocks of this part.
 
 | Block | Dir / file | Responsibility |
 |-------|-----------|----------------|
@@ -238,9 +304,13 @@ Infrastructure every building block may use; it imports nothing from `twin`, `en
 | Repository Services | `repository_services/` | `kpi_data_controller.py`, `raw_data_controller.py` — KPI and raw data access. |
 | Data Basis | `data_basis.py` | Data basis for analytics. |
 
+<p class="ofact-caption">Table 15: Blocks of the Scenario Analytics.</p>
+
 The schedule and the project KPI functions need `polars` (extra `[ofact_ui-analytics]`, ADR 0028).
 
 ### Scenario Generation (`planning_services/scenario_generation/`)
+
+Table 16 lists the blocks of this part.
 
 | Block | File | Responsibility |
 |-------|------|----------------|
@@ -249,9 +319,13 @@ The schedule and the project KPI functions need `polars` (extra `[ofact_ui-analy
 | Adaption Proposals | `adaption_proposals.py` | Adaption kinds as typed proposals (`validate`, `apply` via State Model Adaption, `agent_model_update`); kind `new_resource` (with template = duplicate). Used by the "New Resource" card of Scenario Analytics (ADR 0043). |
 | Agent Model Adaption | `agent_model_adaption.py`, `agents_model_adaption_yaml.py` | Vary agent model parameters across scenarios. |
 
+<p class="ofact-caption">Table 16: Blocks of the Scenario Generation.</p>
+
 ### Frontend twin workflow (`ofact_ui/modules/`, ADR 0026)
 
 The workflow runs inside the existing pages; one current StateModel connects them.
+
+Table 17 lists the blocks of this part.
 
 | Block | File | Responsibility |
 |-------|------|----------------|
@@ -261,4 +335,6 @@ The workflow runs inside the existing pages; one current StateModel connects the
 | Resource duplication | `manual_model_generation/resource_duplication.py` | "Duplicate resource" on Manually; "Save as variant" writes `<base>_<variant>.xlsx` and `<base>_<variant>_v2.yaml`. |
 | v2 run mode | `analytics/callbacks/simulation.py` (`run_v2_simulation`) | `ScenarioSimulation` on StateModel + `*_v2.yaml` with integrated or generated Orders; runs a copy of the column's edited model or of the current StateModel, applies the column's failures switch, warns when the scenario names another State Model (ADR 0050). |
 | Column change list | `scenario_analytics/column_changes.py` | Model changes of a Scenario Analytics column against its base models (duplications, failure models, process-model edits, failures switch, agent panel); shown on run start and in the done status, written as a comment block into a saved scenario YAML (ADR 0050). |
+
+<p class="ofact-caption">Table 17: Modules of the frontend twin workflow.</p>
 

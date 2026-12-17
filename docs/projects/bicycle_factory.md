@@ -3,9 +3,11 @@
 
 `projects/bicycle_world` is a bicycle assembly reference model, designed and validated
 with an expert from the automotive sector. It shows integrated scheduling in a matrix
-production: the part flow is scheduled together with the main products.
+production: the part flow is scheduled together with the main products. Figure 1 shows its layout and priority graph.
 
 ![Bicycle factory layout and priority graph](imgs/bicycle_factory_layout.png)
+
+<p class="ofact-caption">Figure 1: Layout and priority graph of the bicycle factory.</p>
 
 - **Work stations:** five, each processing one bicycle at a time. Most are
   standardized and can execute several assembly processes; the painting station only

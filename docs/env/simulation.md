@@ -3,7 +3,7 @@
 
 The simulated environment executes the planned Process Executions of the agent control
 in simulated time. It answers one question for every planned Process Execution: when can
-it start, and when does it end?
+it start, and when does it end? Figure 1 shows what goes in and what comes out.
 
 ```mermaid
 flowchart LR
@@ -12,6 +12,8 @@ flowchart LR
     D["Availability Plans<br/>working times, failures"] --> B
     E["Simulation Clock<br/>(time master)"] --> B
 ```
+
+<p class="ofact-caption">Figure 1: Planned ProcessExecutions in, executed ProcessExecutions out.</p>
 
 **Time.** A Simulation Clock is the time master of a run. It advances when
 every agent waits and jumps to the next event. The run ends at the time limit of the

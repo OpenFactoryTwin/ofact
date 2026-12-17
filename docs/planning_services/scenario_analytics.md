@@ -1,35 +1,32 @@
+<!-- This file was developed with AI assistance. -->
 # Scenario Analytics with OFacTAna
+
+The scenario analytics (OFacTAna) analyses one or more Scenarios: it calculates key performance indicators (KPIs) and
+schedules, so that Scenarios can be compared. It is part of the Planning Services and serves users such as production
+planners and controllers through the dashboard of the [OFacT UI](../ofact_ui/ofact_ui.md). Figure 1 shows its two
+outputs, KPI and schedule analytics.
 
 <div align="center">
   <img src="../../assets/imgs/scenario analytics marketing picture.png" width="300" height="300" />
-  <h3>KPI and Schedule Analytics</h3> 
+  <p class="ofact-caption">Figure 1: KPI and schedule analytics with OFacTAna.</p>
 </div>
 
-The scenario analysis component is part of the planning services.
-This means that it is intended as a component for contact with the user.
-Especially for the production planner or controller, but actually only the frontends.
+## Overview
 
-The component is used to analyze one to n scenarios.
-Analysing means in this context to calculate Key Performance Indices (KPI's), create schedules etc.
-Based on these scenario analyzes, they can be compared to each other.
-
-## Integration in the ecosystem
-
-The OFacTANA (scenario analytics) component is based on the state model.
-It takes the process executions from the state model
-and creates for each process execution a data row entry in the event log table.
-Since each process execution has references to the associated entities (resources, parts, processes, orders),
-all required information can be extracted from the process executions.
-Given the event log table, KPIs can be calculated and presented on the dashboard.
+OFacTAna builds on the State Model. It takes the ProcessExecutions of a Scenario and writes one row per
+ProcessExecution into the event log. Each ProcessExecution references its resources, parts, Process and Order, so all
+information the KPIs need can be taken from there. The KPIs are calculated from the event log and shown on the
+dashboard. Figure 2 shows this workflow.
 
 <div align="center">
   <img src="../../assets/imgs/kpi_analytics_workflow.png" width="500" height="300" />
-  <h3>Analytics Workflow</h3> 
+  <p class="ofact-caption">Figure 2: Analytics workflow: from the ProcessExecutions to the KPIs on the dashboard.</p>
 </div>
 
 ### Event Log Tables
 
-Coming deeper, a single table is not enough.
+One table is not enough to describe the relations between ProcessExecutions, Orders, parts and resources. Table 1
+lists the tables of the event log.
 
 | Table                      | Brief Summary                                                                           |
 |----------------------------|-----------------------------------------------------------------------------------------|
@@ -41,9 +38,11 @@ Coming deeper, a single table is not enough.
 | Resource Inventory         | Each row contains a storage, stored entity, quantity and process execution combination. |
 | Digital Twin               | Combines the process execution tables                                                   |
 
+<p class="ofact-caption">Table 1: Tables of the event log.</p>
+
 #### Process Execution
 
-The process execution table contains all process executions of the state model.
+The process execution table contains all process executions of the state model. Table 2 lists its columns.
 
 | Column Name                            | Description                                                                      |
 |----------------------------------------|----------------------------------------------------------------------------------|
@@ -63,9 +62,11 @@ The process execution table contains all process executions of the state model.
 | Source (str)                           |                                                                                  |
 | Connected Process Execution ID (int32) |                                                                                  |
 
+<p class="ofact-caption">Table 2: Columns of the Process Execution table.</p>
+
 #### Process Execution Order
 
-The process execution table contains all process executions of the state model
+The process execution table contains all process executions of the state model Table 3 lists its columns.
 
 | Column Name                  | Description                                                                         |
 |------------------------------|-------------------------------------------------------------------------------------|
@@ -78,9 +79,11 @@ The process execution table contains all process executions of the state model
 | Customer ID (int32)          | Unique Identification of the customer demand the product processed by the execution |
 | Customer Name (str)          | Name of the customer demand the product processed by the execution                  |
 
+<p class="ofact-caption">Table 3: Columns of the Process Execution Order table.</p>
+
 #### Process Execution Part
 
-The process execution table contains all process executions of the state model
+The process execution table contains all process executions of the state model Table 4 lists its columns.
 
 | Column Name                         | Description                                                                                  |
 |-------------------------------------|----------------------------------------------------------------------------------------------|
@@ -91,9 +94,11 @@ The process execution table contains all process executions of the state model
 | Entity Type ID (int32)              | Unique Identification of the Entity Type from the Part                                       |
 | Entity Type Name (str)              | Name of the Entity Type from the Part                                                        |
 
+<p class="ofact-caption">Table 4: Columns of the Process Execution Part table.</p>
+
 #### Process Execution Resource
 
-The process execution table contains all process executions of the state model
+The process execution table contains all process executions of the state model Table 5 lists its columns.
 
 | Column Name                       | Description                                                                                            |
 |-----------------------------------|--------------------------------------------------------------------------------------------------------|
@@ -103,9 +108,11 @@ The process execution table contains all process executions of the state model
 | Resource Type (str)               | Type (class name) of the Respirce executing the Process                                                |
 | Superior Resource Used ID (int32) | Unique Identification of the superior Resource executing the Process (e.g., StoragePlace -> Warehouse) |
 
+<p class="ofact-caption">Table 5: Columns of the Process Execution Resource table.</p>
+
 #### Order
 
-The order table contains all orders of the state model
+The order table contains all orders of the state model Table 6 lists its columns.
 
 | Column Name                            | Description                                                                |
 |----------------------------------------|----------------------------------------------------------------------------|
@@ -120,9 +127,11 @@ The order table contains all orders of the state model
 | Product ID (int32)                     | Unique Identification of the Product associated with the Order             |
 | Product Entity Type ID (int32)         | Unique Identification of the Product Entity Type associated with the Order |
 
+<p class="ofact-caption">Table 6: Columns of the Order table.</p>
+
 #### Storage Inventory
 
-The resource inventory table contains all resource inventories of the state model
+The resource inventory table contains all resource inventories of the state model Table 7 lists its columns.
 
 | Column Name                          | Description                                                                           |
 |--------------------------------------|---------------------------------------------------------------------------------------|
@@ -136,64 +145,38 @@ The resource inventory table contains all resource inventories of the state mode
 | Timestamp (datetime64[ns])           | Timestamp the storing/extraction take place                                           |
 | Quantity (int32)                     | Quantity sored/extracted                                                              |
 
+<p class="ofact-caption">Table 7: Columns of the Storage Inventory table.</p>
+
 #### Digital Twin
 
-The digital twin table contains all process execution tables concatenated together
+The digital twin table contains all ProcessExecution tables concatenated.
 
 ## Architecture
 
-The scenario analytics component contains two user interaction points, as depicted on the figure below.
-Both of these interaction points access to the multi scenario handler through an interface.
-The multi scenario handler manages the available scenarios. 
-Each scenario is mapped to a single scenario handler. 
-The single scenario handler has access to the business logic (kpi calculation) as well as to the repository service.
-In the business logic component, among others, kpis are calculated based on the event log tables 
-(generated from the dynamic state model). 
-Next to the business logic, the scenario handler can also use the repository services to persist the scenarios.
-This means that the event logs are persisted.
+Figure 3 shows the components of OFacTAna. The user works with two interaction points; both reach the multi scenario
+handler through an interface.
 
 <div align="center">
   <img src="../../assets/imgs/ofactana_architecture.png" width="500" height="300" />
-  <h3>Architecture of the OFacTAna Component</h3> 
+  <p class="ofact-caption">Figure 3: Architecture of OFacTAna.</p>
 </div>
 
-## Multi Scenario Handler
+Table 8 describes each component.
 
-The multi scenario handler manages different scenarios, which can be current state or simulation scenarios.
-He is responsible for the matching of the scenarios (meaning that they become comparable),
-and serves also as storage keeper (delete old scenarios or persist them etc.).
+| Component | Responsibility |
+|---|---|
+| Multi scenario handler | Manages the Scenarios, current state or simulated; makes them comparable and keeps or deletes them |
+| Single scenario handler | Manages one Scenario with its ID and name; gives access to the business logic and the repository services |
+| Business logic | Calculates KPIs, figures and schedules, always from the ProcessExecutions of the Scenario's State Model |
+| Interface | Lets the dashboard pull the KPI calculation |
+| Repository services | Optionally persist the Scenarios to a SQL database (PostgreSQL via `psycopg2`): the raw event log tables and the calculated KPIs |
 
-## (Single) Scenario Handler
+<p class="ofact-caption">Table 8: Components of OFacTAna.</p>
 
-The single scenario handler manages only one scenario.
-It serves as an interface to the kpi calculation and
-holds an individual scenario identification and a scenario name.
-
-## Business Logic
-
-The business logic contains the kpi calculation as well as the calculations for figures.
-Next to kpi's also schedules can be created.
-The basis is always the process execution of the scenario state model.
-
-## Interface
-
-To show the kpi's on the frontend/ dashboard, the interface is used,
-where the kpi calculation is pulled from the frontend.
+Without the repository services the Scenarios live in memory only. Figure 4 shows the KPI dashboard that the
+interface feeds.
 
 <div align="center">
   <img src="../../assets/imgs/ofactana.png" width="600" height="300" />
-  <h3>KPI Dashboard</h3> 
+  <p class="ofact-caption">Figure 4: KPI dashboard.</p>
 </div>
-
-## Repository Services
-
-Since the scenarios are until now, only in the RAM storage, the repository services called from
-the multi scenario handler can be used to persist the scenarios into a database.
-
-### Raw Data
-
-Storing the "process execution tables" which contains raw data for the kpi calculations.
-
-### KPI Data
-
-Storing already calculated KPI data, equivalent to the values available on the frontend.

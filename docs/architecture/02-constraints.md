@@ -10,6 +10,8 @@ verified: 2026-09-03
 Constraints that influence the architecture but are not design decisions (those are in chapter 9).
 ## 2.1 Technical constraints
 
+Table 1 lists the technical constraints.
+
 | Constraint | Value / fact |
 |-------------|--------------|
 | Language / version | Python `>= 3.12` |
@@ -24,11 +26,15 @@ Constraints that influence the architecture but are not design decisions (those 
 | Operating systems | Linux, Windows | `pyproject.toml` classifiers |
 | Core independence | The State Model (`ofact/twin/state_model/`) runs with the core install only; agents, frontend, learning and tutorial are opt-in |
 
+<p class="ofact-caption">Table 1: Technical constraints.</p>
+
 > Note: type checking (mypy), coverage, import-linter and pip-audit are **not**
 > configured today (see root `AGENTS.md` Commands section). They are goals in
 > ADR-0002, not current constraints.
 
 ## 2.2 Organizational constraints
+
+Table 2 lists the organisational constraints.
 
 | Constraint | Fact |
 |-------------|------|
@@ -37,6 +43,8 @@ Constraints that influence the architecture but are not design decisions (those 
 | License | Code: Apache 2.0; documentation: CC-BY-4.0 |
 | Release state | working version |
 | Hosting | GitHub (`OpenFactoryTwin/ofact`), issues and feature requests via templates |
+
+<p class="ofact-caption">Table 2: Organisational constraints.</p>
 
 ## 2.3 Conventions
 

@@ -13,6 +13,8 @@ codebase or configuration.
 
 ## 10.1 Quality tree overview
 
+Figure 1 shows the quality tree.
+
 ```mermaid
 graph TD
     Q1["1. Understandability"]
@@ -38,7 +40,11 @@ graph TD
     Q4 --> Q4c["Characterisation tests for legacy"]
 ```
 
+<p class="ofact-caption">Figure 1: Quality tree.</p>
+
 ## 10.2 Understandability
+
+Table 1 lists the requirements for understandability.
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
@@ -50,7 +56,11 @@ graph TD
 | U-6 | Architecture decisions recorded as ADRs in `docs/architecture/adr/` | ADR directory exists |
 | U-7 | arc42 chapters 01–12 document the architecture | `docs/architecture/` directory |
 
+<p class="ofact-caption">Table 1: Understandability requirements.</p>
+
 ## 10.3 Performance
+
+Table 2 lists the requirements for performance.
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
@@ -60,7 +70,11 @@ graph TD
 | P-4 | Agent rounds coordinated to avoid unbounded negotiation | `RoundManagement` with `max_round_cycles` |
 | P-5 | Simulation must run fast enough to evaluate many scenarios | No benchmark yet — open requirement |
 
+<p class="ofact-caption">Table 2: Performance requirements.</p>
+
 ## 10.4 Dependency discipline
+
+Table 3 lists the requirements for dependency discipline.
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
@@ -74,7 +88,11 @@ graph TD
 | D-8 | All deps must be license-compatible with Apache 2.0 (no copyleft / GPL) | License check on each new dependency |
 | D-9 | License is Apache 2.0 | `pyproject.toml` classifier |
 
+<p class="ofact-caption">Table 3: Dependency discipline requirements.</p>
+
 ## 10.5 Testability and validation
+
+Table 4 lists the requirements for testability and validation.
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
@@ -85,3 +103,5 @@ graph TD
 | T-5 | Characterisation tests (snapshot / golden master) before changing legacy behaviour | Test-first rule for legacy | 
 | T-6 | State Model validation via pydantic, opt-in via `VALIDATE` env var | `validate_system()` function |
 | T-7 | Existing test files cover State Model basics | 6 test files: `test_basic_elements.py`, `test_entities.py`, `test_model.py`, `test_processes.py`, `test_time.py`, `test_work_order.py` |
+
+<p class="ofact-caption">Table 4: Testability and validation requirements.</p>

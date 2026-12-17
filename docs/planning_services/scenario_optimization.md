@@ -2,7 +2,7 @@
 # Scenario Optimization
 
 The scenario optimization automates the search for a good Scenario: it generates Scenarios, simulates
-them and keeps the best ones.
+them and keeps the best ones. Figure 1 shows this loop.
 
 ```mermaid
 flowchart LR
@@ -10,6 +10,8 @@ flowchart LR
     K --> X["select, cross over,<br/>mutate"] --> G
     K --> B["best Scenario"]
 ```
+
+<p class="ofact-caption">Figure 1: Optimisation loop over generated Scenarios.</p>
 
 Version 0.2 contains a **genetic algorithm for the working times of the Resources**
 (`ofact/planning_services/scenario_generation/genetic_optimizer.py`,

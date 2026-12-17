@@ -14,7 +14,7 @@ are verifiable in the files cited below.
 
 All State Model objects inherit from `DigitalTwinObject`
 (`twin/state_model/basic_elements.py`). This base class administers object IDs
-and provides the foundation for the entire domain model.
+and provides the foundation for the entire domain model. Figure 1 shows the hierarchy.
 
 ```mermaid
 graph TD
@@ -29,6 +29,8 @@ graph TD
     DDTO --> PROC
     DDTO --> ORD
 ```
+
+<p class="ofact-caption">Figure 1: Digital Twin Object hierarchy.</p>
 
 `DynamicDigitalTwinObject` adds time-tracked attribute changes via
 `DynamicAttributes`, `AttributeChangeTracker`,
@@ -54,7 +56,7 @@ Source: `twin/state_model/serialization.py`, `ofact/AGENTS.md` invariant.
 
 The Change Handler (`twin/change_handler/change_handler.py`) sits between the
 State Model, the Environment, and Agent Control. It is the single interface for
-passing Process Executions and actions between these components.
+passing Process Executions and actions between these components. Figure 2 shows the change handler between these components.
 
 ```mermaid
 graph TD
@@ -69,6 +71,8 @@ graph TD
     CH -->|"trigger / notify"| ENV
     CH -->|"notify"| AC
 ```
+
+<p class="ofact-caption">Figure 2: Change handler as mediator.</p>
 
 Key facts (`change_handler.py` docstring):
 

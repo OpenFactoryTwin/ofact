@@ -2,7 +2,7 @@
 # OFacT UI (`ofact_ui`)
 
 The OFacT UI is the web application of OFacT (Dash). It guides through the twin workflow —
-"From Event Data to Digital Twin Model. From Digital Twin Model to Decision Support."
+"From Event Data to Digital Twin Model. From Digital Twin Model to Decision Support." Figure 1 shows this workflow.
 
 ```mermaid
 flowchart LR
@@ -14,12 +14,18 @@ flowchart LR
     F -.-> SA
 ```
 
+<p class="ofact-caption">Figure 1: Workflow of the OFacT UI from event data to analytics.</p>
+
+Table 1 lists the pages of the UI and their purpose.
+
 | Page | Purpose |
 |---|---|
 | Home | the active project, the two steps and the number of saved models |
 | Model Generation | **manually**: edit a State Model; **data-driven**: the data integration pipeline step by step (Adapter, Preprocessing, State Model) with reviews and step results |
 | Scenario Analytics | Scenarios side by side: Base Models, model changes (Resources, failures, Processes), agent settings, simulation, KPIs, OCEL export |
 | Factory Visualization | layout of the factory and replay of a run — inside Model Generation and Scenario Analytics |
+
+<p class="ofact-caption">Table 1: Pages of the OFacT UI.</p>
 
 **Factotum**, the assistant (bottom right on every page), explains the current step, acts in the UI
 and proposes model changes, which are applied only after confirmation.

@@ -1,19 +1,25 @@
 <!-- This file was developed with AI assistance. -->
 # Environment
 
+Figure 1 shows where the Environment sits in the OFacT ecosystem.
+
 ![Environment in the OFacT ecosystem](../assets/imgs/ecosystem_environment.png)
+
+<p class="ofact-caption">Figure 1: The Environment in the OFacT ecosystem.</p>
 
 The environment connects the Digital Twin Core with the worlds around it: the data
 transformation (data integration, work instruction) links it with the physical world, the
-simulation execution forms the virtual world.
+simulation execution forms the virtual world. Table 1 lists its parts.
 
 | Part | Direction | Page |
 |---|---|---|
-| Factory (physical world) | the factory with its systems (ERP, MES, sensors) | — |
+| Real world | the production and/or logistics system with its IT systems (ERP, MES, sensors) | — |
 | Data Integration | physical world → State Model | [Data Integration](data_integration.md) |
 | Work Instruction | State Model → physical world | [Work Instruction](work_instruction.md) |
 | Simulation Execution (virtual world) | executes the plans of the agents in simulated time | [Simulation](simulation.md) |
 | Data Space | exchange with other companies (not part of version 0.2) | — |
+
+<p class="ofact-caption">Table 1: Parts of the Environment.</p>
 
 The OFacT environment serves multiple critical functions in bridging the gap between physical and digital operations. First and foremost, it acts as a **Digital Twin Model generator**, creating virtual representations of physical assets and processes. Simultaneously, it serves as the interface between the physical (real) world and the virtual (digital) world, acting as a bidirectional platform that both receives and outputs data. On the one side to integrate new data, on the other to provide decisions (e.g. work plans) for the physical world. Beyond this, the OFacT environment provides a simulation world that enables virtual scenario trials to simulate real-world conditions before implementation. Additionally, it functions as an **interface to other virtual systems**, enabling data exchange in both directions to support data-driven decision-making in near real-time (Data Space - a standardized framework for secure data exchange).
 

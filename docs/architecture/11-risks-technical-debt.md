@@ -13,6 +13,8 @@ codebase. Agents touching legacy or frozen code must read this chapter first
 
 ## 11.1 Tooling gaps
 
+Table 1 lists the risks of this section.
+
 | ID | Risk / debt | Evidence | Impact |
 |----|-------------|----------|--------|
 | R-1 | No CI for tests and lint | `.github/workflows/deploy.yml` only builds and deploys the MkDocs site (push to `main`); no workflow runs `pytest` or `ruff` | Regressions go undetected |
@@ -21,10 +23,14 @@ codebase. Agents touching legacy or frozen code must read this chapter first
 | R-4 | No coverage measurement | No coverage config or report | Test gaps invisible; cannot track improvement |
 | R-5 | No security audit | `pip-audit` not configured | Known vulnerabilities in dependencies not detected |
 
+<p class="ofact-caption">Table 1: Tooling gaps.</p>
+
 Sources: `.github/workflows/deploy.yml`, `AGENTS.md` Commands
 section, `docs/AGENTS.md` Dev environment section.
 
 ## 11.2 Test coverage debt
+
+Table 2 lists the risks of this section.
 
 | ID | Risk / debt | Evidence | Impact |
 |----|-------------|----------|--------|
@@ -33,9 +39,13 @@ section, `docs/AGENTS.md` Dev environment section.
 | R-9 | Simulation tests only for v2 | 15 test files under `env/simulation/`, all for `v2/` | The v1 simulation is not validated |
 | R-10 | Partial tests for Planning Services | 15 test files under `planning_services/` (`assistant`, `scenario_analytics`, `scenario_generation`) | Other planning services are not validated |
 
+<p class="ofact-caption">Table 2: Test coverage debt.</p>
+
 Sources: `find ofact -name "test_*.py" -o -name "*_test.py"`, `find ofact -name "*.py"` (2026-12-16).
 
 ## 11.3 Code quality debt
+
+Table 3 lists the risks of this section.
 
 | ID | Risk / debt | Evidence | Impact |
 |----|-------------|----------|--------|
@@ -46,17 +56,25 @@ Sources: `find ofact -name "test_*.py" -o -name "*_test.py"`, `find ofact -name 
 | R-20 | `WorkCalender` is an empty stub | `twin/state_model/time.py`: class without behaviour, timeboard imports commented out; its test `test_get_possible_production_time` removed (E-019 T-0163, 2026-11-09) | Shift / work calendars cannot be modelled; `AvailabilityPlan.work_calendar` is never evaluated (`_check_clash` ignores it) |
 | R-21 | `AvailabilityPlan.get_next_possible_period` disabled | `twin/state_model/time.py`: raises `NotImplementedError("Clashig Problems")` before its body; its test removed (E-019 T-0163, 2026-11-09) | Dead code after the raise; the delegating methods `Resource.get_next_possible_period` (`twin/state_model/entities.py`) and `get_next_possible_period` in `twin/state_model/processes.py` raise as well; free periods only via `get_free_periods_calendar_extract` |
 
+<p class="ofact-caption">Table 3: Code quality debt.</p>
+
 Sources: `grep`, `find` commands as noted.
 
 ## 11.4 SPADE version fragility
+
+Table 4 lists the risks of this section.
 
 | ID | Risk / debt | Evidence | Impact |
 |----|-------------|----------|--------|
 | R-15 | Runtime SPADE version checks needed | `simulate.py` detects SPADE version (`_SPADE_VER`), feature flags (`_SPADE_RUN_HAS_EMBEDDED`); `basic.py` has `_compat_get_metadata` for 4.0.x vs 4.1.x | Code must handle multiple SPADE API versions; fragile across upgrades |
 
+<p class="ofact-caption">Table 4: SPADE version fragility.</p>
+
 Sources: `twin/agent_control/simulate.py`, `twin/agent_control/basic.py`.
 
 ## 11.5 Deployment risks
+
+Table 5 lists the risks of this section.
 
 | ID | Risk / debt | Evidence | Impact |
 |----|-------------|----------|--------|
@@ -64,14 +82,20 @@ Sources: `twin/agent_control/simulate.py`, `twin/agent_control/basic.py`.
 | R-17 | ~~Legacy Docker compose with Openfire~~ resolved | `docs/dev/docker/docker-compose.yml` no longer exists; PyJabber is the only XMPP server (checked 2026-12-16) | — |
 | R-18 | Legacy ADRs in German | `docs/dev/ArchitectureDecisionRecords/ADRs/` are MADR-style, in German | Inconsistent with English-only rule (AGENTS.md Language section) |
 
+<p class="ofact-caption">Table 5: Deployment risks.</p>
+
 Sources: `docker-compose.yml`, `docs/dev/docker/`,
 `docs/dev/ArchitectureDecisionRecords/ADRs/`.
 
 ## 11.6 Empty ADRs
 
+Table 6 lists the risks of this section.
+
 | ID | Risk / debt | Evidence | Impact |
 |----|-------------|----------|--------|
 | R-19 | ADR-0001 and ADR-0002 missing | The empty files were removed; the index in chapter 09 still lists both as accepted (checked 2026-12-16) | The decisions (ADR log, import-linter) are not documented and cannot be cited |
+
+<p class="ofact-caption">Table 6: Empty ADRs.</p>
 
 Sources: `docs/architecture/adr/` directory.
 
@@ -80,6 +104,8 @@ Sources: `docs/architecture/adr/` directory.
 Review of E-019 T-0163 (2026-11-09). Fixed under tests in T-0163: utilization clipping and
 overlap counting, sorting after actual times, INTERIM rows on actual times, free periods with
 nested blocks, the Excel logging block (I/O in the state model core) and the lint errors. Open:
+
+Table 7 lists the risks of this section.
 
 | ID | Risk / debt | Evidence | Impact |
 |----|-------------|----------|--------|
@@ -95,6 +121,8 @@ nested blocks, the Excel logging block (I/O in the state model core) and the lin
 | R-31 | `AvailabilityPlanConveyorBelt.get_next_possible_start_time` crashes | `.empty` on an ndarray; `Start[1:] - Start[:-2]` shapes differ (by reading) | Method unusable |
 | R-32 | Dead code | `time_now` never set; see R-21 (the no-op `print` in `get_free_periods_calendar_extract` was removed 2026-12-16) | Noise when reading |
 
+<p class="ofact-caption">Table 7: Debt in the AvailabilityPlan.</p>
+
 Sources: `ofact/twin/state_model/test/test_time.py` (characterisation), scratch reproductions
 of E-019 T-0163.
 
@@ -103,10 +131,14 @@ of E-019 T-0163.
 Found in E-019 T-0151 (2026-11-09). The v2 simulation uses only `ResourceFailureModel`
 (ADR 0036); the controller's own lifecycle is unused.
 
+Table 8 lists the risks of this section.
+
 | ID | Risk / debt | Evidence | Impact |
 |----|-------------|----------|--------|
 | R-33 | `Resource.get_failure_downtime` with a controller unsupported | `twin/state_model/entities.py`: returns 0 without a controller; with one it raises `NotImplementedError` (2026-12-16, before: `AttributeError` on the missing `register_operating_time`); no caller | Failure downtime only via `ResourceFailureModel` (ADR 0036) |
 | R-34 | Controller state machine in calendar time | `ResourceFailureController.get_next_available_time` / `get_repair_downtime_during_window` age a resource also while idle; the model docstring and ADR 0036 define MTTF as operating time; draws from the global random state | Contradicting second failure logic; must not be used for the v2 simulation |
+
+<p class="ofact-caption">Table 8: Debt in the resource failure model.</p>
 
 Sources: code reading, `ofact/env/simulation/v2/failures.py` (ADR 0036 implementation).
 
