@@ -78,6 +78,7 @@ from ofact.twin.agent_control_v2.services.process_organisation import (
     location_of,
 )
 from ofact.twin.agent_control_v2.services.execution_planning import (
+    plan_process_executions_of_commitment,
     single_process_locations,
     with_step_durations,
 )
@@ -758,7 +759,7 @@ class ResourceProposalReaction(ParticipantProposalResponseBehaviour):
         # Block 5: hand the plan-PE(s) to the simulation execution right away; it
         # starts them at the planned start (or earlier after their predecessors)
         if hasattr(self.agent.change_handler, "submit"):
-            self.agent.submit_plan_process_executions(cfp)
+            _submit_commitment(self.agent, cfp)
 
     def _chosen_resource(self, cfp_id):
         return self.agent.cfp_resources.get(str(cfp_id))
@@ -1005,3 +1006,40 @@ class ResourceExecutionBehaviour(DigitalTwinFSMBehaviour):
             (_REPORT, _IDLE),
         ]:
             self.add_transition(source, target)
+
+
+def _submit_commitment(agent, cfp) -> None:
+    """Block 5: plan the ProcessExecutions of a committed request and submit them.
+
+    Gathers the inputs from the agent and its context, plans with the service and
+    hands the result to the agent's bookkeeping.
+    """
+    cfp_id = str(cfp.cfp_id)
+    resource = agent.cfp_resources.get(cfp_id)
+    booking = agent.schedule_of(resource).find_process_execution_by_cfp(cfp_id)
+    capability = agent.capabilities_of(resource).get(cfp.subject)
+    if booking is None or capability is None:
+        return
+    carrier_location, chain_end = agent.chain_locations.get(cfp_id, (None, None))
+    branch = agent.supply_branches.get(cfp_id)
+    order_carrier = agent.find_resource(getattr(cfp, "carrier_id", None))
+    plan = plan_process_executions_of_commitment(
+        capability,
+        agent.transport_chains.get(cfp_id),
+        booking,
+        resource=resource,
+        origin=agent.find_resource(cfp.origin_id),
+        destination=agent.find_resource(cfp.destination_id),
+        carrier_location=carrier_location,
+        chain_end=chain_end,
+        branch_carrier=agent.find_resource(branch.carrier_id) if branch else None,
+        order_carrier=order_carrier,
+        main_part=agent.find_part(cfp.main_part_id),
+        order=agent.find_order(getattr(cfp, "order_identification", None)),
+        time=agent.time_provider,
+        bound_order_id=agent.bound_order_of(
+            resource if resource is not None else agent.carrier
+        ),
+        related_order_id=cfp.related_order_id,
+    )
+    agent.register_and_submit(plan, booking, cfp_id, resource)

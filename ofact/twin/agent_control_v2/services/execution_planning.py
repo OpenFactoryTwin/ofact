@@ -23,7 +23,7 @@ Example:
 # Imports Part 1: Standard Imports
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Optional, Protocol
 
 # Imports Part 2: PIP Imports
@@ -334,3 +334,154 @@ def build_plan_process_executions(
         )
         start_tick = end_tick
     return plan_pes
+
+
+@dataclass(frozen=True, slots=True)
+class CommitmentPlan:
+    """The plan-PEs of one committed request and whether its finish ends the carrier binding.
+
+    Attributes:
+        plan_pes: one plan-PE, or one per step of a transport chain.
+        ends_binding: finishing the last step ends the carrier binding (ADR 0022).
+    """
+
+    plan_pes: list
+    ends_binding: bool
+
+
+def plan_process_executions_of_commitment(
+    capability: Any,
+    chain: Optional[Any],
+    booking: Any,
+    *,
+    resource: Optional[Any],
+    origin: Optional[Any],
+    destination: Optional[Any],
+    carrier_location: Optional[Any],
+    chain_end: Optional[Any],
+    branch_carrier: Optional[Any],
+    order_carrier: Optional[Any],
+    main_part: Optional[Any],
+    order: Optional[Any],
+    time: Any,
+    bound_order_id: Optional[Any],
+    related_order_id: Optional[Any],
+) -> CommitmentPlan:
+    """Plan the ProcessExecutions of a committed request (Block 5).
+
+    Origin and destination follow the transport chain: a carrier process runs from
+    the carrier location to the chain end, an approach to a pick up ends at the
+    station of the pick up (T-0330). A single process gets the carrier of its supply
+    branch, else the Order's carrier if the Resource Group asks for it (ADR 0034).
+
+    Args:
+        capability: the ProcessCapability that answered the request.
+        chain: the transport chain of the request, or None for a single process.
+        booking: the committed entry of the local schedule.
+        resource: the resource that executes the request.
+        origin: origin resource of the request.
+        destination: destination resource of the request.
+        carrier_location: where the carrier is when the chain starts.
+        chain_end: where the chain ends.
+        branch_carrier: the carrier of the supply branch, if any.
+        order_carrier: the carrier bound to the Order, if any.
+        main_part: the main part of the request.
+        order: the Order of the request.
+        time: the time provider (tick to datetime).
+        bound_order_id: the Order the executing resource (or carrier) is bound to.
+        related_order_id: the Order the request belongs to.
+
+    Returns:
+        The plan-PEs and whether their finish ends the carrier binding.
+    """
+    if chain is not None and "process" in chain.kinds:  # carrier process
+        origin, destination = carrier_location, chain_end
+    elif chain is not None and chain.kinds == ("access", "pick_up"):
+        origin = chain_end  # the station of the pick up (T-0330)
+    carrier = branch_carrier
+    if carrier is None and chain is None:
+        carrier = provided_carrier(order_carrier, capability, resource)
+    plan_pes = build_plan_process_executions(
+        capability,
+        chain,
+        booking,
+        main_part=main_part,
+        origin=origin,
+        destination=destination,
+        time=time,
+        carrier_location=carrier_location,
+        support_resources=(carrier,) if carrier is not None else (),
+        order_carrier=order_carrier,
+        order=order,
+    )
+    bound = bound_order_id is not None and related_order_id == bound_order_id
+    ends_binding = (
+        chain is not None
+        and chain.kinds[-1:] in (("drop_off",), ("process",))
+        and bound
+    ) or (
+        chain is None
+        and bound
+        and leaves_on_carrier(
+            capability.process, resource, origin, destination, main_part, order_carrier
+        )
+    )
+    return CommitmentPlan(plan_pes, bool(ends_binding))
+
+
+def provided_carrier(
+    order_carrier: Optional[Any], capability: Any, resource: Optional[Any]
+) -> Optional[Any]:
+    """The Order's bound carrier as further resource of a single process (ADR 0034).
+
+    Only if its Entity Type is in the Resource Group and it is not the
+    executing resource itself.
+
+    Args:
+        order_carrier: the carrier bound to the Order, if any.
+        capability: the ProcessCapability of the single process.
+        resource: the executing resource.
+
+    Returns:
+        The carrier, or None.
+    """
+    group = capability.resource_group
+    if order_carrier is None or order_carrier is resource or group is None:
+        return None
+    if any(
+        t.check_entity_type_match(order_carrier.entity_type) for t in group.resources
+    ):
+        return order_carrier
+    return None
+
+
+def leaves_on_carrier(
+    process: Any,
+    resource: Optional[Any],
+    origin: Optional[Any],
+    destination: Optional[Any],
+    main_part: Optional[Any],
+    order_carrier: Optional[Any],
+) -> bool:
+    """A single process that starts on the carrier and ends elsewhere (ADR 0034).
+
+    Args:
+        process: the process of the request.
+        resource: the executing resource (the carrier).
+        origin: origin resource of the request.
+        destination: destination resource of the request.
+        main_part: the main part of the request.
+        order_carrier: the carrier bound to the Order, if any.
+
+    Returns:
+        True if the process starts at the resource and ends at another one.
+    """
+    resolved = single_process_locations(
+        process, resource, origin, destination, main_part, order_carrier
+    )
+    return (
+        resolved is not None
+        and resolved[0] is resource
+        and resolved[1] is not None
+        and resolved[1] is not resource
+    )

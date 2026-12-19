@@ -33,12 +33,9 @@ behaviours and their states read and write it through the agent (e.g. `self.agen
 `states/common.py`). Services only calculate and hold nothing. Behaviours call them; the agent calls them only in its
 setup, e.g. the Resource Agent derives the process capabilities of its resources before any behaviour runs.
 
-!!! warning "Known deviation (R-35)"
-    The Resource Agent still calls services outside its setup. `submit_plan_process_executions` builds the planned
-    ProcessExecutions and is used by one behaviour only (`ResourceProposalReaction`); `stock_count` is passed as a
-    function into the availability check. Both are recorded as technical debt
-    [R-35](../../../architecture/11-risks-technical-debt.md); moving the plan building out of the agent class is task
-    T-0357.
+One exception remains: the Resource Agent's `stock_count` queries where parts are and is passed as a function into
+the availability check (see [R-35](../../../architecture/11-risks-technical-debt.md)). The planned ProcessExecutions
+of a booking are built by the service `execution_planning.py`; the agent only registers and submits them.
 
 Table 1 names the folder of each block with an example.
 

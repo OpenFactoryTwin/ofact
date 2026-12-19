@@ -34,6 +34,7 @@ from ofact.twin.agent_control_v2.behaviours.resource import (
 from ofact.twin.agent_control_v2.config.agent_config import OrderAgentConfig
 from ofact.twin.agent_control_v2.services.execution_planning import (
     build_plan_process_executions,
+    plan_process_executions_of_commitment,
 )
 from ofact.twin.agent_control_v2.services.stock_provider import StockProvider
 from ofact.twin.agent_control_v2.utils.contact_provider import InProcessDirectory
@@ -113,6 +114,47 @@ def _plan_pes(f, agent, cfp):
 
 def _booking(agent, cfp):
     return agent.local_schedule.find_process_execution_by_cfp(str(cfp.cfp_id))
+
+
+# ---------- plan_process_executions_of_commitment ----------
+
+
+def _commitment_plan(f, agent, cfp, bound_order_id):
+    cfp_id = str(cfp.cfp_id)
+    return plan_process_executions_of_commitment(
+        agent.process_capabilities["transport_p"],
+        agent.transport_chains[cfp_id],
+        _booking(agent, cfp),
+        resource=f.agv,
+        origin=f.warehouse,
+        destination=f.workstation,
+        carrier_location=None,
+        chain_end=None,
+        branch_carrier=None,
+        order_carrier=None,
+        main_part=_shirt(f),
+        order=None,
+        time=agent.time_provider,
+        bound_order_id=bound_order_id,
+        related_order_id="order_1",
+    )
+
+
+def test_chain_ending_in_drop_off_ends_the_binding_of_its_order(mini_factory, clock):
+    agent = _agv_agent(mini_factory)
+    cfp = _committed_transport(mini_factory, agent)
+    plan = _commitment_plan(mini_factory, agent, cfp, bound_order_id="order_1")
+    assert ([pe.process.name for pe in plan.plan_pes], plan.ends_binding) == (
+        ["pick_up_at_warehouse_p", "transport_p", "drop_off_at_printer_p"],
+        True,
+    )
+
+
+def test_chain_of_another_order_keeps_the_binding(mini_factory, clock):
+    agent = _agv_agent(mini_factory)
+    cfp = _committed_transport(mini_factory, agent)
+    plan = _commitment_plan(mini_factory, agent, cfp, bound_order_id="order_2")
+    assert plan.ends_binding is False
 
 
 # ---------- build_plan_process_executions ----------

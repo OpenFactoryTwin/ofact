@@ -45,8 +45,7 @@ from ofact.twin.agent_control_v2.behaviours.resource import (
 from ofact.twin.agent_control_v2.config.agent_config import ResourceAgentConfig
 from ofact.twin.agent_control_v2.agent_context.resource import TimeWindow
 from ofact.twin.agent_control_v2.services.execution_planning import (
-    build_plan_process_executions,
-    single_process_locations,
+    CommitmentPlan,
 )
 from ofact.twin.agent_control_v2.utils.messaging_models import ExecutionResult
 from ofact.twin.agent_control_v2.utils.transport_chain import (
@@ -492,60 +491,29 @@ class ResourceAgent(DigitalTwinAgent):
 
     # ---------- Block 5: execution through the simulation execution ----------
 
-    def submit_plan_process_executions(self, cfp) -> None:
-        """Build the plan-PE(s) of a committed request and submit them (one per chain step)."""
-        cfp_id = str(cfp.cfp_id)
-        resource = self.cfp_resources.get(cfp_id)
-        booking = self.schedule_of(resource).find_process_execution_by_cfp(cfp_id)
-        capability = self.capabilities_of(resource).get(cfp.subject)
-        if booking is None or capability is None:
-            return
-        chain = self.transport_chains.get(cfp_id)
-        carrier_location, chain_end = self.chain_locations.get(cfp_id, (None, None))
-        origin = self.find_resource(cfp.origin_id)
-        destination = self.find_resource(cfp.destination_id)
-        if chain is not None and "process" in chain.kinds:  # carrier process
-            origin, destination = carrier_location, chain_end
-        elif chain is not None and chain.kinds == ("access", "pick_up"):
-            origin = chain_end  # the station of the pick up (T-0330)
-        branch = self.supply_branches.get(cfp_id)
-        carrier = self.find_resource(branch.carrier_id) if branch else None
-        if carrier is None and chain is None:
-            carrier = _provided_carrier(self, cfp, capability, resource)
-        plan_pes = build_plan_process_executions(
-            capability,
-            chain,
-            booking,
-            main_part=self.find_part(cfp.main_part_id),
-            origin=origin,
-            destination=destination,
-            time=self.time_provider,
-            carrier_location=carrier_location,
-            support_resources=(carrier,) if carrier is not None else (),
-            order_carrier=self.find_resource(getattr(cfp, "carrier_id", None)),
-            order=self.find_order(getattr(cfp, "order_identification", None)),
-        )
-        bound = self.bound_order_of(resource if resource is not None else self.carrier)
-        ends_binding = (
-            chain is not None
-            and chain.kinds[-1:] in (("drop_off",), ("process",))
-            and bound is not None
-            and cfp.related_order_id == bound
-        ) or (
-            chain is None
-            and bound is not None
-            and cfp.related_order_id == bound
-            and _leaves(capability.process, resource, origin, destination, cfp, self)
-        )
-        for index, plan_pe in enumerate(plan_pes):
+    def register_and_submit(
+        self, plan: CommitmentPlan, booking: Any, cfp_id: str, resource: Optional[Any]
+    ) -> None:
+        """Register the planned ProcessExecutions of a booking and submit them.
+
+        Bookkeeping only: the execution feedback (``on_started``, ``on_finished``) and
+        the withdrawal find each submitted step again.
+
+        Args:
+            plan: the plan-PEs of the committed request and its binding end.
+            booking: the committed entry of the local schedule.
+            cfp_id: the request the booking answers.
+            resource: the resource that executes the booking.
+        """
+        for index, plan_pe in enumerate(plan.plan_pes):
             self._submitted[id(plan_pe)] = _SubmittedStep(
                 booking.id,
                 cfp_id,
                 booking.requester_id,
                 index,
-                len(plan_pes),
-                plan_pes,
-                ends_binding,
+                len(plan.plan_pes),
+                plan.plan_pes,
+                plan.ends_binding,
                 resource,
             )
             self.change_handler.submit(plan_pe, receiver=self)
@@ -659,39 +627,6 @@ class ResourceAgent(DigitalTwinAgent):
             f"ResourceAgent behaviours wired ({len(self.capabilities)} capabilities)",
             extra={"obj_id": str(self.jid)},
         )
-
-
-def _provided_carrier(agent, cfp, capability, resource) -> Optional[Any]:
-    """The Order's bound carrier as further resource of a single process (ADR 0034).
-
-    Only if its Entity Type is in the Resource Group and it is not the
-    executing resource itself.
-    """
-    carrier = agent.find_resource(getattr(cfp, "carrier_id", None))
-    group = capability.resource_group
-    if carrier is None or carrier is resource or group is None:
-        return None
-    if any(t.check_entity_type_match(carrier.entity_type) for t in group.resources):
-        return carrier
-    return None
-
-
-def _leaves(process, resource, origin, destination, cfp, agent) -> bool:
-    """A single process that starts on the carrier and ends elsewhere (ADR 0034)."""
-    resolved = single_process_locations(
-        process,
-        resource,
-        origin,
-        destination,
-        agent.find_part(cfp.main_part_id),
-        agent.find_resource(getattr(cfp, "carrier_id", None)),
-    )
-    return (
-        resolved is not None
-        and resolved[0] is resource
-        and resolved[1] is not None
-        and resolved[1] is not resource
-    )
 
 
 def _key(resource: Optional[Any]) -> Optional[Any]:
