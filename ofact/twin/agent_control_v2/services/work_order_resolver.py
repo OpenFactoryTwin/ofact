@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 """This file is the Work Order Resolution service of the OrderAgent (Block 2).
 
 It derives the Priority Chart (value added processes with their predecessors)
@@ -19,6 +20,7 @@ from typing import ClassVar, Optional
 # Imports Part 2: PIP Imports
 
 # Imports Part 3: Project Imports
+from ofact.twin.state_model.entities import StationaryResource
 from ofact.twin.state_model.sales import Order, Feature
 from ofact.twin.state_model.processes import WorkOrder, ValueAddedProcess
 from ofact.twin.agent_control_v2.utils.messaging_models import (
@@ -195,6 +197,47 @@ class WorkOrderResolver:
             value_added_processes_requested=requested,
             order=order,
         )
+
+    def final_destination_ids(self, order: Order) -> list[int]:
+        """Resources where the Order's last VAPs can end: the destination of its release (ADR 0064).
+
+        Read without changing the Order (not chosen features stay requested) and cached
+        per product configuration.
+
+        Args:
+            order: the Order to release.
+
+        Returns:
+            Identifications of the stationary resources, sorted; empty if the
+            configuration cannot be resolved.
+        """
+        chosen = [f for f in order.features_requested if not f.is_not_chosen_option]
+        configuration_id = self._get_product_configuration_id(chosen)
+        cache = self.__dict__.setdefault("_final_destinations", {})
+        if configuration_id in cache:
+            return cache[configuration_id]
+        chart = self.priority_charts.get(configuration_id)
+        try:
+            nodes = chart.vaps if chart is not None else self._get_vap_nodes(chosen)
+        except WorkOrderResolutionError:
+            nodes = {}
+        if nodes and getattr(self, "_vaps_by_id", None) is None:
+            self._vaps_by_id = {
+                p.identification: p
+                for p in self.state_model.get_value_added_processes()
+            }
+        destinations = set()
+        for node in nodes.values():
+            process = self._vaps_by_id.get(node.id) if not node.successors else None
+            if process is None:
+                continue
+            destinations.update(
+                d.identification
+                for d in process.get_possible_destinations()
+                if isinstance(d, StationaryResource)
+            )
+        cache[configuration_id] = sorted(destinations)
+        return cache[configuration_id]
 
     def get_product_configuration_id(self, sales_order: Order) -> str:
         """

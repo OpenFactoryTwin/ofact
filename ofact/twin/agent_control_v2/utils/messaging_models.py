@@ -1,3 +1,4 @@
+# This file was developed with AI assistance.
 """
 messaging_models.py contains message-oriented data models used for decentralized agent communication,
 especially during negotiation processes based on the Call for Proposal (CFP) protocol.
@@ -191,29 +192,54 @@ class Refusal(DigitalTwinMessage):
     retry_after_tick: Optional[int] = None
 
 
+class RequestedItem(DigitalTwinMessage):
+    """One item of an entity request: an entity type with an amount (ADR 0064).
+
+    The item is bound to a concrete part or Order only where the identity counts,
+    e.g. the main part of an Order, which keeps its entity type while it is processed.
+
+    Attributes:
+        entity_type_id: identification of the requested entity type, if known.
+        amount: how many entities of the type are requested.
+        part_id: identification of the concrete part the item is bound to, if any.
+        order_identification: identification of the Order the item is bound to, if any.
+        keep_on_carrier: deliver the part on its carrier (ADR 0022).
+    """
+
+    entity_type_id: Optional[int] = None
+    amount: int = 1
+    part_id: Optional[int] = None
+    order_identification: Optional[int] = None
+    keep_on_carrier: bool = False
+
+
 class EntityRequestCFP(CFP):
     """
-    CFP for supplying physical or digital entities (parts, resources).
+    CFP for supplying a set of entities: the release of an Order or the supply of parts (ADR 0064).
     Consumed=True and duration!=-1 can not be set at the same time.
 
     Attributes:
         kind: Always "SUPPLY".
-        target_location: physical or logical target location (station name, coordinates, etc.).
-        preferred_tick: Desired start tick for usage or tick of finished delivery. -1 means "as fast as possible".
+        items: the requested items (entity type with amount, optionally bound to a part or Order).
+        target_location: name of the destination, for logs and messages.
+        destination_ids: the resources the items must reach, i.e. the last resource of the Processes.
+        due_tick: tick by which the items are needed; -1 means "as fast as possible".
         duration: Optional duration the entity is required. -1 means unknown or unlimited.
         consumed: Whether the supplied entity will be consumed (True) or returned (False).
-        target_location_id: identification of the resource the entity is needed at.
-        part_id: identification of the concrete part (e.g. the main part), if any.
     """
 
     kind: Literal["SUPPLY"] = "SUPPLY"
+    items: List[RequestedItem] = Field(default_factory=list)
     target_location: str
-    target_location_id: Optional[int] = None
-    part_id: Optional[int] = None
-    keep_on_carrier: bool = False  # deliver the part on its carrier (ADR 0022)
-    preferred_tick: Optional[int] = -1
+    destination_ids: List[int] = Field(default_factory=list)
+    due_tick: Optional[int] = -1
     duration: Optional[int] = -1
     consumed: bool = False
+
+    @property
+    def destination_id(self) -> Optional[int]:
+        """The destination if there is exactly one, else None."""
+        return self.destination_ids[0] if len(self.destination_ids) == 1 else None
 
 
 # =====================================================================================================================

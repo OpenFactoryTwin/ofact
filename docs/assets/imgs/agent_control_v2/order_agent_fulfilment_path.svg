@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1202.0 1319" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>The fulfilment path of the Order Agent: one path in the middle, the differences of an Order (sales) on the left and of a part supply on the right</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E3A3F"/></marker></defs>
+<rect x="34" y="12" width="260" height="46" rx="23" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="164" y="43" font-size="22" fill="#2E3A3F" font-weight="bold" text-anchor="middle">Order Pool Agent</text>
+<rect x="970.0" y="12" width="220" height="46" rx="23" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="1080.0" y="43" font-size="22" fill="#2E3A3F" font-weight="bold" text-anchor="middle">Resource Agents</text>
+<text x="334" y="100" font-size="22" fill="#2E3A3F" font-weight="bold" text-anchor="end">Order (sales)</text>
+<text x="529.0" y="100" font-size="22" fill="#2E3A3F" font-weight="bold" text-anchor="middle">Fulfilment path</text>
+<text x="724" y="100" font-size="22" fill="#2E3A3F" font-weight="bold" text-anchor="start">Part supply</text>
+<rect x="364" y="118" width="330" height="104" rx="6" fill="#F4F7F8" stroke="#2E3A3F" stroke-width="1.8"/>
+<text x="529.0" y="154" font-size="28" fill="#2E3A3F" font-weight="bold" text-anchor="middle">Entity request</text>
+<text x="529.0" y="184" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">items · destination · due</text>
+<text x="529.0" y="208" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">tick</text>
+<polyline points="340,138 364,138" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="334" y="145" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">release: the Order</text>
+<text x="334" y="170" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">(sales)</text>
+<text x="334" y="195" font-size="20" fill="#6B7A80" font-weight="normal" text-anchor="end">to: where its last VAP can</text>
+<text x="334" y="220" font-size="20" fill="#6B7A80" font-weight="normal" text-anchor="end">end</text>
+<text x="334" y="245" font-size="20" fill="#6B7A80" font-weight="normal" text-anchor="end">due: the delivery date</text>
+<polyline points="694,138 718,138" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="724" y="145" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">supply: the missing parts</text>
+<text x="724" y="170" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">of one VAP</text>
+<text x="724" y="195" font-size="20" fill="#6B7A80" font-weight="normal" text-anchor="start">to: the station of the VAP</text>
+<text x="724" y="220" font-size="20" fill="#6B7A80" font-weight="normal" text-anchor="start">due: its latest start</text>
+<polyline points="529.0,222 529.0,306" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="364" y="307" width="330" height="104" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="529.0" y="343" font-size="28" fill="#179C7D" font-weight="bold" text-anchor="middle">1  In stock?</text>
+<text x="529.0" y="373" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">is the requested item</text>
+<text x="529.0" y="397" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">there?</text>
+<polyline points="340,327 364,327" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="334" y="334" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">does not exist yet; the</text>
+<text x="334" y="359" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">rule accepts</text>
+<text x="334" y="384" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end" font-style="italic">e.g. Order 747 in tick 1</text>
+<polyline points="694,327 718,327" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="724" y="334" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">where is each part?</text>
+<text x="724" y="359" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. the t-shirt is in the</text>
+<text x="724" y="384" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">main warehouse</text>
+<polyline points="529.0,411 529.0,462" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="364" y="463" width="330" height="104" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="529.0" y="499" font-size="28" fill="#179C7D" font-weight="bold" text-anchor="middle">2.0  Produce</text>
+<text x="529.0" y="529" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">derive a Work Order</text>
+<polyline points="340,483 364,483" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="334" y="490" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">from the Feature Pool</text>
+<text x="334" y="515" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end" font-style="italic">e.g. four VAPs, producing to</text>
+<text x="334" y="540" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end" font-style="italic">delivery</text>
+<polyline points="694,483 718,483" fill="none" stroke="#C9D3D6" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="724" y="490" font-size="22" fill="#6B7A80" font-weight="normal" text-anchor="start">not built: refused</text>
+<text x="724" y="515" font-size="22" fill="#6B7A80" font-weight="normal" text-anchor="start">(NOT_IN_STOCK)</text>
+<polyline points="529.0,567 529.0,618" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="364" y="619" width="330" height="104" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="529.0" y="655" font-size="28" fill="#179C7D" font-weight="bold" text-anchor="middle">2.1  Transport</text>
+<text x="529.0" y="685" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">derive the transports to</text>
+<text x="529.0" y="709" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">the destination</text>
+<polyline points="340,639 364,639" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="334" y="646" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">not up front: when a VAP</text>
+<text x="334" y="671" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">misses the main part</text>
+<text x="334" y="696" font-size="20" fill="#6B7A80" font-weight="normal" text-anchor="end">its Resource Agent sends a</text>
+<text x="334" y="721" font-size="20" fill="#6B7A80" font-weight="normal" text-anchor="end">supply (right)</text>
+<polyline points="694,639 718,639" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="724" y="646" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">the transport Process</text>
+<text x="724" y="671" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. warehouse to screen</text>
+<text x="724" y="696" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">printer, by AGV</text>
+<polyline points="529.0,723 529.0,782" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="364" y="783" width="330" height="104" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="529.0" y="819" font-size="28" fill="#179C7D" font-weight="bold" text-anchor="middle">3  Resolve</text>
+<text x="529.0" y="849" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">batch or split (simple:</text>
+<text x="529.0" y="873" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">none)</text>
+<polyline points="340,803 364,803" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="334" y="810" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">one Work Order and its</text>
+<text x="334" y="835" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">main part</text>
+<text x="334" y="860" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end" font-style="italic">e.g. the black t-shirt</text>
+<polyline points="694,803 718,803" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="724" y="810" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">one transport per part</text>
+<polyline points="529.0,887 529.0,938" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="364" y="939" width="330" height="104" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="529.0" y="975" font-size="28" fill="#179C7D" font-weight="bold" text-anchor="middle">4  Execute</text>
+<text x="529.0" y="1005" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">request the Processes</text>
+<polyline points="340,959 364,959" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="334" y="966" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">the VAPs, one after the</text>
+<text x="334" y="991" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">other</text>
+<text x="334" y="1016" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end" font-style="italic">e.g. screen printer, AGV 0,</text>
+<text x="334" y="1041" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end" font-style="italic">warehouse</text>
+<polyline points="694,959 718,959" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="724" y="966" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">the transports; answer:</text>
+<text x="724" y="991" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">the last arrival</text>
+<text x="724" y="1016" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. AGV 0 wins, arrival at</text>
+<text x="724" y="1041" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">tick 124</text>
+<polyline points="529.0,1043 529.0,1162" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="364" y="1163" width="330" height="104" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="529.0" y="1199" font-size="28" fill="#179C7D" font-weight="bold" text-anchor="middle">5  Complete</text>
+<text x="529.0" y="1229" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="middle">close the request</text>
+<polyline points="340,1183 364,1183" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="334" y="1190" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="end">completion report</text>
+<text x="334" y="1215" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end" font-style="italic">e.g. tick 1040</text>
+<polyline points="694,1183 718,1183" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="724" y="1190" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">record the result of each</text>
+<text x="724" y="1215" font-size="22" fill="#2E3A3F" font-weight="normal" text-anchor="start">transport</text>
+<text x="724" y="1240" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. transport done</text>
+<polyline points="294,35 414,35 414,118" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<text x="302" y="62" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="start">release</text>
+<polyline points="970.0,35 644,35 644,118" fill="none" stroke="#B26B00" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="962.0" y="62" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end">b  supply request</text>
+<polyline points="1028,957 1046,957 1046,60" fill="none" stroke="#B26B00" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="1038" y="925" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="end">c  supply proposal</text>
+<polyline points="579.0,1043 579.0,1057 1080,1057 1080,60" fill="none" stroke="#179C7D" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="724" y="1079" font-size="20" fill="#179C7D" font-weight="normal" text-anchor="start">a  VAP request</text>
+<polyline points="1114,58 1114,1091 629.0,1091 629.0,1045" fill="none" stroke="#179C7D" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="724" y="1113" font-size="20" fill="#179C7D" font-weight="normal" text-anchor="start">d  VAP proposal</text>
+<polyline points="394,411 394,425 18,425 18,48 34,48" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<text x="28" y="449" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="start">proposal; accepted: steps 2.0 to 5 follow</text>
+<polyline points="394,1267 394,1281 8,1281 8,24 34,24" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<text x="28" y="1305" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="start">completion report</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1144 734" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>The tasks of the Resource Agent: what it does, the question of each task and the example of Order 747</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E3A3F"/></marker></defs>
+<text x="344" y="34" font-size="22" fill="#2E3A3F" font-weight="bold" text-anchor="end">What the agent does</text>
+<text x="554.0" y="34" font-size="22" fill="#2E3A3F" font-weight="bold" text-anchor="middle">Task and its question</text>
+<text x="804" y="34" font-size="22" fill="#B26B00" font-weight="bold" text-anchor="start">Order 747</text>
+<rect x="374" y="54" width="360" height="96" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="554.0" y="92" font-size="26" fill="#179C7D" font-weight="bold" text-anchor="middle">1  Process organisation</text>
+<text x="554.0" y="122" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="middle">What do I need for this one</text>
+<text x="554.0" y="146" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="middle">Process?</text>
+<text x="344" y="84" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">checks that it can run the</text>
+<text x="344" y="109" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">Process and works out</text>
+<text x="344" y="134" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">duration, parts and carrier</text>
+<text x="804" y="84" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. the screen printer can</text>
+<text x="804" y="109" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">run produce black t shirt: 240</text>
+<text x="804" y="134" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">s, needs the t-shirt</text>
+<polyline points="350,78 374,78" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="734,78 798,78" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="554.0,150 554.0,195" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="374" y="196" width="360" height="96" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="554.0" y="234" font-size="26" fill="#179C7D" font-weight="bold" text-anchor="middle">2  Availability check</text>
+<text x="554.0" y="264" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="middle">Is everything there?</text>
+<text x="344" y="226" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">looks for a free window in</text>
+<text x="344" y="251" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">its local schedule and</text>
+<text x="344" y="276" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">checks the parts</text>
+<text x="804" y="226" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. the window is free, but</text>
+<text x="804" y="251" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">the t-shirt is in the</text>
+<text x="804" y="276" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">warehouse</text>
+<polyline points="350,220 374,220" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="734,220 798,220" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="554.0,292 554.0,337" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="374" y="338" width="360" height="96" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="554.0" y="376" font-size="26" fill="#179C7D" font-weight="bold" text-anchor="middle">3  Entity request</text>
+<text x="554.0" y="406" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="middle">Who covers what I am missing?</text>
+<text x="344" y="368" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">asks the Order Agent for the</text>
+<text x="344" y="393" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">missing parts</text>
+<text x="804" y="368" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. the printer asks for the</text>
+<text x="804" y="393" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">t-shirt; AGV 0 brings it</text>
+<polyline points="350,362 374,362" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="734,362 798,362" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="554.0,434 554.0,479" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="374" y="480" width="360" height="96" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="554.0" y="518" font-size="26" fill="#179C7D" font-weight="bold" text-anchor="middle">4  Offer and commitment</text>
+<text x="554.0" y="548" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="middle">What do I promise?</text>
+<text x="344" y="510" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">answers with a window; on</text>
+<text x="344" y="535" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">acceptance it books it and</text>
+<text x="344" y="560" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">plans the ProcessExecution</text>
+<text x="804" y="510" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. window [124, 364)</text>
+<polyline points="350,504 374,504" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="734,504 798,504" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="554.0,576 554.0,621" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="374" y="622" width="360" height="96" rx="8" fill="#EAF6F2" stroke="#179C7D" stroke-width="1.8"/>
+<text x="554.0" y="660" font-size="26" fill="#179C7D" font-weight="bold" text-anchor="middle">5  Execution</text>
+<text x="554.0" y="690" font-size="20" fill="#2E3A3F" font-weight="normal" text-anchor="middle">What happens when it runs?</text>
+<text x="344" y="652" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">hands the plan to the change</text>
+<text x="344" y="677" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">handler and reports start</text>
+<text x="344" y="702" font-size="21" fill="#2E3A3F" font-weight="normal" text-anchor="end">and finish</text>
+<text x="804" y="652" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">e.g. started at 124, finished</text>
+<text x="804" y="677" font-size="20" fill="#B26B00" font-weight="normal" text-anchor="start" font-style="italic">at 364</text>
+<polyline points="350,646 374,646" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<polyline points="734,646 798,646" fill="none" stroke="#C9D3D6" stroke-width="1.3"/>
+<text x="564.0" y="322" font-size="18" fill="#6B7A80" font-weight="normal" text-anchor="start">something missing</text>
+<polyline points="734,270 764,270 764,502 736,502" fill="none" stroke="#2E3A3F" stroke-width="2" marker-end="url(#arr)"/>
+<text x="772" y="386.0" font-size="18" fill="#6B7A80" font-weight="normal" text-anchor="start">covered</text>
+</svg>

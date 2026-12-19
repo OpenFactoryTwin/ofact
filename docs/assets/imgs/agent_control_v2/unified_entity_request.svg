@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" font-family="Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Today and unified entity request">
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- This file was developed with AI assistance. -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2E3A3F"/></marker></defs>
+<rect x="10" y="10" width="520" height="630" rx="12" fill="#F6F8F8" stroke="#C9D3D1" stroke-width="1"/>
+<text x="30" y="40" font-size="16" font-weight="700" fill="#2E3A3F" text-anchor="start">Before E-034: two requests, one element each</text>
+<rect x="560" y="10" width="550" height="630" rx="12" fill="#F1F6F5" stroke="#179C7D" stroke-width="1.5"/>
+<text x="580" y="40" font-size="16" font-weight="700" fill="#179C7D" text-anchor="start">Now: one entity request for a set (ADR 0064)</text>
+<rect x="40" y="70" width="190" height="36" rx="18" fill="#E8F5F1" stroke="#179C7D" stroke-width="1.5"/>
+<text x="135.0" y="93" font-size="14" font-weight="600" fill="#2E3A3F" text-anchor="middle">Order Pool Agent</text>
+<rect x="300" y="70" width="190" height="36" rx="18" fill="#E8F5F1" stroke="#179C7D" stroke-width="1.5"/>
+<text x="395.0" y="93" font-size="14" font-weight="600" fill="#2E3A3F" text-anchor="middle">Resource Agent</text>
+<line x1="135" y1="106" x2="135" y2="190" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="147" y="140" font-size="12" font-weight="400" fill="#2E3A3F" text-anchor="start">release_order:</text>
+<text x="147" y="155" font-size="12" font-weight="400" fill="#2E3A3F" text-anchor="start">one Order</text>
+<line x1="381" y1="106" x2="381" y2="190" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="395" y1="106" x2="395" y2="190" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="409" y1="106" x2="409" y2="190" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="420" y="132" font-size="12" font-weight="400" fill="#2E3A3F" text-anchor="start">supply_&lt;type&gt;:</text>
+<text x="420" y="147" font-size="12" font-weight="400" fill="#2E3A3F" text-anchor="start">one part each,</text>
+<text x="420" y="162" font-size="12" font-weight="400" fill="#2E3A3F" text-anchor="start">one request per</text>
+<text x="420" y="177" font-size="12" font-weight="400" fill="#2E3A3F" text-anchor="start">missing part</text>
+<rect x="40" y="192" width="450" height="60" rx="8" fill="#fff" stroke="#2E3A3F" stroke-width="1.5"/>
+<text x="56" y="214" font-size="14" font-weight="700" fill="#2E3A3F" text-anchor="start">Order Agent: OrderCFPResponder</text>
+<text x="56" y="236" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">two code paths, chosen by the subject of the request</text>
+<rect x="40" y="268" width="215" height="96" rx="8" fill="#fff" stroke="#2E3A3F" stroke-width="1.5"/>
+<text x="52" y="290" font-size="14" font-weight="700" fill="#2E3A3F" text-anchor="start">1. Fulfilment evaluation</text>
+<text x="52" y="311" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">always accepts</text>
+<text x="52" y="330" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">no destination,</text>
+<text x="52" y="347" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">no due time</text>
+<rect x="275" y="268" width="215" height="96" rx="8" fill="#fff" stroke="#2E3A3F" stroke-width="1.5"/>
+<text x="287" y="290" font-size="14" font-weight="700" fill="#2E3A3F" text-anchor="start">4. Supply evaluation</text>
+<text x="287" y="311" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">1b check, 2b resolve,</text>
+<text x="287" y="330" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">3b transport, 5b record</text>
+<text x="287" y="347" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">one part, one station</text>
+<line x1="150" y1="252" x2="150" y2="266" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="380" y1="252" x2="380" y2="266" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="40" y="400" font-size="14" font-weight="700" fill="#2E3A3F" text-anchor="start">Consequences</text>
+<text x="40" y="424" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">• the two checks share nothing; a change has to be made twice</text>
+<text x="40" y="445" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">• a VAP that misses 3 parts opens 3 negotiations</text>
+<text x="40" y="466" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">• kit_policy is configurable, but has no set to act on</text>
+<text x="40" y="487" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">• the release request carries no destination and no time</text>
+<rect x="600" y="70" width="200" height="36" rx="18" fill="#E8F5F1" stroke="#179C7D" stroke-width="1.5"/>
+<text x="700.0" y="93" font-size="14" font-weight="600" fill="#2E3A3F" text-anchor="middle">Order Pool Agent</text>
+<rect x="880" y="70" width="200" height="36" rx="18" fill="#E8F5F1" stroke="#179C7D" stroke-width="1.5"/>
+<text x="980.0" y="93" font-size="14" font-weight="600" fill="#2E3A3F" text-anchor="middle">Resource Agent</text>
+<rect x="640" y="140" width="400" height="92" rx="8" fill="#FFF4E0" stroke="#FDA621" stroke-width="1.5"/>
+<text x="656" y="162" font-size="14" font-weight="700" fill="#B26B00" text-anchor="start">Entity request</text>
+<text x="656" y="183" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">items: the Order (sales), or the parts of one VAP</text>
+<text x="656" y="202" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">destination: the last resource of the Processes</text>
+<text x="656" y="221" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">due: delivery date or latest start of the VAP</text>
+<line x1="700" y1="106" x2="740" y2="138" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="980" y1="106" x2="940" y2="138" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="612" y="128" font-size="12" font-weight="400" fill="#2E3A3F" text-anchor="start">release</text>
+<text x="1000" y="128" font-size="12" font-weight="400" fill="#2E3A3F" text-anchor="start">supply for one VAP</text>
+<line x1="840" y1="232" x2="840" y2="252" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="600" y="254" width="480" height="256" rx="8" fill="#fff" stroke="#2E3A3F" stroke-width="1.5"/>
+<text x="616" y="276" font-size="14" font-weight="700" fill="#2E3A3F">Order Agent: one fulfilment path for both</text>
+<rect x="614" y="286" width="452" height="30" rx="6" fill="#F6F8F8" stroke="#C9D3D1" stroke-width="1"/>
+<text x="626" y="306" font-size="13" font-weight="700" fill="#2E3A3F">1 in stock?</text>
+<text x="720" y="306" font-size="12" fill="#2E3A3F">Order: no; part: where is it?</text>
+<line x1="840" y1="316" x2="840" y2="322" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="614" y="322" width="452" height="30" rx="6" fill="#F6F8F8" stroke="#C9D3D1" stroke-width="1"/>
+<text x="626" y="342" font-size="13" font-weight="700" fill="#2E3A3F">2 produce</text>
+<text x="720" y="342" font-size="12" fill="#2E3A3F">derive a Work Order from the VAPs (part: not yet)</text>
+<line x1="840" y1="352" x2="840" y2="358" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="614" y="358" width="452" height="30" rx="6" fill="#F6F8F8" stroke="#C9D3D1" stroke-width="1"/>
+<text x="626" y="378" font-size="13" font-weight="700" fill="#2E3A3F">2b bring</text>
+<text x="720" y="378" font-size="12" fill="#2E3A3F">transport Processes to the destination</text>
+<line x1="840" y1="388" x2="840" y2="394" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="614" y="394" width="452" height="30" rx="6" fill="#F6F8F8" stroke="#C9D3D1" stroke-width="1"/>
+<text x="626" y="414" font-size="13" font-weight="700" fill="#2E3A3F">3 resolve</text>
+<text x="720" y="414" font-size="12" fill="#2E3A3F">batch or split Work Orders (simple: none)</text>
+<line x1="840" y1="424" x2="840" y2="430" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="614" y="430" width="452" height="30" rx="6" fill="#F6F8F8" stroke="#C9D3D1" stroke-width="1"/>
+<text x="626" y="450" font-size="13" font-weight="700" fill="#2E3A3F">4 execute</text>
+<text x="720" y="450" font-size="12" fill="#2E3A3F">request the VAPs or the transports</text>
+<line x1="840" y1="460" x2="840" y2="466" stroke="#2E3A3F" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="614" y="466" width="452" height="30" rx="6" fill="#F6F8F8" stroke="#C9D3D1" stroke-width="1"/>
+<text x="626" y="486" font-size="13" font-weight="700" fill="#2E3A3F">5 complete</text>
+<text x="720" y="486" font-size="12" fill="#2E3A3F">completion report / record the transport</text>
+<text x="600" y="532" font-size="14" font-weight="700" fill="#2E3A3F" text-anchor="start">Goals</text>
+<text x="600" y="556" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">• understandable: one request, one path, the same step names</text>
+<text x="600" y="577" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">• modular: the steps are a service with one strategy per kind</text>
+<text x="600" y="598" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">• performant: one negotiation per VAP instead of one per missing part;</text>
+<text x="600" y="619" font-size="13" font-weight="400" fill="#2E3A3F" text-anchor="start">   the destination of a release is cached per product configuration</text>
+</svg>

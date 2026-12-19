@@ -356,33 +356,37 @@ class OrderProgress:
         self.owner_agent_id: str = owner_agent_id
         self._records: Dict[UUID, OrderRecord] = {}
         self._support: Dict[UUID, SupportProcess] = {}  # transport cfp id -> support
-        self._support_by_supply: Dict[
-            UUID, SupportProcess
-        ] = {}  # supply cfp id -> support
+        # supply cfp id -> its supports, one transport per item (ADR 0064)
+        self._support_by_supply: Dict[UUID, List[SupportProcess]] = {}
 
     # +++ support processes (Block 4)
     def add_support_process(self, support: SupportProcess) -> None:
         """Register a support process requested for a supply request."""
         self._support[support.transport_cfp_id] = support
-        self._support_by_supply[support.supply_cfp_id] = support
+        self._support_by_supply.setdefault(support.supply_cfp_id, []).append(support)
+
+    def supports_for_supply(self, supply_cfp_id: UUID) -> List[SupportProcess]:
+        """The support processes serving a supply request, one per transported item."""
+        return self._support_by_supply.get(supply_cfp_id, [])
 
     def support_for_supply(self, supply_cfp_id: UUID) -> Optional[SupportProcess]:
-        """The support process serving a supply request, if any."""
-        return self._support_by_supply.get(supply_cfp_id)
+        """The first support process serving a supply request, if any."""
+        supports = self.supports_for_supply(supply_cfp_id)
+        return supports[0] if supports else None
 
     def find_support_process(self, transport_cfp_id: UUID) -> Optional[SupportProcess]:
         """The support process of a transport request, if any."""
         return self._support.get(transport_cfp_id)
 
-    def commit_support_for_supply(
-        self, supply_cfp_id: UUID
-    ) -> Optional[SupportProcess]:
-        """The requesting RA awarded the supply: its support process is committed.
+    def commit_support_for_supply(self, supply_cfp_id: UUID) -> List[SupportProcess]:
+        """The requesting RA awarded the supply: its support processes are committed.
 
         A committed transport of an order's main part moves its planned location.
         """
-        support = self._support_by_supply.get(supply_cfp_id)
-        if support is not None and support.state is SupportProcessState.REQUESTED:
+        supports = self.supports_for_supply(supply_cfp_id)
+        for support in supports:
+            if support.state is not SupportProcessState.REQUESTED:
+                continue
             support.state = SupportProcessState.COMMITTED
             for record in self._records.values():
                 if (
@@ -390,7 +394,7 @@ class OrderProgress:
                     and record.main_part_id == support.part_id
                 ):
                     record.main_part_location_id = support.destination_id
-        return support
+        return supports
 
     def record_of_main_part(self, part_id: Optional[int]) -> Optional[OrderRecord]:
         """The order record whose main part this is, or None."""
@@ -400,17 +404,16 @@ class OrderProgress:
             (r for r in self._records.values() if r.main_part_id == part_id), None
         )
 
-    def cancel_support_for_supply(
-        self, supply_cfp_id: UUID
-    ) -> Optional[SupportProcess]:
-        """The supply was rejected or withdrawn: its support process is cancelled."""
-        support = self._support_by_supply.get(supply_cfp_id)
-        if support is not None and support.state in (
-            SupportProcessState.REQUESTED,
-            SupportProcessState.COMMITTED,
-        ):
-            support.state = SupportProcessState.CANCELLED
-        return support
+    def cancel_support_for_supply(self, supply_cfp_id: UUID) -> List[SupportProcess]:
+        """The supply was rejected or withdrawn: its support processes are cancelled."""
+        supports = self.supports_for_supply(supply_cfp_id)
+        for support in supports:
+            if support.state in (
+                SupportProcessState.REQUESTED,
+                SupportProcessState.COMMITTED,
+            ):
+                support.state = SupportProcessState.CANCELLED
+        return supports
 
     def set_support_result(self, transport_cfp_id: UUID, success: bool) -> None:
         """Record the execution result of a support process."""

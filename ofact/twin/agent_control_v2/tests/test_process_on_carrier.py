@@ -75,7 +75,7 @@ def test_station_asks_for_the_main_part_on_its_carrier(agv_carrier_factory):
     responder.eval_cfp_fn(cfp)
     child_id = agent.negotiation_progress.get_record(cfp.cfp_id).child_ids[0]
     supply = agent.negotiation_progress.get_record(child_id).cfp
-    assert (type(supply), supply.keep_on_carrier) == (EntityRequestCFP, True)
+    assert (type(supply), supply.items[0].keep_on_carrier) == (EntityRequestCFP, True)
 
 
 def _unloading_request(f, agent, carrier_id):

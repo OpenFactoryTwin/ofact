@@ -32,6 +32,7 @@ from ofact.twin.agent_control_v2.services.stock_provider import (
 from ofact.twin.agent_control_v2.utils.messaging_models import (
     EntityRequestCFP,
     ProcessExecutionProposal,
+    RequestedItem,
 )
 
 
@@ -65,10 +66,10 @@ def _part_request(oa, part_id, target):
         cfp_id=uuid4(),
         sender_id="printer_agent@localhost",
         deadline_tick=50,
+        items=[RequestedItem(part_id=part_id)],
         target_location=target.name,
-        target_location_id=target.identification,
-        part_id=part_id,
-        preferred_tick=441,
+        destination_ids=[target.identification],
+        due_tick=441,
         consumed=True,
     )
     oa.agent.negotiation_progress.add_record(cfp, is_initiator=False)
@@ -211,3 +212,76 @@ def test_execution_result_completes_the_support_process(oa):
     support = progress.support_for_supply(cfp.cfp_id)
     progress.set_support_result(support.transport_cfp_id, success=True)
     assert support.state is SupportProcessState.COMPLETED
+
+
+def _two_part_request(oa, target, second_part_id=None):
+    f = oa.factory
+    shirts = sorted(f.shirts, key=lambda s: s.identification)
+    second = shirts[1].identification if second_part_id is None else second_part_id
+    cfp = EntityRequestCFP(
+        subject="supply_t_shirt",
+        cfp_id=uuid4(),
+        sender_id="printer_agent@localhost",
+        deadline_tick=50,
+        items=[
+            RequestedItem(part_id=shirts[0].identification),
+            RequestedItem(part_id=second),
+        ],
+        target_location=target.name,
+        destination_ids=[target.identification],
+        due_tick=441,
+        consumed=True,
+    )
+    oa.agent.negotiation_progress.add_record(cfp, is_initiator=False)
+    return cfp
+
+
+def _award(oa, child_id, end_tick):
+    negotiations = oa.agent.negotiation_progress
+    negotiations.add_proposal(
+        ProcessExecutionProposal(
+            proposal_id=uuid4(),
+            sender_id="agv_agent@localhost",
+            cfp_id=child_id,
+            proposed_tick_window=(1, end_tick),
+        )
+    )
+    negotiations.set_proposal_decision(child_id, "agv_agent@localhost")
+
+
+def test_request_for_two_parts_requests_one_transport_each(oa):
+    cfp = _two_part_request(oa, oa.factory.workstation)
+    result = oa.responder.eval_cfp_fn(cfp)
+    supports = oa.agent.order_progress.supports_for_supply(cfp.cfp_id)
+    assert (result, len(supports), len(oa.agent.spawned)) == (None, 2, 2)
+
+
+def test_request_with_one_unknown_part_is_refused_without_transport(oa):
+    cfp = _two_part_request(oa, oa.factory.workstation, second_part_id=-1)
+    result = oa.responder.eval_cfp_fn(cfp)
+    assert (result, oa.agent.refusals[str(cfp.cfp_id)], oa.agent.spawned) == (
+        False,
+        SupplyRefuseReason.NOT_IN_STOCK,
+        [],
+    )
+
+
+def test_offer_for_two_parts_promises_the_end_of_the_later_transport(oa):
+    cfp = _two_part_request(oa, oa.factory.workstation)
+    oa.responder.eval_cfp_fn(cfp)
+    first, second = oa.agent.negotiation_progress.get_record(cfp.cfp_id).child_ids
+    _award(oa, first, end_tick=30)
+    _award(oa, second, end_tick=50)
+    assert oa.responder.eval_cfp_fn(cfp) is True
+    assert oa.responder.build_proposal_fn(cfp).delivery_tick == 50
+
+
+def test_awarded_supply_commits_the_transports_of_all_its_parts(oa):
+    cfp = _two_part_request(oa, oa.factory.workstation)
+    oa.responder.eval_cfp_fn(cfp)
+    progress = oa.agent.order_progress
+    progress.commit_support_for_supply(cfp.cfp_id)
+    assert [s.state for s in progress.supports_for_supply(cfp.cfp_id)] == [
+        SupportProcessState.COMMITTED,
+        SupportProcessState.COMMITTED,
+    ]

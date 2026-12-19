@@ -55,7 +55,11 @@ from ofact.twin.agent_control_v2.states.release import (
     wip_measure_of,
 )
 from ofact.twin.agent_control_v2.utils.release_strategies import WipState
-from ofact.twin.agent_control_v2.utils.messaging_models import EntityRequestCFP
+from ofact.twin.agent_control_v2.services.work_order_resolver import WorkOrderResolver
+from ofact.twin.agent_control_v2.utils.messaging_models import (
+    EntityRequestCFP,
+    RequestedItem,
+)
 from ofact.twin.state_model.sales import Order
 
 # setup
@@ -72,6 +76,14 @@ def _default_release_config() -> ReleaseConfig:
         termination=TerminationConfig(),
         init=InitConfig(),
     )
+
+
+def _release_destination_ids(order: Order) -> list[int]:
+    """Where the Order's last VAPs can end; empty without an active resolver (agent-only runs)."""
+    try:
+        return WorkOrderResolver.active().final_destination_ids(order)
+    except RuntimeError:
+        return []
 
 
 class _NoOpOrderAgentFactory:
@@ -181,6 +193,7 @@ class OrderPoolAgent(DigitalTwinAgent):
         :param order: the order to release.
         :return: an ``EntityRequestCFP`` addressed from this agent.
         """
+        product_classes = list(getattr(order, "product_classes", None) or []) or [None]
         cfp = EntityRequestCFP(
             subject="release_order",
             cfp_id=uuid4(),
@@ -188,6 +201,14 @@ class OrderPoolAgent(DigitalTwinAgent):
             deadline_tick=999_999,
             target_location="",
             order_identification=order.identification,
+            items=[  # the Order as a set: one item per product class (ADR 0064)
+                RequestedItem(
+                    entity_type_id=getattr(product_class, "identification", None),
+                    order_identification=order.identification,
+                )
+                for product_class in product_classes
+            ],
+            destination_ids=_release_destination_ids(order),
         )
         self._order_to_cfp[order.identification] = cfp.cfp_id
         return cfp

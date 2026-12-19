@@ -401,3 +401,20 @@ def test_one_of_two_alternative_predecessors_releases_the_vap(shop):
         StockProvider.deactivate()
     pack = record.vap_progress[shop.pack_vap.identification][0]
     assert pack.state == ValueAddedProcessState.ELIGIBLE
+
+
+def test_release_destination_is_where_the_last_value_added_process_ends(
+    shop, mini_factory
+):
+    shop.print_vap._transition_controller = pr.TransitionController(
+        pm.TransitionModel([], [mini_factory.warehouse])
+    )
+    shop.pack_vap._transition_controller = pr.TransitionController(
+        pm.TransitionModel([], [mini_factory.workstation])
+    )
+    order = shop.order(shop.print_feature, shop.pack_feature, shop.no_pack)
+    destinations = WorkOrderResolver(shop.state_model).final_destination_ids(order)
+    assert (destinations, len(order.features_requested)) == (
+        [mini_factory.workstation.identification],
+        3,
+    )

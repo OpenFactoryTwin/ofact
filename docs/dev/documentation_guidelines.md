@@ -69,6 +69,9 @@ arc42 frontmatter) are in `docs/AGENTS.md`.
   | `#FDA621` | `--hsbi-primary` | accent, one or two elements per picture |
   | `#E3F1ED` | `--fhg-green-tint` | background |
 
+- **SVG figures get a width** where they are embedded, e.g.
+  `![Alt text](../assets/imgs/figure.svg){ width="720" }`. An SVG with only a `viewBox` has no size of its own; in a
+  centred paragraph the browser draws it 0 wide, the page shows an empty space although the file opens on its own.
 - No images from third parties (e.g. websites) without the right to use them.
 
 ## Tables

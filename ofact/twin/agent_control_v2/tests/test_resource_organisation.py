@@ -20,7 +20,10 @@ import pytest
 
 from ofact.twin.agent_control_v2.agent_context.resource import BranchState, TimeWindow
 from ofact.twin.agent_control_v2.agents.resource import ResourceAgent
-from ofact.twin.agent_control_v2.behaviours.resource import ResourceCFPResponder
+from ofact.twin.agent_control_v2.behaviours.resource import (
+    ResourceCFPResponder,
+    _requested_items,
+)
 from ofact.twin.agent_control_v2.config.agent_config import (
     AllocationMode,
     ResourceAgentConfig,
@@ -200,13 +203,13 @@ def test_parked_branch_requests_the_main_part_by_its_latest_start(mini_factory):
     child_id = agent.negotiation_progress.get_record(cfp.cfp_id).child_ids[0]
     supply = agent.negotiation_progress.get_record(child_id).cfp
     assert (
-        supply.part_id,
-        supply.target_location_id,
-        supply.preferred_tick,
+        supply.items[0].part_id,
+        supply.destination_ids,
+        supply.due_tick,
         supply.predecessor_cfp_chain,
     ) == (
         shirt.identification,
-        f.workstation.identification,
+        [f.workstation.identification],
         440,
         [cfp.cfp_id],
     )  # 500 - 60
@@ -283,3 +286,23 @@ def test_fractional_amount_is_rejected():
 
     with pytest.raises(ValueError, match="fractional amount 0.5 of ink"):
         part_count(_ink_node(0.5))
+
+
+def test_needs_of_one_request_become_items_with_free_units_merged(mini_factory):
+    f = mini_factory
+    shirts = sorted(f.shirts, key=lambda s: s.identification)[:2]
+    capability = derive_process_capabilities(
+        [f.workstation], _processes(f), timedelta(seconds=1), ALLOCATION
+    )["print_p"]
+    needs = [
+        SupplyNeed(f.t_shirt, f.workstation, shirts[0]),
+        SupplyNeed(f.t_shirt, f.workstation),
+        SupplyNeed(f.t_shirt, f.workstation),
+        SupplyNeed(f.t_shirt, f.workstation, shirts[1]),
+    ]
+    items = _requested_items(needs, capability)
+    assert [(i.part_id, i.amount) for i in items] == [
+        (shirts[0].identification, 1),
+        (None, 2),
+        (shirts[1].identification, 1),
+    ]

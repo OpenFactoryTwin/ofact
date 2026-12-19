@@ -59,6 +59,7 @@ from ofact.twin.agent_control_v2.utils.messaging_models import (
     ProcessExecutionProposal,
     Proposal,
     ProposalResponse,
+    RequestedItem,
 )
 from ofact.twin.agent_control_v2.utils.messaging_models import (  # TODO merge additions
     ExecutionResult,
@@ -100,6 +101,29 @@ logging = setup_dual_logger()
 def carrier_of(resource):
     """The resource if it can carry a main part (a moving resource), else None."""
     return resource if isinstance(resource, NonStationaryResource) else None
+
+
+def _requested_items(needs: list, capability: ProcessCapability) -> list[RequestedItem]:
+    """Items of one supply request: bound parts one by one, free units merged per type."""
+    items: list[RequestedItem] = []
+    free: dict = {}
+    for need in needs:
+        type_id = getattr(need.entity_type, "identification", None)
+        if need.part is None:
+            if type_id in free:
+                free[type_id].amount += 1
+                continue
+            free[type_id] = RequestedItem(entity_type_id=type_id)
+            items.append(free[type_id])
+            continue
+        items.append(
+            RequestedItem(
+                entity_type_id=type_id,
+                part_id=need.part.identification,
+                keep_on_carrier=capability.carrier_type is not None,
+            )
+        )
+    return items
 
 
 @dataclass(frozen=True, slots=True)
@@ -513,32 +537,33 @@ class ResourceCFPResponder(ParticipantCFPResponseBehaviour):
         result: AvailabilityResult,
         capability: ProcessCapability,
     ) -> None:
-        """Block 3: one EntityRequest (PartRequest) per need to the requester (per_order: the order's OA).
+        """Block 3: one EntityRequest per VAP request with all missing parts (ADR 0064).
 
-        The entity is needed at the latest start of the process inside the
-        requested window; the resource re-plans from the promised delivery.
+        The needs are grouped by the resource they are needed at; equal entity types
+        without a bound part are merged into one item with an amount. The entity is
+        needed at the latest start of the process inside the requested window; the
+        resource re-plans from the promised delivery (all or nothing).
         """
         # the window's latest end minus the duration (half-open, ADR 0024)
         latest_start = cfp.preferred_tick_window[1] - capability.duration_ticks
+        by_location: dict = {}
         for need in result.supply_needs:
-            part = need.part
+            by_location.setdefault(need.location.identification, []).append(need)
+        for needs in by_location.values():
+            location = needs[0].location
             supply_cfp = EntityRequestCFP(
-                subject=f"supply_{need.entity_type.name}",
+                subject="supply_"
+                + "+".join(dict.fromkeys(n.entity_type.name for n in needs)),
                 cfp_id=uuid4(),
                 sender_id=str(self.agent.jid),
                 deadline_tick=cfp.deadline_tick,
                 related_order_id=cfp.related_order_id,
                 order_identification=cfp.order_identification,
                 predecessor_cfp_chain=[cfp.cfp_id],
-                target_location=need.location.name,
-                target_location_id=need.location.identification,
-                part_id=part.identification if part is not None else None,
-                keep_on_carrier=capability.carrier_type is not None
-                and part is not None
-                and need.part is part,
-                preferred_tick=max(
-                    latest_start, result.window.start
-                ),  # latest delivery
+                items=_requested_items(needs, capability),
+                target_location=location.name,
+                destination_ids=[location.identification],
+                due_tick=max(latest_start, result.window.start),  # latest delivery
                 consumed=True,
             )
             # the sub-request is linked to the parked request (branch tree)
@@ -812,7 +837,7 @@ class ResourceEvaluateProposals(InitiatorEvaluateProposalsBehaviour):
         """
         if not proposal_statuses:
             return
-        need = cfp.preferred_tick if cfp.preferred_tick is not None else -1
+        need = cfp.due_tick if cfp.due_tick is not None else -1
         for ps in proposal_statuses:
             ps.rating = -1
         in_time = [

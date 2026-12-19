@@ -13,29 +13,14 @@ screen print (see [Order Agent](order_agent.md)). Three Resource Agents take par
 
 ## The tasks at a glance
 
-Figure 1 shows the tasks of the Resource Agent and how they follow each other.
+Figure 1 shows the tasks of the Resource Agent in their order: in the middle each task with its question, on the left
+what the agent does, on the right the example of Order 747. If the availability check finds everything, the entity
+request is skipped.
 
-```mermaid
-flowchart LR
-    R1["1. Process organisation"] --> R2["2. Availability check"]
-    R2 -- "covered" --> R4["4. Offer and commitment"]
-    R2 -- "something missing" --> R3["3. Entity request"] --> R4
-    R4 --> R5["5. Execution"]
-```
-
-<p class="ofact-caption">Figure 1: The tasks of the Resource Agent.</p>
-
-Table 1 summarises each task with its question and the example of Order 747.
-
-| Task | Question | What the agent does | In the example |
-|---|---|---|---|
-| 1 Process organisation | What do I need for this one Process? | checks that it can run the Process and works out duration, parts and carrier | the screen printer can run *produce black t shirt*: 240 s, needs the t-shirt |
-| 2 Availability check | Is everything there? | looks for a free window in its local schedule and checks the parts | the window is free, but the t-shirt is in the warehouse |
-| 3 Entity request | Who covers what I am missing? | asks the Order Agent for missing parts | the printer asks for the t-shirt; AGV 0 brings it |
-| 4 Offer and commitment | What do I promise? | answers with a window; on acceptance it books it and plans the ProcessExecution | window `[124, 364)` |
-| 5 Execution | What happens when it runs? | hands the plan to the change handler and reports start and finish | started at 124, finished at 364 |
-
-<p class="ofact-caption">Table 1: The tasks of the Resource Agent with the example.</p>
+<figure markdown>
+![The tasks of the Resource Agent with what it does and the example of Order 747](../../../assets/imgs/agent_control_v2/resource_agent_tasks.svg){ width="1000" }
+<p class="ofact-caption">Figure 1: The tasks of the Resource Agent. Orange italics: the example of Order 747.</p>
+</figure>
 
 Code: `agents/resource.py`, `behaviours/resource.py`, `agent_context/resource.py` (local schedule),
 `services/process_organisation.py`, `services/availability_check.py`, `utils/transport_chain.py`; settings: the
@@ -60,13 +45,13 @@ window; the AGV refuses if the whole chain does not fit.
 **Example.** The screen printer can run *produce black t shirt*; it takes 240 s and needs the black t-shirt as main
 part on its carrier. For the transport, AGV 0 builds the chain *transport access* → *loading* → *main part transport*.
 
-Table 2 shows the setting of this task.
+Table 1 shows the setting of this task.
 
 | Setting (`resource_agent`) | Meaning |
 |---|---|
 | `max_branches_per_request` | alternative ways (resource models) offered per request (default 1) |
 
-<p class="ofact-caption">Table 2: Setting of the process organisation.</p>
+<p class="ofact-caption">Table 1: Setting of the process organisation.</p>
 
 ## 2. Availability check
 
@@ -84,7 +69,7 @@ asks for it.
 **Example.** The screen printer is still free in tick 1, but the black t-shirt is in the main warehouse: the request
 is parked.
 
-Table 3 lists the settings of this task.
+Table 2 lists the settings of this task.
 
 | Setting (`resource_agent`) | Default | Meaning |
 |---|---|---|
@@ -92,14 +77,16 @@ Table 3 lists the settings of this task.
 | `negotiation.commitment` | `fix` | fixed window or estimate |
 | `allocation_mode` | standard parts `dispatched`, rest `pre-planned` | who picks the concrete part or resource: the agent now, or the execution at start |
 
-<p class="ofact-caption">Table 3: Settings of the availability check.</p>
+<p class="ofact-caption">Table 2: Settings of the availability check.</p>
 
 ## 3. Entity request
 
-**What happens.** For what is missing the agent asks the Order Agent of the Order (a part request with the time it is
-needed). The Order Agent organises it, e.g. as a transport (see [Order Agent](order_agent.md#4-supply-evaluation)),
-and answers with the time the part arrives. The agent accepts the best answer and resumes the parked request with a
-window from that time. Without an answer that fits, it refuses the original request (`NO_SUPPLY`).
+**What happens.** For what is missing the agent asks the Order Agent of the Order with one entity request per VAP
+request: its items are all missing parts (equal types without a bound part merged with an amount), its destination
+the station, its due tick the latest start of the Process (ADR 0064). The Order Agent organises the supply, e.g. as
+transports (see [Order Agent](order_agent.md#4-supply-evaluation)), and answers with the time the last part arrives.
+The agent accepts the best answer and resumes the parked request with a window from that time. If the parts cannot
+all be supplied, it refuses the original request (`NO_SUPPLY`).
 
 **Example.** The screen printer asks for the black t-shirt. The Order Agent lets the AGVs compete; AGV 0 wins and
 promises the t-shirt at the printer by tick 124. The printer resumes its request with a window from 124.
@@ -129,7 +116,7 @@ now bound to Order 747: in the same tick it refuses Order 748 with `carrier_boun
 back and *main part unloading* as one window `[964, 1030)`; the other AGVs refuse, they are not the bound carrier. The main
 warehouse plans *customer delivery* (`[1030, 1040)`).
 
-Table 4 lists the settings of this task.
+Table 3 lists the settings of this task.
 
 | Setting (`resource_agent`) | Default | Meaning |
 |---|---|---|
@@ -137,7 +124,7 @@ Table 4 lists the settings of this task.
 | `proposals_per_request` | `1` | answers per request |
 | `reservation_hold_time` | `5min` | how long a window is held without award |
 
-<p class="ofact-caption">Table 4: Settings of the offer and commitment.</p>
+<p class="ofact-caption">Table 3: Settings of the offer and commitment.</p>
 
 ??? vision "Vision: estimates and several offers"
     The market profile lets a Resource Agent send up to three offers and promise an estimate instead of a fixed
@@ -153,7 +140,7 @@ conditions hold (predecessor done, resource free, part present). The agent hears
 from the change handler, updates its local schedule and tells the Order Agent. If a step of a chain fails, the
 agent cancels the other steps and reports the failure with its reason.
 
-**Example.** Table 5 lists the ProcessExecutions of Order 747 and when they were executed.
+**Example.** Table 4 lists the ProcessExecutions of Order 747 and when they were executed.
 
 | Resource Agent | ProcessExecution | Executed |
 |---|---|---|
@@ -163,7 +150,7 @@ agent cancels the other steps and reports the failure with its reason.
 | AGV 0 | main part transport → main part unloading | 964 → 1028 → 1030 |
 | Main warehouse | customer delivery | 1030 → 1040 |
 
-<p class="ofact-caption">Table 5: Executed ProcessExecutions of Order 747.</p>
+<p class="ofact-caption">Table 4: Executed ProcessExecutions of Order 747.</p>
 
 Figure 2 shows how the execution reports start and finish back to the agents.
 

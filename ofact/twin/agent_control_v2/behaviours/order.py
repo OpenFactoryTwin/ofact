@@ -19,7 +19,7 @@ Decisions are Rule MVPs marked ``-> services/``; they move into services later.
 # Imports Part 1: Standard Imports
 import math
 from datetime import timedelta
-from typing import Any, Optional
+from typing import Optional
 from uuid import UUID, uuid4
 
 # Imports Part 2: PIP Imports
@@ -47,20 +47,27 @@ from ofact.twin.agent_control_v2.behaviours.participant import (
 from ofact.twin.agent_control_v2.config.agent_config import (
     Anchor,
     OrderAgentConfig,
-    Strategy,
     VapSelectionRule,
 )
 from ofact.twin.agent_control_v2.services.planned_utilization import (
     PlannedUtilization,
 )
 from ofact.twin.agent_control_v2.services.work_order_resolver import (
-    WorkOrderResolutionError,
     WorkOrderResolver,
 )
 from ofact.twin.agent_control_v2.states.basic import FinalState, LinearState
+from ofact.twin.agent_control_v2.services.fulfilment import (
+    MAIN_PART_NOT_IN_STOCK,  # noqa: F401  re-exported
+    RELEASE_SUBJECT,  # noqa: F401  re-exported
+    FulfilmentContext,
+    PartSupplyFulfilment,
+    SalesOrderFulfilment,
+    SupplyTransport,
+    fulfilment_for,
+    is_release,
+)
 from ofact.twin.agent_control_v2.services.stock_provider import (
     StockProvider,
-    SupplyRefuseReason,
 )
 from ofact.twin.agent_control_v2.states.common import Idle
 from ofact.twin.agent_control_v2.states.initiator import (
@@ -89,10 +96,6 @@ from ofact.twin.state_model.entities import NonStationaryResource, StationaryRes
 
 # setup
 logging = setup_dual_logger()  # get (or setup) logger
-
-RELEASE_SUBJECT = (
-    "release_order"  # subject of the OPA's release CFP (OrderPoolAgent._build_cfp)
-)
 
 
 def _vap_duration_ticks(agent, vap_name: str) -> int:
@@ -289,11 +292,12 @@ def _main_part_id(agent) -> Optional[int]:
     return products[0].identification if products else None
 
 
-def _empty_priority_chart() -> PriorityChart:
-    return PriorityChart(product_configuration_id="unresolved", vaps={})
-
-
-MAIN_PART_NOT_IN_STOCK = "no_main_part_in_stock"
+def _active_stock():
+    """The StockProvider of the run, or None (agent-only runs)."""
+    try:
+        return StockProvider.active()
+    except RuntimeError:
+        return None
 
 
 def _refusal_reasons(negotiations, negotiation_id) -> list[str]:
@@ -339,11 +343,6 @@ def _release_main_part(order_id) -> None:
         pass  # no stock view (agent-only runs)
 
 
-def _is_release(cfp: EntityRequestCFP) -> bool:
-    """True if the CFP is an order release from the OPA (Block 1), False for a supply request (Block 4)."""
-    return cfp.subject == RELEASE_SUBJECT
-
-
 # =====================================================================================================================
 # Blocks 1 + 4 — participant
 # =====================================================================================================================
@@ -356,88 +355,50 @@ class OrderCFPResponder(ParticipantCFPResponseBehaviour):
         super().__init__(cfp_type=EntityRequestCFP)
 
     def eval_cfp_fn(self, cfp: EntityRequestCFP) -> bool | None:
-        """Decide whether to answer the CFP.
+        """Decide whether to answer the CFP: steps 1 to 3 of the fulfilment path (ADR 0064).
 
-        :return: True = build a proposal, False = refuse, None = defer (child planning still open).
+        :return: True = build a proposal, False = refuse, None = defer (transports still open).
         """
-        if _is_release(cfp):
-            return self._evaluate_order_fulfillment(cfp)
-        return self._evaluate_entity_supply(cfp)
-
-    def _evaluate_order_fulfillment(self, cfp: EntityRequestCFP) -> bool:
-        """Block 1: feasibility of a customer order.
-
-        Strategy from ``OrderAgentConfig.feasibility_strategy``; fast profile: Rule =
-        always accept. Dry-run and ML estimates are not implemented yet.
-
-        :raise NotImplementedError: for strategies other than Rule
-        """
-        strategy = _order_agent_config(self.agent).feasibility_strategy
-        if strategy is Strategy.RULE:
-            return True
-        raise NotImplementedError(f"feasibility strategy {strategy.value}")
-
-    def _evaluate_entity_supply(self, cfp: EntityRequestCFP) -> bool | None:
-        """Block 4: can the requested part be supplied in time?
-
-        Part in stock elsewhere -> request its transport (child negotiation) and
-        defer; the transport answer decides. Already at the target -> accept.
-        Not in stock or no transport process -> refuse (no recursion in the MVP).
-        """
-        agent = self.agent
-        progress: OrderProgress = agent.order_progress
-        negotiations = agent.negotiation_progress
+        answer = fulfilment_for(cfp).answer(cfp, self._fulfilment_context())
+        if answer.refuse_reason is not None:
+            _refusals(self.agent)[str(cfp.cfp_id)] = answer.refuse_reason
         if (
-            progress.support_for_supply(cfp.cfp_id) is not None
-        ):  # transport requested before
-            if negotiations.children_open(cfp.cfp_id):
-                return None
-            if negotiations.children_covered(cfp.cfp_id):
-                return True
-            _refusals(agent)[str(cfp.cfp_id)] = SupplyRefuseReason.NO_TRANSPORT
-            tick = negotiations.children_retry_after(cfp.cfp_id)
-            if tick is not None:  # the transport capacity becomes free (ADR 0029)
-                _retry_after_ticks(agent)[str(cfp.cfp_id)] = tick
-            return False
-        stock = getattr(agent, "stock_provider", None) or StockProvider.active()
-        part = stock.find_part(cfp.part_id)
-        target = stock.find_resource(cfp.target_location_id)
-        record = progress.record_of_main_part(cfp.part_id)
-        location = self._planned_location(stock, part, record)
-        if part is None or target is None or location is None:
-            _refusals(agent)[str(cfp.cfp_id)] = SupplyRefuseReason.NOT_IN_STOCK
-            return False
-        if location is target:
-            return True  # already where it is needed (on its carrier, if any)
-        process = stock.transport_process(location, target, part)
-        if process is None:
-            _refusals(agent)[str(cfp.cfp_id)] = SupplyRefuseReason.NO_TRANSPORT
-            return False
-        self._request_transport(cfp, process, part, location, target, record)
-        return None
+            answer.retry_after_tick is not None
+        ):  # the transport capacity becomes free (ADR 0029)
+            _retry_after_ticks(self.agent)[str(cfp.cfp_id)] = answer.retry_after_tick
+        for (
+            transport
+        ) in answer.transports:  # step 4 of the supply: request the transports
+            self._request_transport(cfp, transport)
+        return answer.decision
 
-    @staticmethod
-    def _planned_location(stock, part, record) -> Optional[Any]:
-        """Where the part will be: after the order's committed transports, else in stock.
+    def _fulfilment_context(self) -> FulfilmentContext:
+        agent = self.agent
+        stock = getattr(agent, "stock_provider", None)
+        if stock is None:
+            try:
+                stock = StockProvider.active()
+            except RuntimeError:
+                stock = None  # agent-only runs: releases need no stock view
+        return FulfilmentContext(
+            stock=stock,
+            order_progress=getattr(agent, "order_progress", None),
+            negotiations=getattr(agent, "negotiation_progress", None),
+            feasibility_strategy=_order_agent_config(agent).feasibility_strategy,
+        )
 
-        A main part on a carrier has no stock location of its own; its planned
-        location comes from the transports of the order (ADR 0022).
-        """
-        if part is None:
-            return None
-        if record is not None and record.main_part_location_id is not None:
-            return stock.find_resource(record.main_part_location_id)
-        location = stock.location_of(part)
-        return location if isinstance(location, StationaryResource) else None
-
-    def _request_transport(
-        self, cfp, process, part, location, target, record=None
-    ) -> None:
+    def _request_transport(self, cfp, transport: SupplyTransport) -> None:
         """Transport of the part as support process, requested from transporting RAs."""
+        item, process, part = transport.item, transport.process, transport.part
+        location, target, record = (
+            transport.origin,
+            transport.destination,
+            transport.record,
+        )
         agent = self.agent
         config = _order_agent_config(agent)
         now = agent.time_provider.current_tick
-        need = cfp.preferred_tick if cfp.preferred_tick is not None else -1
+        need = cfp.due_tick if cfp.due_tick is not None else -1
         transport_cfp = ProcessExecutionCFP(
             subject=process.name,
             cfp_id=uuid4(),
@@ -453,7 +414,7 @@ class OrderCFPResponder(ParticipantCFPResponseBehaviour):
             time_preference=config.negotiation.time_preference.value,
             commitment=config.negotiation.commitment.value,
             carrier_id=record.carrier_id if record is not None else None,
-            keep_on_carrier=cfp.keep_on_carrier,
+            keep_on_carrier=item.keep_on_carrier,
             binding_release_tick=_binding_release_tick(agent, record),
         )
         # the transport request is linked to the supply request (branch tree)
@@ -473,40 +434,24 @@ class OrderCFPResponder(ParticipantCFPResponseBehaviour):
         agent.add_behaviour(OrderInitiateCFP(transport_cfp, pre_stored=True))
 
     def build_proposal_fn(self, cfp: EntityRequestCFP) -> EntityRequestProposal:
-        """Release: promise the preferred tick (or now). Supply: promise the end of the transport."""
+        """Release: promise the due tick (or now). Supply: promise the end of the last transport."""
         now = self.agent.time_provider.current_tick
-        delivery_tick = (
-            cfp.preferred_tick
-            if cfp.preferred_tick is not None and cfp.preferred_tick >= 0
-            else now
-        )
-        progress = self.agent.order_progress
-        if not _is_release(cfp) and progress.support_for_supply(cfp.cfp_id) is None:
-            delivery_tick = now  # already at the target (e.g. on its carrier there)
-        record = progress.record_of_main_part(getattr(cfp, "part_id", None))
-        carrier_id = record.carrier_id if record is not None else None
-        support = progress.support_for_supply(cfp.cfp_id)
-        if support is not None:
-            transport = self.agent.negotiation_progress.get_record(
-                support.transport_cfp_id
+        if is_release(cfp):
+            delivery_tick, carrier_id = (
+                SalesOrderFulfilment.delivery_tick(cfp, now),
+                None,
             )
-            accepted = [
-                ps.proposal for ps in transport.proposals.values() if ps.accepted
-            ]
-            # the window end is the process end: the part is there (ADR 0024)
-            delivery_tick = max(p.proposed_tick_window[1] for p in accepted)
-            carrier_offer = next((p for p in accepted if p.carrier_id), None)
-            if carrier_offer is not None and record is not None:
-                # carrier binding (ADR 0022); its agent gets the estimates (ADR 0029)
-                record.carrier_id = carrier_id = carrier_offer.carrier_id
-                record.carrier_agent_id = carrier_offer.sender_id
+        else:
+            context = self._fulfilment_context()
+            delivery_tick = PartSupplyFulfilment.delivery_tick(cfp, context, now)
+            carrier_id = PartSupplyFulfilment.carrier_id(cfp, context)
         return EntityRequestProposal(
             proposal_id=uuid4(),
             sender_id=str(self.agent.jid),
             cfp_id=cfp.cfp_id,
-            delivery_tick=max(delivery_tick, now),
+            delivery_tick=delivery_tick,
             duration=cfp.duration,
-            carrier_id=carrier_id if getattr(cfp, "keep_on_carrier", False) else None,
+            carrier_id=carrier_id,
         )
 
 
@@ -518,18 +463,20 @@ class OrderProposalReaction(ParticipantProposalResponseBehaviour):
 
     def handle_accepted(self, cfp: EntityRequestCFP, proposal: Proposal) -> None:
         """Release accepted -> Block 2 (work order) -> OrderProgress; supply accepted -> commit branch."""
-        if not _is_release(cfp):
+        if not is_release(cfp):
             # Block 4 commit: the requesting RA awarded the supply -> its transport is committed
             self.agent.order_progress.commit_support_for_supply(cfp.cfp_id)
             return
 
         order_id = cfp.related_order_id or cfp.cfp_id
-        priority_chart, failure_reason = self._resolve_work_order(cfp)
+        order = getattr(self.agent, "order", None)
+        resolver = self._work_order_resolver() if order is not None else None
+        priority_chart, failure_reason = SalesOrderFulfilment.produce(order, resolver)
         self.agent.order_progress.add_record(
             order_id=order_id,
             priority_chart=priority_chart,
             current_tick=self.agent.time_provider.current_tick,
-            deadline_tick=cfp.preferred_tick if cfp.preferred_tick is not None else -1,
+            deadline_tick=cfp.due_tick if cfp.due_tick is not None else -1,
             kind=OrderKind.CUSTOMER,
             requester_id=cfp.sender_id,  # kept here: the negotiation record is dropped after accept
             request_id=cfp.cfp_id,
@@ -558,53 +505,14 @@ class OrderProposalReaction(ParticipantProposalResponseBehaviour):
     def _select_main_part(
         self, order_id, priority_chart: PriorityChart
     ) -> Optional[str]:
-        """Block 3a main part selection (ADR 0022): order product, else a part from stock.
-
-        :return: None, or the failure reason ``no_main_part_in_stock``
-        """
-        record = self.agent.order_progress.get_record(order_id)
-        record.main_part_id = _main_part_id(self.agent)
-        if record.main_part_id is not None:
-            return None
-        try:
-            stock = StockProvider.active()
-        except RuntimeError:
-            return None  # no stock view (agent-only runs): requests without main part
-        entity_types = []
-        for node in priority_chart.vaps.values():
-            if node.predecessors:
-                continue  # entry VAPs only
-            process = stock.find_process(node.name)
-            entity_type = stock.main_entity_type(process) if process else None
-            if entity_type is not None and entity_type not in entity_types:
-                entity_types.append(entity_type)
-        if not entity_types:
-            return None  # the entry VAPs have no main entity (nothing to select)
-        part = stock.reserve_part(entity_types[0], owner=order_id)
-        if part is None:
-            return f"{MAIN_PART_NOT_IN_STOCK}: {entity_types[0].name}"
-        record.main_part_id = part.identification
-        return None
-
-    def _resolve_work_order(
-        self, cfp: EntityRequestCFP
-    ) -> tuple[PriorityChart, Optional[str]]:
-        """Block 2 Work Order Resolution: Priority Chart from the Order's Feature Pool.
-
-        :return: the Priority Chart and None, or an empty chart and the failure reason
-        """
-        order = getattr(self.agent, "order", None)
-        if order is None:
-            return _empty_priority_chart(), "order of the release request is unknown"
-        resolver = self._work_order_resolver()
-        try:
-            return resolver.resolve(order), None
-        except WorkOrderResolutionError as error:
-            logging.warning(
-                f"work order resolution failed for order {order.identification}: {error}",
-                extra={"obj_id": self.agent.name},
-            )
-            return _empty_priority_chart(), str(error)
+        """Step 3 of the Order: its main part (ADR 0022), see ``SalesOrderFulfilment.resolve``."""
+        return SalesOrderFulfilment.resolve(
+            self.agent.order_progress.get_record(order_id),
+            priority_chart,
+            _active_stock(),
+            _main_part_id(self.agent),
+            order_id,
+        )
 
     def _work_order_resolver(self) -> WorkOrderResolver:
         """The injected resolver, else the active one of the simulation run."""
@@ -622,8 +530,7 @@ class OrderProposalReaction(ParticipantProposalResponseBehaviour):
 
     def _cancel_supply(self, supply_cfp_id, reason: str) -> list:
         agent = self.agent
-        support = agent.order_progress.cancel_support_for_supply(supply_cfp_id)
-        if support is None:
+        if not agent.order_progress.cancel_support_for_supply(supply_cfp_id):
             return []
         negotiations = agent.negotiation_progress
         messages = [
